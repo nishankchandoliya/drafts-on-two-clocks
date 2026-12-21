@@ -1,0 +1,2 @@
+# nothing extra is needed on top of the pinned setup (benchmark/setup_t4.py installs torch 2.12.0+cu126, torchvision 0.27.0+cu126 and transformers 5.15.1)
+# matplotlib is only used for plots and is already there on colab and kaggle
