@@ -6,8 +6,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from benchmark.prepare_inputs import prepare
-from bench.env_check import check_inputs, model_info
+from bench.env_check import check_inputs, load_prepare, model_info
+
+prepare = load_prepare()
 
 
 class FakeTok:

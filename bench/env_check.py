@@ -28,6 +28,15 @@ def where():
     return "local"
 
 
+def load_prepare():
+    # load the kit script by its path. kaggle ships another package called "benchmark"
+    # and python picks that one over our folder, so a normal import fails there
+    spec = importlib.util.spec_from_file_location("prepare_inputs", ROOT / "benchmark" / "prepare_inputs.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod.prepare
+
+
 def sh(cmd):
     #small helper so a missing tool never stops the check
     try:
@@ -149,7 +158,7 @@ def main():
     import torch
     import transformers
     from transformers import AutoModelForCausalLM, AutoTokenizer
-    from benchmark.prepare_inputs import prepare
+    prepare = load_prepare()
 
     rec = {"where": place, "time_utc": time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime())}
     rec.update(gpu_info())
