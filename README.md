@@ -26,6 +26,12 @@ Record the GPU runtime and check that the pinned target loads:
 python bench/env_check.py
 ```
 
+Check the oracle and the baseline engine on the public prompts (T4):
+
+```bash
+python reference/check_public.py
+```
+
 `notebooks/gpu_runner.ipynb` runs these steps on Colab or Kaggle. CPU tests:
 
 ```bash
@@ -36,6 +42,9 @@ python -m pytest -q tests
 
 - `public-workloads.json`, `adapter-canary.json`, `benchmark/`: copied unchanged from the organisers participant kit
 - `bench/env_check.py`: saves GPU, CPU and library versions, tokenizes the public traces and loads the pinned target
+- `reference/oracle.py`: the correctness reference. Each request runs alone through the normal Transformers forward with 128-token prefill chunks and greedy argmax (lowest id wins a tie, EOS does not stop a request)
+- `reference/baseline.py`: the reference engine from the brief. FIFO admission up to 8, one decode per decoding request in admission order, then one 128-token chunk for the oldest request still in prefill, one request per forward
+- `reference/check_public.py`: runs the oracle and the baseline on all public prompts on a T4 and compares them token by token
 - `notebooks/gpu_runner.ipynb`: runs the repo commands on a Colab or Kaggle T4
 - `results/env/`: saved environment records
-- `tests/`: CPU tests
+- `tests/`: CPU tests with a tiny random Qwen2 and fake models (includes the kit's adapter canary)
