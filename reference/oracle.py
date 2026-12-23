@@ -39,15 +39,20 @@ def pick(row):
     return int(torch.argmax(row))  #first max index wins, so a tie goes to the lowest id
 
 
-def run_one(model, prompt_ids, n_out, device, last_row_only=False):
+def run_one(model, prompt_ids, n_out, device, last_row_only=False, on_row=None):
+    # on_row (optional) sees every logits row that picks a token, the audit uses it
     cache = new_cache(model)
     ids = torch.tensor(prompt_ids, dtype=torch.long, device=device)
     for s in range(0, len(prompt_ids), CHUNK):
         row = prefill_chunk(model, cache, ids[s:s + CHUNK], last_row_only)
-    tokens = [pick(row)]  # first token from the final chunk
-    while len(tokens) < n_out:
-        tokens.append(pick(decode_one(model, cache, tokens[-1], device)))
-    return tokens
+    tokens = []
+    while True:
+        if on_row:
+            on_row(row)
+        tokens.append(pick(row))  # the first one comes from the final chunk
+        if len(tokens) == n_out:
+            return tokens
+        row = decode_one(model, cache, tokens[-1], device)
 
 
 

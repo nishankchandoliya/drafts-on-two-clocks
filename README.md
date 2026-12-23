@@ -44,6 +44,20 @@ Check a results file again later (the meta file also holds the oracle tokens):
 python bench/validate.py results/runs/baseline_kaggle.json --variants baseline --oracle results/runs/baseline_kaggle_meta.json
 ```
 
+Numerics audit on a T4 GPU. Every check compares raw bits, not tolerances:
+
+```bash
+python audit/run_audit.py
+```
+
+| Test | What is compared |
+| --- | --- |
+| T1 | the oracle run twice in one process and again in a new process |
+| T2 | first-token logits with lm_head on all rows of the last chunk vs on the last row only |
+| T3 | forward with and without an explicit attention mask, position ids and cache positions (plus, as info, the math SDPA kernel and fp16 reduced precision reduction off) |
+| T4 | CUDA graph replay vs eager for the two fixed-shape parts of every layer, on real decode activations |
+| T5 | attention over the cat-grown cache vs over a view of a preallocated buffer |
+
 `notebooks/gpu_runner.ipynb` runs these steps on Colab or Kaggle. CPU tests:
 
 ```bash
@@ -62,6 +76,7 @@ python -m pytest -q tests
 - `reference/baseline.py`: the reference engine from the brief. FIFO admission up to 8, one decode per decoding request in admission order, then one 128-token chunk for the oldest request still in prefill, one request per forward
 - `reference/check_public.py`: runs the oracle and the baseline on all public prompts on a T4 and compares them token by token
 - `notebooks/gpu_runner.ipynb`: runs the repo commands on a Colab or Kaggle T4
+- `audit/`: the numerics audit. `common.py` holds the prompts and the bit compare, `t1_determinism.py` to `t5_kv_layout.py` are the tests and `run_audit.py` runs them with one model load
 - `results/env/`: saved environment records
 - `results/oracle/`: oracle and baseline check on the public prompts
 - `results/runs/`: timed runs (raw results and meta files)
