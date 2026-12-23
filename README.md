@@ -73,6 +73,18 @@ python audit/plots.py results/audit_kaggle.json
 
 For each way of computing things that changes bits it takes the largest logits drift d and counts the oracle rows whose top1 - top2 margin is at most 2d. That share is the chance p that a row could flip and `(1 - p) ** rows` estimates the chance that a whole public trace stays exact
 
+Cost table on a T4. It times every kind of forward the engine runs (decode by KV length, prefill chunks by size and past length, argmax, prompt copy, driver overhead) and keeps three numbers per point: CPU side time, wall time and GPU time with the launch gaps hidden:
+
+```bash
+python bench/profile_costs.py
+```
+
+Simulator (CPU). it runs the practice driver and the baseline engine unchanged on a simulated clock where each forward costs what the cost table says and compares the result with a measured run:
+
+```bash
+python sim/sim.py --costs results/costs/kaggle_costs.json --measured results/runs/baseline_kaggle.json
+```
+
 `notebooks/gpu_runner.ipynb` runs these steps on Colab or Kaggle. CPU tests:
 
 ```bash
@@ -92,6 +104,9 @@ python -m pytest -q tests
 - `reference/check_public.py`: runs the oracle and the baseline on all public prompts on a T4 and compares them token by token
 - `notebooks/gpu_runner.ipynb`: runs the repo commands on a Colab or Kaggle T4
 - `audit/`: the numerics audit. `common.py` holds the prompts and the bit compare, `t1_determinism.py` to `t10_margins.py` are the tests, `run_audit.py` runs them with one model load and `plots.py` makes the figures and the flip risk table
+- `bench/profile_costs.py`: the cost table, measured on a T4
+- `engine/costs.py`: reads the cost table, as straight lines between the measured points or as simple fitted formulas
+- `sim/sim.py`: the simulator. A fake model moves a simulated clock by the cost of each forward, the real driver and engine code run on top of it
 - `results/env/`: saved environment records
 - `results/oracle/`: oracle and baseline check on the public prompts
 - `results/runs/`: timed runs (raw results and meta files)
