@@ -1,12 +1,13 @@
-# audit helpers and T1 to T5 on the tiny qwen2 (cpu, fp32). graph capture needs cuda, so only its split check runs here
+# audit helpers and T1 to T10 on the tiny qwen2 (cpu, fp32). graph capture needs cuda, so only its split check runs here
 import random
 
 import pytest
 import torch
 from tiny_model import tiny_qwen2
 
-from audit import t1_determinism, t2_lm_head, t3_forward_args, t4_graphs, t5_kv_layout
-from audit.common import add, compare, tally
+from audit import (plots, t1_determinism, t2_lm_head, t3_forward_args, t4_graphs, t5_kv_layout, t6_batch_rows,
+                   t7_mixed_rows, t8_chunk_size, t9_verify, t10_margins)
+from audit.common import add, compare, tally, ulp_gap
 
 
 def test_compare_bits():
@@ -84,3 +85,72 @@ def test_attention_restored(model):
     from transformers.modeling_utils import ALL_ATTENTION_FUNCTIONS
     from transformers.integrations.sdpa_attention import sdpa_attention_forward
     assert ALL_ATTENTION_FUNCTIONS["sdpa"] is sdpa_attention_forward
+
+
+# T6 to T10. the hand written steps (harness) must give the model's own bits, the rest are counts
+def test_ulp_gap():
+    h = lambda x: torch.tensor(x, dtype=torch.float16)
+    assert ulp_gap(h(12.5), h(12.4921875)) == 1  # fp16 step between 8 and 16 is 2^-7
+    assert ulp_gap(h(17.0), h(16.984375)) == 1  #between 16 and 32 the step is 2^-6
+    assert ulp_gap(h(3.0), h(3.0)) == 0 and ulp_gap(h(0.0), h(-0.0)) == 0
+    assert ulp_gap(h(1.0), h(-1.0)) == 2 * 15360
+
+
+def test_t6_batch_rows(model):
+    res = t6_batch_rows.run(model, reqs(), "cpu")
+    assert res["harness_m1"]["compared"] == 4 and res["harness_m1"]["unequal"] == 0
+    assert res["ops_checked"] == 2 * 9 + 2  # 9 ops per layer, final norm and lm_head
+    assert res["per_m"][3]["compared"] == 3 * 20
+    assert res["end_to_end"]["compared"] == 2 + 3 + 4
+    assert res["pass"] in (True, False)
+
+
+def test_t7_mixed_rows(model):
+    res = t7_mixed_rows.run(model, reqs(), "cpu")
+    assert res["chunk_from"] == "c" and res["decodes_from"] == ["a", "b", "d"]
+    assert res["harness"]["compared"] == 1 + 3 and res["harness"]["unequal"] == 0
+    assert res["decode_rows"]["compared"] == (1 + 2 + 3) * 20
+    assert res["chunk_rows"]["compared"] == 3 * 20
+    assert res["end_to_end_decode"]["compared"] == 1 + 2 + 3
+
+
+def test_t8_counts(model):
+    res = t8_chunk_size.run(model, reqs(), "cpu")
+    assert res["requests"] == ["b", "c"]  # prompts longer than one chunk
+    assert 128 not in res["first_token_logits"]
+    for s in (16, 768):
+        assert res["first_token_logits"][s]["compared"] == 2
+        assert res["kv_cache"][s]["compared"] == 2 * 2 * 2  # prompts x layers x (keys, values)
+        assert res["decode_logits_after"][s]["compared"] == 2 * t8_chunk_size.N_DECODE
+    assert res["timing"] == "skipped, needs cuda"
+
+
+def test_t9_counts(model):
+    res = t9_verify.run(model, reqs(), "cpu")
+    for k in (1, 7):
+        assert res["by_k"][k]["compared"] == 4 * (k + 1)
+
+
+def test_t10_margins(model):
+    res = t10_margins.run(model, reqs(), "cpu")
+    assert res["rows"] == 4 + 3 + 2 + 6
+    assert all(m[2] >= 0 and m[3] >= 0 for m in res["margins"])
+    assert [m[1] for m in res["margins"] if m[0] == "d"] == list(range(6))
+
+
+def test_flip_risk_math():
+    # a made up audit record, only to check the p and q formulas
+    rows = [["a", 0, 0.01, 1, 9.0, 1, 2], ["a", 1, 0.02, 2, 9.0, 1, 2], ["a", 2, 0.5, 64, 9.0, 1, 2],
+            ["b", 0, 1.0, 128, 9.0, 1, 2], ["b", 1, 0.03, 3, 9.0, 1, 2]]
+    zero = {"compared": 9, "unequal": 0, "max_abs": 0.0}
+    rec = {"T2": {"final_chunks": {"compared": 2, "unequal": 1, "max_abs": 0.005}, "first_token_flips": []},
+           "T6": {"end_to_end": zero, "end_to_end_flips": 0},
+           "T9": {"by_k": {"1": {"compared": 4, "unequal": 2, "max_abs": 0.0125}}, "flips": {"1": 0}},
+           "T10": {"margins": rows}}
+    inputs = {"burst": [{"output_tokens": 3}] * 2, "pressure": [{"output_tokens": 5}]}
+    t = {r["test"]: r for r in plots.risk(rec, inputs)}
+    assert t["T2"]["p_row"] == pytest.approx(1 / 2) and t["T2"]["q_burst"] == pytest.approx(0.25)  # 2 first rows
+    assert t["T6"]["class"] == "V" and t["T6"]["q_pressure"] == 1.0
+    # decode margins 0.02, 0.5, 0.03 and 2 * drift = 0.025, so one of three can flip
+    assert t["T9"]["p_row"] == pytest.approx(1 / 3) and t["T9"]["q_pressure"] == pytest.approx((2 / 3) ** 4)
+    assert t["T9"]["class"] == "G"

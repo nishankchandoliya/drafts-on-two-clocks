@@ -57,6 +57,21 @@ python audit/run_audit.py
 | T3 | forward with and without an explicit attention mask, position ids and cache positions (plus, as info, the math SDPA kernel and fp16 reduced precision reduction off) |
 | T4 | CUDA graph replay vs eager for the two fixed-shape parts of every layer, on real decode activations |
 | T5 | attention over the cat-grown cache vs over a view of a preallocated buffer |
+| T6 | decode rows computed in a batch of 2 to 8 vs one at a time, per Linear and RMSNorm and for the whole step |
+| T7 | one 128-token chunk and up to 8 decode rows in the same matrix multiply vs separate calls, per op and for the whole step |
+| T8 | prefill with 16, 32, 64, 256, 512 or 768-token chunks vs 128: first-token logits, KV cache and the next 8 decode rows, plus the time per chunk size |
+| T9 | one forward over k + 1 known tokens (k = 1 to 7) vs k + 1 single decodes |
+| T10 | top1 minus top2 logit margin at every row of the oracle that picks a token |
+
+Single tests can run on their own and are added to the same file, for example `python audit/run_audit.py --tests T6,T7,T8,T9,T10`. T6 and T7 also run their hand written step on one request alone first and it has to match the model bit for bit, else the test is marked as not usable
+
+Figures and the flip risk table come from the audit file (no GPU needed):
+
+```bash
+python audit/plots.py results/audit_kaggle.json
+```
+
+For each way of computing things that changes bits it takes the largest logits drift d and counts the oracle rows whose top1 - top2 margin is at most 2d. That share is the chance p that a row could flip and `(1 - p) ** rows` estimates the chance that a whole public trace stays exact
 
 `notebooks/gpu_runner.ipynb` runs these steps on Colab or Kaggle. CPU tests:
 
@@ -76,7 +91,7 @@ python -m pytest -q tests
 - `reference/baseline.py`: the reference engine from the brief. FIFO admission up to 8, one decode per decoding request in admission order, then one 128-token chunk for the oldest request still in prefill, one request per forward
 - `reference/check_public.py`: runs the oracle and the baseline on all public prompts on a T4 and compares them token by token
 - `notebooks/gpu_runner.ipynb`: runs the repo commands on a Colab or Kaggle T4
-- `audit/`: the numerics audit. `common.py` holds the prompts and the bit compare, `t1_determinism.py` to `t5_kv_layout.py` are the tests and `run_audit.py` runs them with one model load
+- `audit/`: the numerics audit. `common.py` holds the prompts and the bit compare, `t1_determinism.py` to `t10_margins.py` are the tests, `run_audit.py` runs them with one model load and `plots.py` makes the figures and the flip risk table
 - `results/env/`: saved environment records
 - `results/oracle/`: oracle and baseline check on the public prompts
 - `results/runs/`: timed runs (raw results and meta files)

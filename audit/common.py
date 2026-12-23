@@ -90,3 +90,32 @@ def env_record(model, args):
             "model": args.model, "revision": TARGET_REVISION if args.model == TARGET else None,
             "dtype": args.dtype, "attn_implementation": model.config._attn_implementation,
             "fp16_reduced_precision_reduction": torch.backends.cuda.matmul.allow_fp16_reduced_precision_reduction}
+
+
+def record_inputs(model, fn):
+    """Run fn() with pre-hooks on every Linear and RMSNorm module and return {module name: input}.
+    If a module runs more than once only the last input is kept"""
+    got, hs = {}, []
+    for name, mod in model.named_modules():
+        if isinstance(mod, torch.nn.Linear) or type(mod).__name__.endswith("RMSNorm"):
+            hs.append(mod.register_forward_pre_hook(lambda m, a, n=name: got.__setitem__(n, a[0].detach().clone())))
+    try:
+        fn()
+    finally:
+        for h in hs:
+            h.remove()
+    return got
+
+
+def op_names(model):
+    # the row-wise ops of a decode, in model order: 9 per layer, then the final norm and lm_head
+    return [n for n, m in model.named_modules()
+            if isinstance(m, torch.nn.Linear) or type(m).__name__.endswith("RMSNorm")]
+
+
+def ulp_gap(a, b):
+    """Number of fp16 steps from b up to a (a >= b), for scalar fp16 tensors"""
+    def key(x):
+        i = int(x.detach().to(torch.float16).view(torch.int16))
+        return i if i >= 0 else -(i & 0x7FFF)  #negative numbers count down from zero
+    return key(a) - key(b)
