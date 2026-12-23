@@ -3,7 +3,7 @@ import random
 
 import pytest
 import torch
-from tiny_model import tiny_qwen2
+from tiny_model import FakeRows, tiny_qwen2
 
 from audit import (plots, t1_determinism, t2_lm_head, t3_forward_args, t4_graphs, t5_kv_layout, t6_batch_rows,
                    t7_mixed_rows, t8_chunk_size, t9_verify, t10_margins)
@@ -136,6 +136,16 @@ def test_t10_margins(model):
     assert res["rows"] == 4 + 3 + 2 + 6
     assert all(m[2] >= 0 and m[3] >= 0 for m in res["margins"])
     assert [m[1] for m in res["margins"] if m[0] == "d"] == list(range(6))
+    assert res["margins"][0][5] == t10_margins.pick(model(input_ids=torch.tensor([reqs()[0]["prompt_ids"]])).logits[0, -1])
+
+
+def test_t10_tie_keeps_lowest_id():
+    # fake model whose first row has a tie between ids 7 and 3: the stored top1 must be the oracle pick (3)
+    row = [0.0] * 10
+    row[7] = row[3] = 5.0
+    fake = FakeRows([row, row], prompt_len=2)
+    res = t10_margins.run(fake, [{"request_id": "t", "prompt_ids": [1, 2], "output_tokens": 1}], "cpu")
+    assert res["margins"][0][2:4] == [0.0, 0] and res["margins"][0][5:] == [3, 7]
 
 
 def test_flip_risk_math():
@@ -149,8 +159,8 @@ def test_flip_risk_math():
            "T10": {"margins": rows}}
     inputs = {"burst": [{"output_tokens": 3}] * 2, "pressure": [{"output_tokens": 5}]}
     t = {r["test"]: r for r in plots.risk(rec, inputs)}
-    assert t["T2"]["p_row"] == pytest.approx(1 / 2) and t["T2"]["q_burst"] == pytest.approx(0.25)  # 2 first rows
+    # all five margins count for p: 2 * 0.005 = 0.01 covers one of them, 2 * 0.0125 = 0.025 covers two
+    assert t["T2"]["p_row"] == pytest.approx(1 / 5) and t["T2"]["q_burst"] == pytest.approx(0.8 ** 2)  # 2 first rows
     assert t["T6"]["class"] == "V" and t["T6"]["q_pressure"] == 1.0
-    # decode margins 0.02, 0.5, 0.03 and 2 * drift = 0.025, so one of three can flip
-    assert t["T9"]["p_row"] == pytest.approx(1 / 3) and t["T9"]["q_pressure"] == pytest.approx((2 / 3) ** 4)
+    assert t["T9"]["p_row"] == pytest.approx(2 / 5) and t["T9"]["q_pressure"] == pytest.approx(0.6 ** 4)  #4 decode rows
     assert t["T9"]["class"] == "G"

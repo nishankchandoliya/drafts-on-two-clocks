@@ -62,14 +62,12 @@ def mechanisms(rec):
 def risk(rec, inputs):
     """Per row flip chance p = share of oracle rows whose top1 - top2 margin is at most 2 * drift
     (both logits may move by the drift, in opposite ways). q = (1 - p) ** rows, per trace.
-    This assumes rows are independant and that hidden traces look like the public ones"""
-    rows = rec["T10"]["margins"]
-    marg = {"first": [x[2] for x in rows if x[1] == 0], "decode": [x[2] for x in rows if x[1] > 0]}
-    marg["all"] = marg["first"] + marg["decode"]
+    This assumes rows are independant and that hidden traces look like the public ones.
+    p always uses all rows (first-token rows alone are too few), the kind only sets how many rows count"""
+    ms = [x[2] for x in rec["T10"]["margins"]]
     n = trace_rows(inputs)
     table = []
     for name, test, d, diff, flips, kind in mechanisms(rec):
-        ms = marg[kind]
         p = sum(1 for m in ms if m <= 2 * d) / len(ms) if d > 0 else 0.0
         q = {}
         for w, c in n.items():
@@ -185,7 +183,7 @@ def main():
     print(f"{'mechanism':36s} {'test':4s} {'differ':>9s} {'drift':>9s} {'flips':>5s} {'p row':>8s} {'q burst':>8s} {'q press':>8s} class")
     for r in table:
         print(f"{r['mechanism']:36s} {r['test']:4s} {r['rows_differ']:>9s} {r['max_drift']:9.4g} {r['flips_seen']:5d} "
-              f"{r['p_row']:8.4f} {r['q_burst']:8.4f} {r['q_pressure']:8.4f} {r['class']}")
+              f"{r['p_row']:8.4f} {r['q_burst']:8.3g} {r['q_pressure']:8.3g} {r['class']}")
     print("wrote", out)
 
 

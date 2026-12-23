@@ -1,0 +1,125 @@
+{
+ "from": "audit_kaggle.json",
+ "table": [
+  {
+   "mechanism": "lm_head on the last row only",
+   "test": "T2",
+   "rows_differ": "27/29",
+   "max_drift": 0.015625,
+   "flips_seen": 0,
+   "rows": "first",
+   "p_row": 0.016516516516516516,
+   "q_burst": 0.8188509361300103,
+   "q_pressure": 0.8188509361300103,
+   "class": "G"
+  },
+  {
+   "mechanism": "batched decode, 2 to 8 rows",
+   "test": "T6",
+   "rows_differ": "35/35",
+   "max_drift": 0.03125,
+   "flips_seen": 0,
+   "rows": "decode",
+   "p_row": 0.028528528528528527,
+   "q_burst": 0.000339386226838718,
+   "q_pressure": 0.00013441751476654158,
+   "class": "G"
+  },
+  {
+   "mechanism": "chunk + decodes in one step",
+   "test": "T7",
+   "rows_differ": "44/44",
+   "max_drift": 0.0390625,
+   "flips_seen": 0,
+   "rows": "all",
+   "p_row": 0.03153153153153153,
+   "q_burst": 9.831500687252905e-05,
+   "q_pressure": 3.5265930621309176e-05,
+   "class": "G"
+  },
+  {
+   "mechanism": "prefill chunk of 16",
+   "test": "T8",
+   "rows_differ": "72/72",
+   "max_drift": 0.0546875,
+   "flips_seen": 0,
+   "rows": "all",
+   "p_row": 0.04054054054054054,
+   "q_burst": 6.662989802165152e-06,
+   "q_pressure": 1.7722348652231067e-06,
+   "class": "G"
+  },
+  {
+   "mechanism": "prefill chunk of 32",
+   "test": "T8",
+   "rows_differ": "72/72",
+   "max_drift": 0.048828125,
+   "flips_seen": 0,
+   "rows": "all",
+   "p_row": 0.03753753753753754,
+   "q_burst": 1.6388322450191693e-05,
+   "q_pressure": 4.8174377503426305e-06,
+   "class": "G"
+  },
+  {
+   "mechanism": "prefill chunk of 64",
+   "test": "T8",
+   "rows_differ": "72/72",
+   "max_drift": 0.0546875,
+   "flips_seen": 0,
+   "rows": "all",
+   "p_row": 0.04054054054054054,
+   "q_burst": 6.662989802165152e-06,
+   "q_pressure": 1.7722348652231067e-06,
+   "class": "G"
+  },
+  {
+   "mechanism": "prefill chunk of 256",
+   "test": "T8",
+   "rows_differ": "72/72",
+   "max_drift": 0.0625,
+   "flips_seen": 0,
+   "rows": "all",
+   "p_row": 0.04504504504504504,
+   "q_burst": 1.7181904692836889e-06,
+   "q_pressure": 3.9311867286375795e-07,
+   "class": "G"
+  },
+  {
+   "mechanism": "prefill chunk of 512",
+   "test": "T8",
+   "rows_differ": "72/72",
+   "max_drift": 0.0625,
+   "flips_seen": 0,
+   "rows": "all",
+   "p_row": 0.04504504504504504,
+   "q_burst": 1.7181904692836889e-06,
+   "q_pressure": 3.9311867286375795e-07,
+   "class": "G"
+  },
+  {
+   "mechanism": "prefill chunk of 768",
+   "test": "T8",
+   "rows_differ": "72/72",
+   "max_drift": 0.0625,
+   "flips_seen": 0,
+   "rows": "all",
+   "p_row": 0.04504504504504504,
+   "q_burst": 1.7181904692836889e-06,
+   "q_pressure": 3.9311867286375795e-07,
+   "class": "G"
+  },
+  {
+   "mechanism": "verify k + 1 tokens in one forward",
+   "test": "T9",
+   "rows_differ": "210/210",
+   "max_drift": 0.046875,
+   "flips_seen": 0,
+   "rows": "decode",
+   "p_row": 0.03753753753753754,
+   "q_burst": 2.5937546711687026e-05,
+   "q_pressure": 7.624484876955473e-06,
+   "class": "G"
+  }
+ ]
+}

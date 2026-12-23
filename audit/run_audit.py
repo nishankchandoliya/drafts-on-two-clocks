@@ -20,6 +20,7 @@ sys.path.insert(0, str(ROOT))
 
 from audit.common import add_args, env_record, load_model, prompts
 from bench.env_check import where
+from bench.run_practice import git_commit
 
 TESTS = {"T1": "t1_determinism", "T2": "t2_lm_head", "T3": "t3_forward_args", "T4": "t4_graphs", "T5": "t5_kv_layout",
          "T6": "t6_batch_rows", "T7": "t7_mixed_rows", "T8": "t8_chunk_size", "T9": "t9_verify", "T10": "t10_margins"}
@@ -41,7 +42,8 @@ def main():
     rec["environment"] = env_record(model, args)
     # one line per run, so a file filled by two runs still shows both machines
     rec.setdefault("runs", []).append({"tests": args.tests, "time": time.strftime("%Y-%m-%d %H:%M:%S"),
-                                       "gpu": rec["environment"]["gpu"], "place": rec["environment"]["place"]})
+                                       "gpu": rec["environment"]["gpu"], "place": rec["environment"]["place"],
+                                       "git_commit": git_commit()})
     rec["prompts"] = {r["request_id"]: [len(r["prompt_ids"]), r["output_tokens"]] for r in reqs}
 
     for name in args.tests.split(","):

@@ -7,7 +7,7 @@ Margins are stored as raw values and as fp16 steps (ULP) for the figure
 import torch
 
 from audit.common import ulp_gap
-from reference.oracle import run_one
+from reference.oracle import pick, run_one
 
 
 @torch.no_grad()
@@ -19,8 +19,9 @@ def run(model, reqs, device, args=None):
         def on_row(row, rid=r["request_id"]):
             v, i = torch.topk(row, 2)
             #topk keeps equal values too, so a tie gives margin 0
-            rows.append([rid, step[0], float(v[0]) - float(v[1]), ulp_gap(v[0], v[1]),
-                         float(v[0]), int(i[0]), int(i[1])])
+            top1 = pick(row)  # on a tie topk may list the higher id first, the oracle takes the lower one
+            top2 = int(i[1]) if int(i[0]) == top1 else int(i[0])
+            rows.append([rid, step[0], float(v[0]) - float(v[1]), ulp_gap(v[0], v[1]), float(v[0]), top1, top2])
             step[0] += 1
         run_one(model, r["prompt_ids"], r["output_tokens"], device, on_row=on_row)
 
