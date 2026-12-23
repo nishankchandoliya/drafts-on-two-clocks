@@ -37,6 +37,17 @@ def load_prepare():
     return mod.prepare
 
 
+def load_inputs(path=None):
+    # tokenized public traces. if the file is not there yet it is made with the kit converter
+    f = Path(path) if path else ROOT / "public-inputs.json"
+    if not f.is_file():
+        from transformers import AutoTokenizer
+        tok = AutoTokenizer.from_pretrained(TARGET, revision=TARGET_REVISION)
+        manifest = json.loads((ROOT / "public-workloads.json").read_text(encoding="utf-8"))
+        f.write_text(json.dumps(load_prepare()(manifest, tok), indent=2) + "\n", encoding="utf-8")
+    return json.loads(f.read_text(encoding="utf-8"))
+
+
 def sh(cmd):
     #small helper so a missing tool never stops the check
     try:

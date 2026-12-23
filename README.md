@@ -32,6 +32,18 @@ Check the oracle and the baseline engine on the public prompts (T4):
 python reference/check_public.py
 ```
 
+Time the baseline on both public traces with the practice driver (T4). It runs 3 rounds, checks every token against the oracle and writes the results in the format from the brief plus a `_meta.json` file with GPU clocks and step times:
+
+```bash
+python bench/run_practice.py --variants baseline --out results/runs/baseline_kaggle.json
+```
+
+Check a results file again later (the meta file also holds the oracle tokens):
+
+```bash
+python bench/validate.py results/runs/baseline_kaggle.json --variants baseline --oracle results/runs/baseline_kaggle_meta.json
+```
+
 `notebooks/gpu_runner.ipynb` runs these steps on Colab or Kaggle. CPU tests:
 
 ```bash
@@ -42,9 +54,15 @@ python -m pytest -q tests
 
 - `public-workloads.json`, `adapter-canary.json`, `benchmark/`: copied unchanged from the organisers participant kit
 - `bench/env_check.py`: saves GPU, CPU and library versions, tokenizes the public traces and loads the pinned target
+- `bench/driver.py`: the practice driver. It releases each request at its scheduled time (on Pressure the long prompts wait for the trigger), timestamps every commit inside `emit` and checks the rules on every run: at most 8 commits per request per step, no emit before delivery, exact token counts, at most 8 active requests and the 90 s limit
+- `bench/metrics.py`: nearest-rank p95, time to first token, worst gap of the steady streams and makespan
+- `bench/run_practice.py`: the practice command. Loads the model once, runs the variants in a rotating order for 3 rounds with a warmup before every timed replay, reads GPU clocks before and after each replay and then checks every token against the oracle
+- `bench/validate.py`: checks a results file: schema, token counts, commit and arrival times, oracle tokens
 - `reference/oracle.py`: the correctness reference. Each request runs alone through the normal Transformers forward with 128-token prefill chunks and greedy argmax (lowest id wins a tie, EOS does not stop a request)
 - `reference/baseline.py`: the reference engine from the brief. FIFO admission up to 8, one decode per decoding request in admission order, then one 128-token chunk for the oldest request still in prefill, one request per forward
 - `reference/check_public.py`: runs the oracle and the baseline on all public prompts on a T4 and compares them token by token
 - `notebooks/gpu_runner.ipynb`: runs the repo commands on a Colab or Kaggle T4
 - `results/env/`: saved environment records
+- `results/oracle/`: oracle and baseline check on the public prompts
+- `results/runs/`: timed runs (raw results and meta files)
 - `tests/`: CPU tests with a tiny random Qwen2 and fake models (includes the kit's adapter canary)

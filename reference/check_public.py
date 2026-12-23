@@ -17,7 +17,7 @@ sys.path.insert(0, str(ROOT))
 
 import torch
 
-from bench.env_check import TARGET, TARGET_REVISION, load_prepare, where
+from bench.env_check import TARGET, TARGET_REVISION, load_inputs, where
 from reference.baseline import BaselineEngine
 from reference.oracle import oracle_tokens
 
@@ -27,16 +27,6 @@ def first_diff(a, b):
         if x != y:
             return i
     return None if len(a) == len(b) else min(len(a), len(b))
-
-
-def load_inputs():
-    f = ROOT / "public-inputs.json"
-    if not f.is_file():  # same as the kit command, tokenizer only
-        from transformers import AutoTokenizer
-        tok = AutoTokenizer.from_pretrained(TARGET, revision=TARGET_REVISION)
-        manifest = json.loads((ROOT / "public-workloads.json").read_text(encoding="utf-8"))
-        f.write_text(json.dumps(load_prepare()(manifest, tok), indent=2) + "\n", encoding="utf-8")
-    return json.loads(f.read_text(encoding="utf-8"))
 
 
 def run_engine(engine, reqs):
