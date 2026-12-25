@@ -87,6 +87,12 @@ python sim/sim.py --costs results/costs/kaggle_costs.json --measured results/run
 
 Real steps are not all as fast as the median and on Colab's 2 vCPUs some steps take 1.2 to 2 times longer. So when the `_meta.json` file of the measured run is there, the simulator also runs with step noise: every real step's measured time divided by its simulated time gives a ratio and each simulated step draws one ratio. The ratios of Burst drive Pressure and the other way round, so the check never uses a trace's own noise to predict itself
 
+Lean decode bitwise test on a T4. `engine/lean.py` is our own decode forward: it calls the same modules and helper functions as the Qwen2 forward in the same order, with each layer split into part A (norm, q/k/v, rotary) and part B (o_proj, residual, norm, MLP, residual) and the attention call in between. The test runs 2,030 decode steps accross the public and synthetic prompts through both `model(...)` and the lean forward and passes only if every logits row and both KV caches have the same bits:
+
+```bash
+python audit/lean_bitwise.py
+```
+
 `notebooks/gpu_runner.ipynb` runs these steps on Colab or Kaggle. CPU tests:
 
 ```bash
@@ -109,6 +115,8 @@ python -m pytest -q tests
 - `bench/profile_costs.py`: the cost table, measured on a T4
 - `engine/costs.py`: reads the cost table, as straight lines between the measured points or as simple fitted formulas
 - `sim/sim.py`: the simulator. A fake model moves a simulated clock by the cost of each forward, the real driver and engine code run on top of it
+- `engine/lean.py`: the lean decode forward (part A, attention and part B for every layer) and the cos/sin table made by the model's own rotary module
+- `audit/lean_bitwise.py`: the lean decode against `model(...)` bit for bit, plus the time per step of both
 - `results/env/`: saved environment records
 - `results/oracle/`: oracle and baseline check on the public prompts
 - `results/runs/`: timed runs (raw results and meta files)
