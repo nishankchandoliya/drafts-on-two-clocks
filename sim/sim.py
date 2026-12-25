@@ -125,12 +125,14 @@ def main():
     res = {"costs": Path(args.costs).name, "measured": Path(args.measured).name, "runs": {}}
     # wall = what eager forwards cost now. gpu = the same forwards with the launch gaps gone,
     # a rough look at what removing cpu overhead (cuda graphs) could give. its a model, not a run
-    for use, how in (("wall_ms", "grid"), ("wall_ms", "fit"), ("gpu_ms", "grid")):
+    # decode_gpu = only decodes lose their launch gaps (what graph decode alone could give), chunks stay eager
+    for name, use, how, dec in (("wall_ms_grid", "wall_ms", "grid", None), ("wall_ms_fit", "wall_ms", "fit", None),
+                                ("gpu_ms_grid", "gpu_ms", "grid", None), ("decode_gpu_grid", "wall_ms", "grid", "gpu_ms")):
         try:
-            c = cost_table.Costs(rec, use, how)
+            c = cost_table.Costs(rec, use, how, decode_use=dec)
         except KeyError:
             continue  # no gpu_ms on a cpu dry run
-        res["runs"][f"{use}_{how}"] = check(c, inputs, measured)
+        res["runs"][name] = check(c, inputs, measured)
     res["fits"] = cost_table.Costs(rec).fits
 
     out = Path(args.out) if args.out else ROOT / "results" / "sim" / f"baseline_check_{rec['place']}.json"

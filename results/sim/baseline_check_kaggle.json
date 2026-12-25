@@ -1,0 +1,179 @@
+{
+ "costs": "kaggle_costs.json",
+ "measured": "baseline_kaggle.json",
+ "runs": {
+  "wall_ms_grid": {
+   "burst": {
+    "makespan": {
+     "sim": 11140.5,
+     "measured": 11331.2,
+     "rel_err": -0.0168
+    },
+    "ttft_p95": {
+     "sim": 7783.3,
+     "measured": 7946.3,
+     "rel_err": -0.0205
+    },
+    "steps": 60
+   },
+   "pressure": {
+    "makespan": {
+     "sim": 13101.1,
+     "measured": 13289.7,
+     "rel_err": -0.0142
+    },
+    "ttft_p95": {
+     "sim": 11694.0,
+     "measured": 11854.1,
+     "rel_err": -0.0135
+    },
+    "gap_p95": {
+     "sim": 295.0,
+     "measured": 323.4,
+     "rel_err": -0.0878
+    },
+    "steps": 67
+   }
+  },
+  "wall_ms_fit": {
+   "burst": {
+    "makespan": {
+     "sim": 11217.5,
+     "measured": 11331.2,
+     "rel_err": -0.01
+    },
+    "ttft_p95": {
+     "sim": 7834.6,
+     "measured": 7946.3,
+     "rel_err": -0.0141
+    },
+    "steps": 60
+   },
+   "pressure": {
+    "makespan": {
+     "sim": 13151.0,
+     "measured": 13289.7,
+     "rel_err": -0.0104
+    },
+    "ttft_p95": {
+     "sim": 11750.1,
+     "measured": 11854.1,
+     "rel_err": -0.0088
+    },
+    "gap_p95": {
+     "sim": 295.9,
+     "measured": 323.4,
+     "rel_err": -0.085
+    },
+    "steps": 67
+   }
+  },
+  "gpu_ms_grid": {
+   "burst": {
+    "makespan": {
+     "sim": 5843.1,
+     "measured": 11331.2,
+     "rel_err": -0.4843
+    },
+    "ttft_p95": {
+     "sim": 4042.5,
+     "measured": 7946.3,
+     "rel_err": -0.4913
+    },
+    "steps": 60
+   },
+   "pressure": {
+    "makespan": {
+     "sim": 7156.5,
+     "measured": 13289.7,
+     "rel_err": -0.4615
+    },
+    "ttft_p95": {
+     "sim": 6282.8,
+     "measured": 11854.1,
+     "rel_err": -0.47
+    },
+    "gap_p95": {
+     "sim": 159.9,
+     "measured": 323.4,
+     "rel_err": -0.5054
+    },
+    "steps": 67
+   }
+  },
+  "decode_gpu_grid": {
+   "burst": {
+    "makespan": {
+     "sim": 6168.4,
+     "measured": 11331.2,
+     "rel_err": -0.4556
+    },
+    "ttft_p95": {
+     "sim": 4367.8,
+     "measured": 7946.3,
+     "rel_err": -0.4503
+    },
+    "steps": 60
+   },
+   "pressure": {
+    "makespan": {
+     "sim": 7668.5,
+     "measured": 13289.7,
+     "rel_err": -0.423
+    },
+    "ttft_p95": {
+     "sim": 6756.7,
+     "measured": 11854.1,
+     "rel_err": -0.43
+    },
+    "gap_p95": {
+     "sim": 172.6,
+     "measured": 323.4,
+     "rel_err": -0.4661
+    },
+    "steps": 67
+   }
+  }
+ },
+ "fits": {
+  "decode": [
+   [
+    36.917815,
+    -0.001344
+   ],
+   0.0224
+  ],
+  "chunk_first_all_rows": [
+   [
+    40.071646,
+    0.007506
+   ],
+   0.0055
+  ],
+  "chunk_later_all_rows": [
+   [
+    34.324673,
+    0.009168,
+    0.000119,
+    6e-06
+   ],
+   0.0643
+  ],
+  "chunk_first_last_row": [
+   [
+    40.433094,
+    -0.001024
+   ],
+   0.0091
+  ],
+  "chunk_later_last_row": [
+   [
+    35.037488,
+    -0.00198,
+    -0.000643,
+    1.3e-05
+   ],
+   0.0722
+  ]
+ }
+}

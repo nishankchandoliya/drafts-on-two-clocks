@@ -6,7 +6,10 @@ For every point three numbers are kept (median over --repeat runs, after one war
 - host_ms: time until the python call returns (cpu side, kernels only queued)
 - wall_ms: same call followed by a synchronize, what a step really waits for
 - gpu_ms: gpu time with the launch gaps hidden. a long sleep kernel goes first, so the
-  cpu queues the whole forward while the gpu is still busy and the kernels then run back to back
+  cpu queues the forward while the gpu is still busy and the kernels then run back to back.
+  the cpu can only queue about 1024 kernels ahead (a forward has 1300 to 1900), after that a
+  launch waits for a free slot. so queue_ms_under_sleep is longer than sleep_ms, that is expected.
+  the kernels still run back to back as long as the cpu refills the queue faster than the gpu empties it
 
 Points: decode by kv length, prefill chunk by new tokens and past length (all rows and last
 row only), argmax with .item(), copying a prompt to the gpu and the driver's own cost per step
@@ -31,7 +34,7 @@ from reference.oracle import CHUNK, new_cache, prefill_chunk
 DECODE_KV = [1, 32, 128, 256, 384, 512, 640, 768, 831]
 CHUNK_NEW = [1, 8, 16, 32, 64, 96, 128]
 CHUNK_PAST = [0, 128, 256, 384, 512, 640]
-SLEEP_CYCLES = 200_000_000  # about 0.13 s on a T4, longer than queueing any forward we time
+SLEEP_CYCLES = 200_000_000  # about 0.13 s on a T4
 
 
 def lib_versions():
@@ -68,25 +71,49 @@ def timed(fn, device, repeat, reset=None, gpu_time=True):
             reset()
     if on_gpu:
         for _ in range(3):
-            a, b = torch.cuda.Event(enable_timing=True), torch.cuda.Event(enable_timing=True)
+            e0, a, b = [torch.cuda.Event(enable_timing=True) for _ in range(3)]
             sync(device)
+            e0.record()
             torch.cuda._sleep(SLEEP_CYCLES)
             a.record()
             t0 = time.perf_counter()
             fn()
-            q = (time.perf_counter() - t0) * 1000  #queueing time, must end before the sleep does
+            q = (time.perf_counter() - t0) * 1000  #queueing time, see the note at the top
             b.record()
             sync(device)
-            gpu.append((a.elapsed_time(b), q))
+            gpu.append((a.elapsed_time(b), q, e0.elapsed_time(a)))
             if reset:
                 reset()
     med = lambda xs: round(statistics.median(xs), 4)
     row = {"host_ms": med(host), "wall_ms": med(wall), "wall_min_ms": round(min(wall), 4)}
     if gpu:
-        row["gpu_ms"] = med([g for g, _ in gpu])
-        row["queue_ms_under_sleep"] = med([q for _, q in gpu])
+        row["gpu_ms"] = med([g[0] for g in gpu])
+        row["queue_ms_under_sleep"] = med([g[1] for g in gpu])
+        # _sleep spins a fixed count of sm clock cycles, so SLEEP_CYCLES / sleep_ms gives the clock
+        row["sleep_ms"] = med([g[2] for g in gpu])
     return row
 
+
+
+def queue_depth(device):
+    """How many tiny kernels the cpu can queue behind a busy gpu before a launch blocks"""
+    if not device.startswith("cuda"):
+        return "skipped, needs cuda"
+    x = torch.zeros(1, device=device)
+    out = []
+    for n in (256, 512, 900, 1000, 1100, 1300, 2000):
+        e0, a = torch.cuda.Event(enable_timing=True), torch.cuda.Event(enable_timing=True)
+        sync(device)
+        e0.record()
+        torch.cuda._sleep(SLEEP_CYCLES)
+        a.record()
+        t0 = time.perf_counter()
+        for _ in range(n):
+            x.add_(1)  # one kernel each
+        q = (time.perf_counter() - t0) * 1000
+        sync(device)
+        out.append({"kernels": n, "queue_ms": round(q, 3), "sleep_ms": round(e0.elapsed_time(a), 3)})
+    return out
 
 
 def filled_cache(model, ids, n):
@@ -191,22 +218,28 @@ def profile_kernels(model, ids, device):
         f()
         cut_back(cache, P)
         try:
-            with profile(activities=[ProfilerActivity.CPU, ProfilerActivity.CUDA]) as prof:
-                for _ in range(3):
-                    f()
-                    sync(device)
-                    cut_back(cache, P)
-            ev = prof.events()
-            kern = [e for e in ev if e.device_type == DeviceType.CUDA]
-            by_name = {}
-            for e in kern:
-                by_name[e.name[:80]] = by_name.get(e.name[:80], 0.0) + e.device_time_total / 1000 / 3
-            top = sorted(by_name.items(), key=lambda x: -x[1])[:8]
-            out[name] = {"kernels_per_forward": len(kern) / 3,
-                         "kernel_ms_per_forward": round(sum(by_name.values()), 4),
-                         "top_kernels_ms": [[k, round(v, 4)] for k, v in top]}
+            out[name] = {}
+            # spread = kernels come at launch speed like a normal step, packed = behind a sleep, back to back
+            for how in ("spread", "packed"):
+                with profile(activities=[ProfilerActivity.CPU, ProfilerActivity.CUDA]) as prof:
+                    for _ in range(3):
+                        if how == "packed":
+                            torch.cuda._sleep(SLEEP_CYCLES)
+                        f()
+                        sync(device)
+                        cut_back(cache, P)
+                kern = [e for e in prof.events() if e.device_type == DeviceType.CUDA and "spin_kernel" not in e.name]
+                by_name = {}
+                for e in kern:
+                    by_name[e.name[:80]] = by_name.get(e.name[:80], 0.0) + e.device_time_total / 1000 / 3
+                top = sorted(by_name.items(), key=lambda x: -x[1])[:8]
+                out[name][how] = {"kernels_per_forward": len(kern) / 3,
+                                  "kernel_ms_per_forward": round(sum(by_name.values()), 4),
+                                  "top_kernels_ms": [[k, round(v, 4)] for k, v in top]}
+            #same forward without the profiler, right after, so all three numbers come from the same gpu state
+            out[name]["no_profiler"] = timed(f, device, 3, reset=lambda: cut_back(cache, P))
         except Exception as e:  # the profiler is extra information, the table does not need it
-            out[name] = {"error": f"{type(e).__name__}: {e}"[:300]}
+            out[name]["error"] = f"{type(e).__name__}: {e}"[:300]
     return out
 
 
@@ -237,13 +270,18 @@ def main():
            "gpu": torch.cuda.get_device_name(0) if args.device.startswith("cuda") else "cpu",
            "cpu": platform.processor() or platform.machine(), "libs": lib_versions(),
            "model": args.model, "dtype": args.dtype, "repeat": args.repeat}
-    from bench.run_practice import git_commit
+    from bench.run_practice import git_commit, gpu_state
     rec["git_commit"] = git_commit()
+    # clocks at three moments, the T4 lowers its sm clock when it gets hot or hits the 70 W cap
+    rec["gpu_state"] = {"start": gpu_state()}
+    rec["queue_depth"] = queue_depth(args.device)
     rec["decode"] = decode_points(model, ids, args.device, args.repeat, kv)
     rec["chunk"] = chunk_points(model, ids, args.device, args.repeat, new, past)
     rec["small"] = small_points(model, ids, args.device, args.repeat)
     rec["driver"] = driver_points(args.repeat)
+    rec["gpu_state"]["before_profiler"] = gpu_state()
     rec["kernels"] = profile_kernels(model, ids, args.device)
+    rec["gpu_state"]["end"] = gpu_state()
     rec["run_s"] = round(time.perf_counter() - t0, 1)
     out.write_text(json.dumps(rec, indent=1) + "\n", encoding="utf-8")
     print("wrote", out)

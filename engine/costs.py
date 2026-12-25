@@ -23,11 +23,12 @@ def lstsq(X, y):
 
 
 class Costs:
-    def __init__(self, rec, use="wall_ms", how="grid"):
+    def __init__(self, rec, use="wall_ms", how="grid", decode_use=None):
+        # decode_use lets decodes read another column than chunks, for "graph decode only" what-ifs
         self.rec, self.use, self.how = rec, use, how
         dec = sorted(rec["decode"], key=lambda r: r["kv"])
         self.dec_kv = [r["kv"] for r in dec]
-        self.dec_ms = [r[use] for r in dec]
+        self.dec_ms = [r[decode_use or use] for r in dec]
         #chunk grid per mode: {past: (news, ms)}
         self.grid = {}
         for r in rec["chunk"]:

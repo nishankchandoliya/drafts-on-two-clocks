@@ -87,3 +87,4 @@ def test_profile_functions_on_tiny_model():
     rec = {"decode": dec, "chunk": ch, "small": pc.small_points(model, ids, "cpu", 2), "driver": pc.driver_points(2)}
     c = Costs(rec)
     assert c.forward(64, 300) > 0
+    assert pc.queue_depth("cpu").startswith("skipped") and pc.profile_kernels(model, ids, "cpu").startswith("skipped")
