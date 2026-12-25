@@ -1,0 +1,250 @@
+{
+ "costs": "colab_costs.json",
+ "measured": "baseline_colab.json",
+ "runs": {
+  "wall_ms_grid": {
+   "burst": {
+    "makespan": {
+     "sim": 12760.1,
+     "measured": 12740.7,
+     "rel_err": 0.0015
+    },
+    "ttft_p95": {
+     "sim": 8952.9,
+     "measured": 9143.5,
+     "rel_err": -0.0208
+    },
+    "steps": 60
+   },
+   "pressure": {
+    "makespan": {
+     "sim": 15140.6,
+     "measured": 14773.8,
+     "rel_err": 0.0248
+    },
+    "ttft_p95": {
+     "sim": 13554.8,
+     "measured": 13267.8,
+     "rel_err": 0.0216
+    },
+    "gap_p95": {
+     "sim": 336.1,
+     "measured": 459.0,
+     "rel_err": -0.2678
+    },
+    "steps": 67
+   }
+  },
+  "wall_ms_fit": {
+   "burst": {
+    "makespan": {
+     "sim": 13503.0,
+     "measured": 12740.7,
+     "rel_err": 0.0598
+    },
+    "ttft_p95": {
+     "sim": 9439.1,
+     "measured": 9143.5,
+     "rel_err": 0.0323
+    },
+    "steps": 60
+   },
+   "pressure": {
+    "makespan": {
+     "sim": 15760.1,
+     "measured": 14773.8,
+     "rel_err": 0.0668
+    },
+    "ttft_p95": {
+     "sim": 14192.2,
+     "measured": 13267.8,
+     "rel_err": 0.0697
+    },
+    "gap_p95": {
+     "sim": 349.6,
+     "measured": 459.0,
+     "rel_err": -0.2384
+    },
+    "steps": 67
+   }
+  },
+  "gpu_ms_grid": {
+   "burst": {
+    "makespan": {
+     "sim": 5858.6,
+     "measured": 12740.7,
+     "rel_err": -0.5402
+    },
+    "ttft_p95": {
+     "sim": 4054.4,
+     "measured": 9143.5,
+     "rel_err": -0.5566
+    },
+    "steps": 60
+   },
+   "pressure": {
+    "makespan": {
+     "sim": 7175.1,
+     "measured": 14773.8,
+     "rel_err": -0.5143
+    },
+    "ttft_p95": {
+     "sim": 6299.4,
+     "measured": 13267.8,
+     "rel_err": -0.5252
+    },
+    "gap_p95": {
+     "sim": 160.2,
+     "measured": 459.0,
+     "rel_err": -0.6509
+    },
+    "steps": 67
+   }
+  },
+  "decode_gpu_grid": {
+   "burst": {
+    "makespan": {
+     "sim": 6353.6,
+     "measured": 12740.7,
+     "rel_err": -0.5013
+    },
+    "ttft_p95": {
+     "sim": 4549.5,
+     "measured": 9143.5,
+     "rel_err": -0.5024
+    },
+    "steps": 60
+   },
+   "pressure": {
+    "makespan": {
+     "sim": 8161.1,
+     "measured": 14773.8,
+     "rel_err": -0.4476
+    },
+    "ttft_p95": {
+     "sim": 7230.7,
+     "measured": 13267.8,
+     "rel_err": -0.455
+    },
+    "gap_p95": {
+     "sim": 178.4,
+     "measured": 459.0,
+     "rel_err": -0.6112
+    },
+    "steps": 67
+   }
+  },
+  "wall_ms_grid_noise": {
+   "burst": {
+    "makespan": {
+     "sim": 12944.6,
+     "measured": 12740.7,
+     "rel_err": 0.016,
+     "sim_range": [
+      12345.7,
+      13503.3
+     ]
+    },
+    "ttft_p95": {
+     "sim": 9051.3,
+     "measured": 9143.5,
+     "rel_err": -0.0101,
+     "sim_range": [
+      8571.1,
+      9643.2
+     ]
+    },
+    "steps": 60
+   },
+   "pressure": {
+    "makespan": {
+     "sim": 15091.9,
+     "measured": 14773.8,
+     "rel_err": 0.0215,
+     "sim_range": [
+      14622.6,
+      15847.5
+     ]
+    },
+    "ttft_p95": {
+     "sim": 13510.3,
+     "measured": 13267.8,
+     "rel_err": 0.0183,
+     "sim_range": [
+      12989.0,
+      14227.3
+     ]
+    },
+    "gap_p95": {
+     "sim": 419.4,
+     "measured": 459.0,
+     "rel_err": -0.0863,
+     "sim_range": [
+      374.7,
+      476.8
+     ]
+    },
+    "steps": 67
+   }
+  }
+ },
+ "fits": {
+  "decode": [
+   [
+    47.252563,
+    -0.009054
+   ],
+   0.2089
+  ],
+  "chunk_first_all_rows": [
+   [
+    54.289482,
+    -0.074165
+   ],
+   0.1308
+  ],
+  "chunk_later_all_rows": [
+   [
+    45.83745,
+    -0.078611,
+    -0.015364,
+    0.00028
+   ],
+   0.2161
+  ],
+  "chunk_first_last_row": [
+   [
+    56.012882,
+    -0.10152
+   ],
+   0.2005
+  ],
+  "chunk_later_last_row": [
+   [
+    38.47273,
+    0.045878,
+    -0.002513,
+    5.6e-05
+   ],
+   0.147
+  ]
+ },
+ "step_ratios": {
+  "burst": {
+   "steps": 180,
+   "p5": 0.893,
+   "p50": 0.941,
+   "p90": 1.22,
+   "p99": 1.389,
+   "max": 1.432
+  },
+  "pressure": {
+   "steps": 201,
+   "p5": 0.88,
+   "p50": 0.938,
+   "p90": 1.231,
+   "p99": 1.708,
+   "max": 2.026
+  }
+ }
+}

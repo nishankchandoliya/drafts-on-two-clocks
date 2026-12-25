@@ -3,7 +3,7 @@ import pytest
 
 from bench.env_check import load_inputs
 from engine.costs import Costs
-from sim.sim import simulate
+from sim.sim import simulate, step_ratios
 
 
 def table(dec=lambda kv: 30 + 0.01 * kv, chunk=lambda n, p: 33 + 0.02 * n + 0.01 * p, argmax=0.5, step=0.0, commit=0.0):
@@ -68,6 +68,26 @@ def test_public_traces_run_with_the_real_driver():
         n_decode = sum(1 for _, n, p, _ in calls if n == 1 and p > 0)
         assert n_decode == sum(r["output_tokens"] - 1 for r in data[w])
         assert sum(n for _, n, p, _ in calls if n > 1) == sum(len(r["prompt_ids"]) for r in data[w])
+
+
+def test_step_noise():
+    # a meta file whose steps took twice the simulated time gives ratios of 2
+    c = Costs(table())
+    reqs = [{"request_id": r, "arrival_ms": 0, "prompt_ids": [5] * n, "output_tokens": 4}
+            for r, n in (("a", 200), ("b", 50), ("c", 300))]
+    _, res, calls = simulate(c, reqs, pressure=False)
+    meta = {"replays": [{"workload": "burst", "variant": "baseline", "round": 0,
+                         "steps": [[a, a + 2 * (b - a), n, k] for a, b, n, k in res["steps"]]}]}
+    ratios = step_ratios(c, reqs, False, meta, "burst")
+    assert len(ratios) == len(res["steps"]) and all(x == pytest.approx(2.0) for x in ratios)
+
+    # a round with another step sequence is left out
+    meta["replays"][0]["steps"][0][3] += 1
+    assert step_ratios(c, reqs, False, meta, "burst") == []
+    #noise of 2 doubles every forward, same forwards because everything arrives at 0
+    _, _, calls2 = simulate(c, reqs, pressure=False, noise=[2.0])
+    assert [x[1:3] for x in calls2] == [x[1:3] for x in calls]
+    assert sum(x[3] for x in calls2) == pytest.approx(2 * sum(x[3] for x in calls))
 
 
 def test_profile_functions_on_tiny_model():

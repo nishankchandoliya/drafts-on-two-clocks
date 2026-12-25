@@ -100,6 +100,8 @@ def queue_depth(device):
     if not device.startswith("cuda"):
         return "skipped, needs cuda"
     x = torch.zeros(1, device=device)
+    x.add_(1)  # first launch loads the kernel and can wait for the gpu, keep it out of the loop
+    sync(device)
     out = []
     for n in (256, 512, 900, 1000, 1100, 1300, 2000):
         e0, a = torch.cuda.Event(enable_timing=True), torch.cuda.Event(enable_timing=True)
@@ -218,7 +220,8 @@ def profile_kernels(model, ids, device):
         f()
         cut_back(cache, P)
         try:
-            out[name] = {}
+            #same forward without the profiler first: right after a profiler run the cpu side was about 2x slower on colab
+            out[name] = {"no_profiler": timed(f, device, 3, reset=lambda: cut_back(cache, P))}
             # spread = kernels come at launch speed like a normal step, packed = behind a sleep, back to back
             for how in ("spread", "packed"):
                 with profile(activities=[ProfilerActivity.CPU, ProfilerActivity.CUDA]) as prof:
@@ -236,10 +239,8 @@ def profile_kernels(model, ids, device):
                 out[name][how] = {"kernels_per_forward": len(kern) / 3,
                                   "kernel_ms_per_forward": round(sum(by_name.values()), 4),
                                   "top_kernels_ms": [[k, round(v, 4)] for k, v in top]}
-            #same forward without the profiler, right after, so all three numbers come from the same gpu state
-            out[name]["no_profiler"] = timed(f, device, 3, reset=lambda: cut_back(cache, P))
         except Exception as e:  # the profiler is extra information, the table does not need it
-            out[name]["error"] = f"{type(e).__name__}: {e}"[:300]
+            out.setdefault(name, {})["error"] = f"{type(e).__name__}: {e}"[:300]
     return out
 
 

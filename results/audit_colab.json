@@ -1,0 +1,8586 @@
+{
+ "environment": {
+  "place": "colab",
+  "gpu": "Tesla T4",
+  "torch": "2.12.0+cu126",
+  "cuda": "12.6",
+  "transformers": "5.15.1",
+  "model": "Qwen/Qwen2.5-1.5B",
+  "revision": "8faed761d45a263340a0528343f099c05c9a4323",
+  "dtype": "float16",
+  "attn_implementation": "sdpa",
+  "fp16_reduced_precision_reduction": true
+ },
+ "runs": [
+  {
+   "tests": "T1,T2,T3,T4,T5,T6,T7,T8,T9,T10",
+   "time": "2026-12-25 13:26:50",
+   "gpu": "Tesla T4",
+   "place": "colab",
+   "git_commit": "6733aa4975437989f2979dcda4eedd55813122fd"
+  },
+  {
+   "tests": "T6,T7,T8,T9,T10",
+   "time": "2026-12-25 13:34:33",
+   "gpu": "Tesla T4",
+   "place": "colab",
+   "git_commit": "6733aa4975437989f2979dcda4eedd55813122fd"
+  }
+ ],
+ "prompts": {
+  "b0": [
+   128,
+   24
+  ],
+  "b1": [
+   512,
+   24
+  ],
+  "b2": [
+   512,
+   24
+  ],
+  "b3": [
+   256,
+   24
+  ],
+  "b4": [
+   128,
+   24
+  ],
+  "b5": [
+   512,
+   24
+  ],
+  "b6": [
+   256,
+   24
+  ],
+  "b7": [
+   512,
+   24
+  ],
+  "b9": [
+   256,
+   24
+  ],
+  "b11": [
+   128,
+   24
+  ],
+  "s0": [
+   128,
+   48
+  ],
+  "s1": [
+   128,
+   48
+  ],
+  "s2": [
+   128,
+   48
+  ],
+  "s3": [
+   128,
+   48
+  ],
+  "p0": [
+   768,
+   16
+  ],
+  "p1": [
+   768,
+   16
+  ],
+  "p2": [
+   768,
+   16
+  ],
+  "p3": [
+   768,
+   16
+  ],
+  "p4": [
+   768,
+   16
+  ],
+  "p5": [
+   768,
+   16
+  ],
+  "p6": [
+   768,
+   16
+  ],
+  "p7": [
+   768,
+   16
+  ],
+  "x_len1": [
+   1,
+   64
+  ],
+  "x_len127": [
+   127,
+   8
+  ],
+  "x_len129": [
+   129,
+   8
+  ],
+  "x_len300": [
+   300,
+   16
+  ],
+  "x_len768": [
+   768,
+   4
+  ],
+  "x_rep17": [
+   32,
+   3
+  ],
+  "x_rep21": [
+   160,
+   3
+  ]
+ },
+ "T1": {
+  "same_process": {
+   "compared": 666,
+   "unequal": 0,
+   "n_diff": 0,
+   "max_abs": 0.0,
+   "first_unequal": null
+  },
+  "tokens_equal": true,
+  "rows": 666,
+  "requests": 29,
+  "new_process": {
+   "rows": 666,
+   "rows_unequal": 0,
+   "requests_unequal": [],
+   "token_mismatch": []
+  },
+  "cublas_workspace_4096_8": {
+   "rows": 666,
+   "rows_unequal": 0,
+   "requests_unequal": [],
+   "token_mismatch": [],
+   "info_only": true
+  },
+  "pass": true,
+  "summary": "same process: 0/666 rows differ; new process: 0 rows differ",
+  "seconds": 159.3
+ },
+ "T2": {
+  "pass": false,
+  "all_chunks": {
+   "compared": 93,
+   "unequal": 91,
+   "n_diff": 111635,
+   "max_abs": 0.015625,
+   "first_unequal": "b0 chunk 0"
+  },
+  "final_chunks": {
+   "compared": 29,
+   "unequal": 27,
+   "n_diff": 31802,
+   "max_abs": 0.015625,
+   "first_unequal": "b0"
+  },
+  "first_token_flips": [],
+  "kv_cache": {
+   "compared": 1624,
+   "unequal": 0,
+   "n_diff": 0,
+   "max_abs": 0.0,
+   "first_unequal": null
+  },
+  "summary": "91/93 chunk rows differ, max abs 0.015625, 0 first-token flips",
+  "seconds": 7.8
+ },
+ "T3": {
+  "pass": true,
+  "requests": [
+   "b0",
+   "b1",
+   "b3",
+   "s0",
+   "p0",
+   "x_len1",
+   "x_len127",
+   "x_len129",
+   "x_len300",
+   "x_len768",
+   "x_rep17",
+   "x_rep21"
+  ],
+  "variants": {
+   "attention_mask": {
+    "tally": {
+     "compared": 260,
+     "unequal": 0,
+     "n_diff": 0,
+     "max_abs": 0.0,
+     "first_unequal": null
+    },
+    "flips": 0,
+    "error": null
+   },
+   "position_ids": {
+    "tally": {
+     "compared": 260,
+     "unequal": 0,
+     "n_diff": 0,
+     "max_abs": 0.0,
+     "first_unequal": null
+    },
+    "flips": 0,
+    "error": null
+   },
+   "cache_position": {
+    "tally": {
+     "compared": 260,
+     "unequal": 0,
+     "n_diff": 0,
+     "max_abs": 0.0,
+     "first_unequal": null
+    },
+    "flips": 0,
+    "error": null
+   },
+   "all_three": {
+    "tally": {
+     "compared": 260,
+     "unequal": 0,
+     "n_diff": 0,
+     "max_abs": 0.0,
+     "first_unequal": null
+    },
+    "flips": 0,
+    "error": null
+   }
+  },
+  "info": {
+   "sdpa_math_kernel": {
+    "tally": {
+     "compared": 260,
+     "unequal": 98,
+     "n_diff": 276165364,
+     "max_abs": 0.0634765625,
+     "first_unequal": "b1 pos 128"
+    },
+    "flips": 0,
+    "error": null
+   },
+   "fp16_reduction_off": {
+    "tally": {
+     "compared": 260,
+     "unequal": 196,
+     "n_diff": 459877911,
+     "max_abs": 0.27734375,
+     "first_unequal": "b0 pos 0"
+    },
+    "flips": 0,
+    "error": null
+   }
+  },
+  "kernels": {
+   "first_chunk": {
+    "attention_kernels": [
+     "void (anonymous namespace)::softmax_warp_forward<float, float, float, 7, false, false, 32>(float*, float const*, int, int, int, bool const*, int, bool)"
+    ],
+    "n_kernel_names": 40,
+    "all": [
+     "Memset (Device)",
+     "turing_fp16_s1688gemm_fp16_128x128_ldg8_f2f_stages_32x1_tn",
+     "turing_fp16_s1688gemm_fp16_128x128_ldg8_f2f_tn",
+     "turing_fp16_s1688gemm_fp16_128x128_ldg8_relu_f2f_tn",
+     "turing_fp16_s1688gemm_fp16_256x128_ldg8_f2f_tn",
+     "void (anonymous namespace)::elementwise_kernel_with_index<int, at::native::arange_cuda_out(c10::Scalar const&, c10::Scalar const&, c10::Scalar const&, at::Tensor&)::{lambda()#1}::operator()() const::{lambda()#4}::operator()() const::{lambda(long)#1}>(int, at::native::arange_cuda_out(c10::Scalar const&, c10::Scalar const&, c10::Scalar const&, at::Tensor&)::{lambda()#1}::operator()() const::{lambda()#4}::operator()() const::{lambda(long)#1}, function_traits<at::native::arange_cuda_out(c10::Scalar const&, c10::Scalar const&, c10::Scalar const&, at::Tensor&)::{lambda()#1}::operator()() const::{lambda()#4}::operator()() const::{lambda(long)#1}>::result_type*)",
+     "void (anonymous namespace)::softmax_warp_forward<float, float, float, 7, false, false, 32>(float*, float const*, int, int, int, bool const*, int, bool)",
+     "void at::native::(anonymous namespace)::CatArrayBatchedCopy<at::native::(anonymous namespace)::OpaqueType<2u>, unsigned int, 4, 64, 64>(at::native::(anonymous namespace)::OpaqueType<2u>*, at::native::(anonymous namespace)::CatArrInputTensorMetadata<at::native::(anonymous namespace)::OpaqueType<2u>, unsigned int, 64, 64>, at::native::(anonymous namespace)::TensorSizeStride<unsigned int, 4u>, int, unsigned int)",
+     "void at::native::(anonymous namespace)::CatArrayBatchedCopy<at::native::(anonymous namespace)::OpaqueType<4u>, unsigned int, 3, 64, 64>(at::native::(anonymous namespace)::OpaqueType<4u>*, at::native::(anonymous namespace)::CatArrInputTensorMetadata<at::native::(anonymous namespace)::OpaqueType<4u>, unsigned int, 64, 64>, at::native::(anonymous namespace)::TensorSizeStride<unsigned int, 4u>, int, unsigned int)",
+     "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::(anonymous namespace)::where_kernel_impl(at::TensorIterator&)::{lambda()#1}::operator()() const::{lambda()#11}::operator()() const::{lambda(bool, float, float)#1}>(at::TensorIteratorBase&, at::native::(anonymous namespace)::where_kernel_impl(at::TensorIterator&)::{lambda()#1}::operator()() const::{lambda()#11}::operator()() const::{lambda(bool, float, float)#1} const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::(anonymous namespace)::where_kernel_impl(at::TensorIterator&)::{lambda()#1}::operator()() const::{lambda()#11}::operator()() const::{lambda(bool, float, float)#1}>(at::TensorIteratorBase&, at::native::(anonymous namespace)::where_kernel_impl(at::TensorIterator&)::{lambda()#1}::operator()() const::{lambda()#11}::operator()() const::{lambda(bool, float, float)#1} const&)::{lambda(int)#1})",
+     "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int)#1})",
+     "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::CUDAFunctor_add<float> >(at::TensorIteratorBase&, at::native::CUDAFunctor_add<float> const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::CUDAFunctor_add<float> >(at::TensorIteratorBase&, at::native::CUDAFunctor_add<float> const&)::{lambda(int)#1})",
+     "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int)#1})",
+     "void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c10::Half, c10::Half, c10::Half, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::BinaryFunctor<c10::Half, c10::Half, c10::Half, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c10::Half, c10::Half, c10::Half, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::BinaryFunctor<c10::Half, c10::Half, c10::Half, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int)#1})",
+     "void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_nocast<at::native::CUDAFunctor_add<c10::Half> >(at::TensorIteratorBase&, at::native::CUDAFunctor_add<c10::Half> const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::CUDAFunctor_add<c10::Half> >(at::TensorIteratorBase&, at::native::CUDAFunctor_add<c10::Half> const&)::{lambda(int)#1})",
+     "void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#10}::operator()() const::{lambda(c10::Half)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#10}::operator()() const::{lambda(c10::Half)#1} const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#10}::operator()() const::{lambda(c10::Half)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#10}::operator()() const::{lambda(c10::Half)#1} const&)::{lambda(int)#1})",
+     "void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_nocast<at::native::neg_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#8}::operator()() const::{lambda(c10::Half)#1}>(at::TensorIteratorBase&, at::native::neg_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#8}::operator()() const::{lambda(c10::Half)#1} const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::neg_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#8}::operator()() const::{lambda(c10::Half)#1}>(at::TensorIteratorBase&, at::native::neg_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#8}::operator()() const::{lambda(c10::Half)#1} const&)::{lambda(int)#1})",
+     "void at::native::reduce_kernel<512, 1, at::native::ReduceOp<bool, at::native::func_wrapper_t<bool, at::native::and_kernel_cuda(at::TensorIterator&)::{lambda()#1}::operator()() const::{lambda()#12}::operator()() const::{lambda(bool, bool)#1}>, unsigned int, bool, 4, 4> >(at::native::ReduceOp<bool, at::native::func_wrapper_t<bool, at::native::and_kernel_cuda(at::TensorIterator&)::{lambda()#1}::operator()() const::{lambda()#12}::operator()() const::{lambda(bool, bool)#1}>, unsigned int, bool, 4, 4>)",
+     "void at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, 4, 4> >(at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, 4, 4>)",
+     "void at::native::triu_tril_kernel<bool, int, false, 8, false>(at::cuda::detail::TensorInfo<bool, int>, at::cuda::detail::TensorInfo<bool const, int>, long, long, int)",
+     "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul>, 4, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, at::native::memory::LoadWithCast<1>, at::native::memory::StoreWithCast<1> >(int, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul>, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, at::native::memory::LoadWithCast<1>, at::native::memory::StoreWithCast<1>)",
+     "void at::native::vectorized_elementwise_kernel<2, at::native::CUDAFunctorOnSelf_add<long>, std::array<char*, 2ul> >(int, at::native::CUDAFunctorOnSelf_add<long>, std::array<char*, 2ul>)",
+     "void at::native::vectorized_elementwise_kernel<4, at::native::(anonymous namespace)::isneginf_kernel_impl(at::TensorIteratorBase&)::{lambda()#1}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul> >(int, at::native::(anonymous namespace)::isneginf_kernel_impl(at::TensorIteratorBase&)::{lambda()#1}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul>)",
+     "void at::native::vectorized_elementwise_kernel<4, at::native::(anonymous namespace)::pow_tensor_scalar_kernel_impl<float, float>(at::TensorIteratorBase&, float)::{lambda(float)#1}, std::array<char*, 2ul> >(int, at::native::(anonymous namespace)::pow_tensor_scalar_kernel_impl<float, float>(at::TensorIteratorBase&, float)::{lambda(float)#1}, std::array<char*, 2ul>)",
+     "void at::native::vectorized_elementwise_kernel<4, at::native::(anonymous namespace)::silu_kernel(at::TensorIteratorBase&)::{lambda()#1}::operator()() const::{lambda()#5}::operator()() const::{lambda(c10::Half)#1}, std::array<char*, 2ul> >(int, at::native::(anonymous namespace)::silu_kernel(at::TensorIteratorBase&)::{lambda()#1}::operator()() const::{lambda()#5}::operator()() const::{lambda(c10::Half)#1}, std::array<char*, 2ul>)",
+     "void at::native::vectorized_elementwise_kernel<4, at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 2ul> >(int, at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 2ul>)",
+     "void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<c10::Half, c10::Half, c10::Half, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul> >(int, at::native::BinaryFunctor<c10::Half, c10::Half, c10::Half, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul>)",
+     "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctorOnSelf_add<float>, std::array<char*, 2ul> >(int, at::native::CUDAFunctorOnSelf_add<float>, std::array<char*, 2ul>)",
+     "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<c10::Half>, std::array<char*, 3ul> >(int, at::native::CUDAFunctor_add<c10::Half>, std::array<char*, 3ul>)",
+     "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<bool>, std::array<char*, 1ul> >(int, at::native::FillFunctor<bool>, std::array<char*, 1ul>)",
+     "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<float>, std::array<char*, 1ul> >(int, at::native::FillFunctor<float>, std::array<char*, 1ul>)",
+     "void at::native::vectorized_elementwise_kernel<4, at::native::cos_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul> >(int, at::native::cos_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul>)",
+     "void at::native::vectorized_elementwise_kernel<4, at::native::float16_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda(float)#1}, std::array<char*, 2ul> >(int, at::native::float16_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda(float)#1}, std::array<char*, 2ul>)",
+     "void at::native::vectorized_elementwise_kernel<4, at::native::rsqrt_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul> >(int, at::native::rsqrt_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul>)",
+     "void at::native::vectorized_elementwise_kernel<4, at::native::sin_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul> >(int, at::native::sin_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul>)",
+     "void at::native::vectorized_gather_kernel<16, long>(char*, char*, long*, int, long, long, long, long, bool)",
+     "void cublasLt::splitKreduce_kernel<32, 16, int, __half, __half, float, false, __half, __half, __half, true, true, false>(cublasLt::cublasSplitKParams<float>, __half const*, __half const*, __half*, __half*, float const*, float const*, __half const*, __half const*, __half*, void*, long, float*, int*, float*, float const*, float const*, float const*, float const*)",
+     "void gemmk1_kernel<int, float, 256, 5, false, false, false, false, cublasGemvTensorStridedBatched<float const>, cublasGemvTensorStridedBatched<float const>, cublasGemvTensorStridedBatched<float>, float, 0>(cublasGemmk1Params<float, cublasGemvTensorStridedBatched<float const>, cublasGemvTensorStridedBatched<float const>, cublasGemvTensorStridedBatched<float>, float, biasType<cublasGemvTensorStridedBatched<float>::value_type, float>::type>)",
+     "volta_sgemm_64x64_nn",
+     "volta_sgemm_64x64_tn"
+    ]
+   },
+   "later_chunk": {
+    "attention_kernels": [
+     "fmha_cutlassF_f16_aligned_32x128_rf_sm75(PyTorchMemEffAttention::AttentionKernel<cutlass::half_t, cutlass::arch::Sm75, true, 32, 128, 128, true, true>::Params)"
+    ],
+    "n_kernel_names": 33,
+    "all": [
+     "Memset (Device)",
+     "fmha_cutlassF_f16_aligned_32x128_rf_sm75(PyTorchMemEffAttention::AttentionKernel<cutlass::half_t, cutlass::arch::Sm75, true, 32, 128, 128, true, true>::Params)",
+     "turing_fp16_s1688gemm_fp16_128x128_ldg8_f2f_stages_32x1_tn",
+     "turing_fp16_s1688gemm_fp16_128x128_ldg8_f2f_tn",
+     "turing_fp16_s1688gemm_fp16_128x128_ldg8_relu_f2f_tn",
+     "turing_fp16_s1688gemm_fp16_256x128_ldg8_f2f_tn",
+     "void (anonymous namespace)::elementwise_kernel_with_index<int, at::native::arange_cuda_out(c10::Scalar const&, c10::Scalar const&, c10::Scalar const&, at::Tensor&)::{lambda()#1}::operator()() const::{lambda()#4}::operator()() const::{lambda(long)#1}>(int, at::native::arange_cuda_out(c10::Scalar const&, c10::Scalar const&, c10::Scalar const&, at::Tensor&)::{lambda()#1}::operator()() const::{lambda()#4}::operator()() const::{lambda(long)#1}, function_traits<at::native::arange_cuda_out(c10::Scalar const&, c10::Scalar const&, c10::Scalar const&, at::Tensor&)::{lambda()#1}::operator()() const::{lambda()#4}::operator()() const::{lambda(long)#1}>::result_type*)",
+     "void at::native::(anonymous namespace)::CatArrayBatchedCopy<at::native::(anonymous namespace)::OpaqueType<2u>, unsigned int, 4, 64, 64>(at::native::(anonymous namespace)::OpaqueType<2u>*, at::native::(anonymous namespace)::CatArrInputTensorMetadata<at::native::(anonymous namespace)::OpaqueType<2u>, unsigned int, 64, 64>, at::native::(anonymous namespace)::TensorSizeStride<unsigned int, 4u>, int, unsigned int)",
+     "void at::native::(anonymous namespace)::CatArrayBatchedCopy<at::native::(anonymous namespace)::OpaqueType<4u>, unsigned int, 3, 64, 64>(at::native::(anonymous namespace)::OpaqueType<4u>*, at::native::(anonymous namespace)::CatArrInputTensorMetadata<at::native::(anonymous namespace)::OpaqueType<4u>, unsigned int, 64, 64>, at::native::(anonymous namespace)::TensorSizeStride<unsigned int, 4u>, int, unsigned int)",
+     "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int)#1})",
+     "void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_nocast<at::native::(anonymous namespace)::CompareFunctor<long> >(at::TensorIteratorBase&, at::native::(anonymous namespace)::CompareFunctor<long> const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::(anonymous namespace)::CompareFunctor<long> >(at::TensorIteratorBase&, at::native::(anonymous namespace)::CompareFunctor<long> const&)::{lambda(int)#1})",
+     "void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_nocast<at::native::(anonymous namespace)::where_kernel_impl(at::TensorIterator&)::{lambda()#1}::operator()() const::{lambda()#2}::operator()() const::{lambda(bool, c10::Half, c10::Half)#1}>(at::TensorIteratorBase&, at::native::(anonymous namespace)::where_kernel_impl(at::TensorIterator&)::{lambda()#1}::operator()() const::{lambda()#2}::operator()() const::{lambda(bool, c10::Half, c10::Half)#1} const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::(anonymous namespace)::where_kernel_impl(at::TensorIterator&)::{lambda()#1}::operator()() const::{lambda()#2}::operator()() const::{lambda(bool, c10::Half, c10::Half)#1}>(at::TensorIteratorBase&, at::native::(anonymous namespace)::where_kernel_impl(at::TensorIterator&)::{lambda()#1}::operator()() const::{lambda()#2}::operator()() const::{lambda(bool, c10::Half, c10::Half)#1} const&)::{lambda(int)#1})",
+     "void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c10::Half, c10::Half, c10::Half, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::BinaryFunctor<c10::Half, c10::Half, c10::Half, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c10::Half, c10::Half, c10::Half, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::BinaryFunctor<c10::Half, c10::Half, c10::Half, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int)#1})",
+     "void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_nocast<at::native::CUDAFunctor_add<c10::Half> >(at::TensorIteratorBase&, at::native::CUDAFunctor_add<c10::Half> const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::CUDAFunctor_add<c10::Half> >(at::TensorIteratorBase&, at::native::CUDAFunctor_add<c10::Half> const&)::{lambda(int)#1})",
+     "void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#10}::operator()() const::{lambda(c10::Half)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#10}::operator()() const::{lambda(c10::Half)#1} const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#10}::operator()() const::{lambda(c10::Half)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#10}::operator()() const::{lambda(c10::Half)#1} const&)::{lambda(int)#1})",
+     "void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_nocast<at::native::neg_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#8}::operator()() const::{lambda(c10::Half)#1}>(at::TensorIteratorBase&, at::native::neg_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#8}::operator()() const::{lambda(c10::Half)#1} const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::neg_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#8}::operator()() const::{lambda(c10::Half)#1}>(at::TensorIteratorBase&, at::native::neg_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#8}::operator()() const::{lambda(c10::Half)#1} const&)::{lambda(int)#1})",
+     "void at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, 4, 4> >(at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, 4, 4>)",
+     "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul>, 4, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, at::native::memory::LoadWithCast<1>, at::native::memory::StoreWithCast<1> >(int, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul>, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, at::native::memory::LoadWithCast<1>, at::native::memory::StoreWithCast<1>)",
+     "void at::native::vectorized_elementwise_kernel<2, at::native::CUDAFunctorOnSelf_add<long>, std::array<char*, 2ul> >(int, at::native::CUDAFunctorOnSelf_add<long>, std::array<char*, 2ul>)",
+     "void at::native::vectorized_elementwise_kernel<4, at::native::(anonymous namespace)::pow_tensor_scalar_kernel_impl<float, float>(at::TensorIteratorBase&, float)::{lambda(float)#1}, std::array<char*, 2ul> >(int, at::native::(anonymous namespace)::pow_tensor_scalar_kernel_impl<float, float>(at::TensorIteratorBase&, float)::{lambda(float)#1}, std::array<char*, 2ul>)",
+     "void at::native::vectorized_elementwise_kernel<4, at::native::(anonymous namespace)::silu_kernel(at::TensorIteratorBase&)::{lambda()#1}::operator()() const::{lambda()#5}::operator()() const::{lambda(c10::Half)#1}, std::array<char*, 2ul> >(int, at::native::(anonymous namespace)::silu_kernel(at::TensorIteratorBase&)::{lambda()#1}::operator()() const::{lambda()#5}::operator()() const::{lambda(c10::Half)#1}, std::array<char*, 2ul>)",
+     "void at::native::vectorized_elementwise_kernel<4, at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 2ul> >(int, at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 2ul>)",
+     "void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<c10::Half, c10::Half, c10::Half, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul> >(int, at::native::BinaryFunctor<c10::Half, c10::Half, c10::Half, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul>)",
+     "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctorOnSelf_add<float>, std::array<char*, 2ul> >(int, at::native::CUDAFunctorOnSelf_add<float>, std::array<char*, 2ul>)",
+     "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<c10::Half>, std::array<char*, 3ul> >(int, at::native::CUDAFunctor_add<c10::Half>, std::array<char*, 3ul>)",
+     "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<c10::Half>, std::array<char*, 1ul> >(int, at::native::FillFunctor<c10::Half>, std::array<char*, 1ul>)",
+     "void at::native::vectorized_elementwise_kernel<4, at::native::cos_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul> >(int, at::native::cos_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul>)",
+     "void at::native::vectorized_elementwise_kernel<4, at::native::float16_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda(float)#1}, std::array<char*, 2ul> >(int, at::native::float16_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda(float)#1}, std::array<char*, 2ul>)",
+     "void at::native::vectorized_elementwise_kernel<4, at::native::rsqrt_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul> >(int, at::native::rsqrt_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul>)",
+     "void at::native::vectorized_elementwise_kernel<4, at::native::sin_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul> >(int, at::native::sin_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul>)",
+     "void at::native::vectorized_gather_kernel<16, long>(char*, char*, long*, int, long, long, long, long, bool)",
+     "void cublasLt::splitKreduce_kernel<32, 16, int, __half, __half, float, false, __half, __half, __half, true, true, false>(cublasLt::cublasSplitKParams<float>, __half const*, __half const*, __half*, __half*, float const*, float const*, __half const*, __half const*, __half*, void*, long, float*, int*, float*, float const*, float const*, float const*, float const*)",
+     "void gemmk1_kernel<int, float, 256, 5, false, false, false, false, cublasGemvTensorStridedBatched<float const>, cublasGemvTensorStridedBatched<float const>, cublasGemvTensorStridedBatched<float>, float, 0>(cublasGemmk1Params<float, cublasGemvTensorStridedBatched<float const>, cublasGemvTensorStridedBatched<float const>, cublasGemvTensorStridedBatched<float>, float, biasType<cublasGemvTensorStridedBatched<float>::value_type, float>::type>)"
+    ]
+   },
+   "later_chunk_44": {
+    "attention_kernels": [
+     "fmha_cutlassF_f16_aligned_32x128_rf_sm75(PyTorchMemEffAttention::AttentionKernel<cutlass::half_t, cutlass::arch::Sm75, true, 32, 128, 128, true, true>::Params)"
+    ],
+    "n_kernel_names": 34,
+    "all": [
+     "Memset (Device)",
+     "fmha_cutlassF_f16_aligned_32x128_rf_sm75(PyTorchMemEffAttention::AttentionKernel<cutlass::half_t, cutlass::arch::Sm75, true, 32, 128, 128, true, true>::Params)",
+     "turing_fp16_s1688gemm_fp16_128x64_sliced1x2_ldg8_f2f_tn",
+     "turing_fp16_s1688gemm_fp16_256x64_sliced1x2_ldg8_f2f_tn",
+     "turing_fp16_s1688gemm_fp16_64x64_sliced1x4_ldg8_f2f_tn",
+     "turing_fp16_s1688gemm_fp16_64x64_sliced1x4_ldg8_relu_f2f_tn",
+     "void (anonymous namespace)::elementwise_kernel_with_index<int, at::native::arange_cuda_out(c10::Scalar const&, c10::Scalar const&, c10::Scalar const&, at::Tensor&)::{lambda()#1}::operator()() const::{lambda()#4}::operator()() const::{lambda(long)#1}>(int, at::native::arange_cuda_out(c10::Scalar const&, c10::Scalar const&, c10::Scalar const&, at::Tensor&)::{lambda()#1}::operator()() const::{lambda()#4}::operator()() const::{lambda(long)#1}, function_traits<at::native::arange_cuda_out(c10::Scalar const&, c10::Scalar const&, c10::Scalar const&, at::Tensor&)::{lambda()#1}::operator()() const::{lambda()#4}::operator()() const::{lambda(long)#1}>::result_type*)",
+     "void at::native::(anonymous namespace)::CatArrayBatchedCopy<at::native::(anonymous namespace)::OpaqueType<2u>, unsigned int, 4, 64, 64>(at::native::(anonymous namespace)::OpaqueType<2u>*, at::native::(anonymous namespace)::CatArrInputTensorMetadata<at::native::(anonymous namespace)::OpaqueType<2u>, unsigned int, 64, 64>, at::native::(anonymous namespace)::TensorSizeStride<unsigned int, 4u>, int, unsigned int)",
+     "void at::native::(anonymous namespace)::CatArrayBatchedCopy<at::native::(anonymous namespace)::OpaqueType<4u>, unsigned int, 3, 64, 64>(at::native::(anonymous namespace)::OpaqueType<4u>*, at::native::(anonymous namespace)::CatArrInputTensorMetadata<at::native::(anonymous namespace)::OpaqueType<4u>, unsigned int, 64, 64>, at::native::(anonymous namespace)::TensorSizeStride<unsigned int, 4u>, int, unsigned int)",
+     "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int)#1})",
+     "void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_nocast<at::native::(anonymous namespace)::CompareFunctor<long> >(at::TensorIteratorBase&, at::native::(anonymous namespace)::CompareFunctor<long> const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::(anonymous namespace)::CompareFunctor<long> >(at::TensorIteratorBase&, at::native::(anonymous namespace)::CompareFunctor<long> const&)::{lambda(int)#1})",
+     "void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_nocast<at::native::(anonymous namespace)::where_kernel_impl(at::TensorIterator&)::{lambda()#1}::operator()() const::{lambda()#2}::operator()() const::{lambda(bool, c10::Half, c10::Half)#1}>(at::TensorIteratorBase&, at::native::(anonymous namespace)::where_kernel_impl(at::TensorIterator&)::{lambda()#1}::operator()() const::{lambda()#2}::operator()() const::{lambda(bool, c10::Half, c10::Half)#1} const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::(anonymous namespace)::where_kernel_impl(at::TensorIterator&)::{lambda()#1}::operator()() const::{lambda()#2}::operator()() const::{lambda(bool, c10::Half, c10::Half)#1}>(at::TensorIteratorBase&, at::native::(anonymous namespace)::where_kernel_impl(at::TensorIterator&)::{lambda()#1}::operator()() const::{lambda()#2}::operator()() const::{lambda(bool, c10::Half, c10::Half)#1} const&)::{lambda(int)#1})",
+     "void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c10::Half, c10::Half, c10::Half, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::BinaryFunctor<c10::Half, c10::Half, c10::Half, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c10::Half, c10::Half, c10::Half, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::BinaryFunctor<c10::Half, c10::Half, c10::Half, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int)#1})",
+     "void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_nocast<at::native::CUDAFunctor_add<c10::Half> >(at::TensorIteratorBase&, at::native::CUDAFunctor_add<c10::Half> const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::CUDAFunctor_add<c10::Half> >(at::TensorIteratorBase&, at::native::CUDAFunctor_add<c10::Half> const&)::{lambda(int)#1})",
+     "void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#10}::operator()() const::{lambda(c10::Half)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#10}::operator()() const::{lambda(c10::Half)#1} const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#10}::operator()() const::{lambda(c10::Half)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#10}::operator()() const::{lambda(c10::Half)#1} const&)::{lambda(int)#1})",
+     "void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_nocast<at::native::neg_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#8}::operator()() const::{lambda(c10::Half)#1}>(at::TensorIteratorBase&, at::native::neg_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#8}::operator()() const::{lambda(c10::Half)#1} const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::neg_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#8}::operator()() const::{lambda(c10::Half)#1}>(at::TensorIteratorBase&, at::native::neg_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#8}::operator()() const::{lambda(c10::Half)#1} const&)::{lambda(int)#1})",
+     "void at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, 4, 4> >(at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, 4, 4>)",
+     "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul>, 4, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, at::native::memory::LoadWithCast<1>, at::native::memory::StoreWithCast<1> >(int, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul>, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, at::native::memory::LoadWithCast<1>, at::native::memory::StoreWithCast<1>)",
+     "void at::native::vectorized_elementwise_kernel<2, at::native::CUDAFunctorOnSelf_add<long>, std::array<char*, 2ul> >(int, at::native::CUDAFunctorOnSelf_add<long>, std::array<char*, 2ul>)",
+     "void at::native::vectorized_elementwise_kernel<4, at::native::(anonymous namespace)::pow_tensor_scalar_kernel_impl<float, float>(at::TensorIteratorBase&, float)::{lambda(float)#1}, std::array<char*, 2ul> >(int, at::native::(anonymous namespace)::pow_tensor_scalar_kernel_impl<float, float>(at::TensorIteratorBase&, float)::{lambda(float)#1}, std::array<char*, 2ul>)",
+     "void at::native::vectorized_elementwise_kernel<4, at::native::(anonymous namespace)::silu_kernel(at::TensorIteratorBase&)::{lambda()#1}::operator()() const::{lambda()#5}::operator()() const::{lambda(c10::Half)#1}, std::array<char*, 2ul> >(int, at::native::(anonymous namespace)::silu_kernel(at::TensorIteratorBase&)::{lambda()#1}::operator()() const::{lambda()#5}::operator()() const::{lambda(c10::Half)#1}, std::array<char*, 2ul>)",
+     "void at::native::vectorized_elementwise_kernel<4, at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 2ul> >(int, at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 2ul>)",
+     "void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<c10::Half, c10::Half, c10::Half, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul> >(int, at::native::BinaryFunctor<c10::Half, c10::Half, c10::Half, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul>)",
+     "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctorOnSelf_add<float>, std::array<char*, 2ul> >(int, at::native::CUDAFunctorOnSelf_add<float>, std::array<char*, 2ul>)",
+     "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<c10::Half>, std::array<char*, 3ul> >(int, at::native::CUDAFunctor_add<c10::Half>, std::array<char*, 3ul>)",
+     "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<c10::Half>, std::array<char*, 1ul> >(int, at::native::FillFunctor<c10::Half>, std::array<char*, 1ul>)",
+     "void at::native::vectorized_elementwise_kernel<4, at::native::cos_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul> >(int, at::native::cos_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul>)",
+     "void at::native::vectorized_elementwise_kernel<4, at::native::float16_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda(float)#1}, std::array<char*, 2ul> >(int, at::native::float16_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda(float)#1}, std::array<char*, 2ul>)",
+     "void at::native::vectorized_elementwise_kernel<4, at::native::rsqrt_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul> >(int, at::native::rsqrt_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul>)",
+     "void at::native::vectorized_elementwise_kernel<4, at::native::sin_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul> >(int, at::native::sin_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul>)",
+     "void at::native::vectorized_gather_kernel<16, long>(char*, char*, long*, int, long, long, long, long, bool)",
+     "void cublasLt::splitKreduce_kernel<32, 16, int, float, __half, float, false, __half, __half, __half, true, true, false>(cublasLt::cublasSplitKParams<float>, float const*, __half const*, __half*, __half*, float const*, float const*, __half const*, float const*, __half*, void*, long, float*, int*, float*, float const*, float const*, float const*, float const*)",
+     "void cutlass::Kernel2<cutlass_75_tensorop_s1688gemm_f16_64x64_tn_align8>(cutlass_75_tensorop_s1688gemm_f16_64x64_tn_align8::Params)",
+     "void gemmk1_kernel<int, float, 256, 5, false, false, false, false, cublasGemvTensorStridedBatched<float const>, cublasGemvTensorStridedBatched<float const>, cublasGemvTensorStridedBatched<float>, float, 0>(cublasGemmk1Params<float, cublasGemvTensorStridedBatched<float const>, cublasGemvTensorStridedBatched<float const>, cublasGemvTensorStridedBatched<float>, float, biasType<cublasGemvTensorStridedBatched<float>::value_type, float>::type>)"
+    ]
+   },
+   "decode": {
+    "attention_kernels": [
+     "void (anonymous namespace)::softmax_warp_forward<float, float, float, 9, false, false, 32>(float*, float const*, int, int, int, bool const*, int, bool)"
+    ],
+    "n_kernel_names": 34,
+    "all": [
+     "std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, __half, __half, __half, float, false, true, true, false, 7, false, cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<__half const>, cublasGemvTensorStridedBatched<__half const>, cublasGemvTensorStridedBatched<__half>, float> >(cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<__half const>, cublasGemvTensorStridedBatched<__half const>, cublasGemvTensorStridedBatched<__half>, float>)",
+     "std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, float, float, float, float, false, true, false, false, 7, false, cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<float const>, cublasGemvTensorStridedBatched<float const>, cublasGemvTensorStridedBatched<float>, float> >(cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<float const>, cublasGemvTensorStridedBatched<float const>, cublasGemvTensorStridedBatched<float>, float>)",
+     "std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, float, float, float, float, false, true, true, false, 7, false, cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<float const>, cublasGemvTensorStridedBatched<float const>, cublasGemvTensorStridedBatched<float>, float> >(cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<float const>, cublasGemvTensorStridedBatched<float const>, cublasGemvTensorStridedBatched<float>, float>)",
+     "std::enable_if<true, void>::type internal::gemvx::kernel<int, int, __half, __half, __half, float, true, true, true, false, 7, false, cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<__half const>, cublasGemvTensorStridedBatched<__half const>, cublasGemvTensorStridedBatched<__half>, float> >(cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<__half const>, cublasGemvTensorStridedBatched<__half const>, cublasGemvTensorStridedBatched<__half>, float>)",
+     "void (anonymous namespace)::elementwise_kernel_with_index<int, at::native::arange_cuda_out(c10::Scalar const&, c10::Scalar const&, c10::Scalar const&, at::Tensor&)::{lambda()#1}::operator()() const::{lambda()#4}::operator()() const::{lambda(long)#1}>(int, at::native::arange_cuda_out(c10::Scalar const&, c10::Scalar const&, c10::Scalar const&, at::Tensor&)::{lambda()#1}::operator()() const::{lambda()#4}::operator()() const::{lambda(long)#1}, function_traits<at::native::arange_cuda_out(c10::Scalar const&, c10::Scalar const&, c10::Scalar const&, at::Tensor&)::{lambda()#1}::operator()() const::{lambda()#4}::operator()() const::{lambda(long)#1}>::result_type*)",
+     "void (anonymous namespace)::softmax_warp_forward<float, float, float, 9, false, false, 32>(float*, float const*, int, int, int, bool const*, int, bool)",
+     "void at::native::(anonymous namespace)::CatArrayBatchedCopy<at::native::(anonymous namespace)::OpaqueType<2u>, unsigned int, 4, 64, 64>(at::native::(anonymous namespace)::OpaqueType<2u>*, at::native::(anonymous namespace)::CatArrInputTensorMetadata<at::native::(anonymous namespace)::OpaqueType<2u>, unsigned int, 64, 64>, at::native::(anonymous namespace)::TensorSizeStride<unsigned int, 4u>, int, unsigned int)",
+     "void at::native::(anonymous namespace)::CatArrayBatchedCopy_vectorized<at::native::(anonymous namespace)::OpaqueType<2u>, unsigned int, 3, 128, 1, 16, 8>(char*, at::native::(anonymous namespace)::CatArrInputTensorMetadata<at::native::(anonymous namespace)::OpaqueType<2u>, unsigned int, 128, 1>, at::native::(anonymous namespace)::TensorSizeStride<unsigned int, 4u>, int, unsigned int)",
+     "void at::native::(anonymous namespace)::CatArrayBatchedCopy_vectorized<at::native::(anonymous namespace)::OpaqueType<4u>, unsigned int, 3, 128, 1, 16, 4>(char*, at::native::(anonymous namespace)::CatArrInputTensorMetadata<at::native::(anonymous namespace)::OpaqueType<4u>, unsigned int, 128, 1>, at::native::(anonymous namespace)::TensorSizeStride<unsigned int, 4u>, int, unsigned int)",
+     "void at::native::(anonymous namespace)::indexSelectSmallIndex<c10::Half, long, unsigned int, 2, 2, -2>(at::cuda::detail::TensorInfo<c10::Half, unsigned int>, at::cuda::detail::TensorInfo<c10::Half const, unsigned int>, at::cuda::detail::TensorInfo<long const, unsigned int>, int, int, unsigned int, long)",
+     "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::(anonymous namespace)::where_kernel_impl(at::TensorIterator&)::{lambda()#1}::operator()() const::{lambda()#11}::operator()() const::{lambda(bool, float, float)#1}>(at::TensorIteratorBase&, at::native::(anonymous namespace)::where_kernel_impl(at::TensorIterator&)::{lambda()#1}::operator()() const::{lambda()#11}::operator()() const::{lambda(bool, float, float)#1} const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::(anonymous namespace)::where_kernel_impl(at::TensorIterator&)::{lambda()#1}::operator()() const::{lambda()#11}::operator()() const::{lambda(bool, float, float)#1}>(at::TensorIteratorBase&, at::native::(anonymous namespace)::where_kernel_impl(at::TensorIterator&)::{lambda()#1}::operator()() const::{lambda()#11}::operator()() const::{lambda(bool, float, float)#1} const&)::{lambda(int)#1})",
+     "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int)#1})",
+     "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}>(at::TensorIteratorBase&, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1} const&)::{lambda(int)#1})",
+     "void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c10::Half, c10::Half, c10::Half, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::BinaryFunctor<c10::Half, c10::Half, c10::Half, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<c10::Half, c10::Half, c10::Half, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::BinaryFunctor<c10::Half, c10::Half, c10::Half, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int)#1})",
+     "void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_nocast<at::native::neg_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#8}::operator()() const::{lambda(c10::Half)#1}>(at::TensorIteratorBase&, at::native::neg_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#8}::operator()() const::{lambda(c10::Half)#1} const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::neg_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#8}::operator()() const::{lambda(c10::Half)#1}>(at::TensorIteratorBase&, at::native::neg_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#8}::operator()() const::{lambda(c10::Half)#1} const&)::{lambda(int)#1})",
+     "void at::native::reduce_kernel<512, 1, at::native::ReduceOp<bool, at::native::func_wrapper_t<bool, at::native::and_kernel_cuda(at::TensorIterator&)::{lambda()#1}::operator()() const::{lambda()#12}::operator()() const::{lambda(bool, bool)#1}>, unsigned int, bool, 4, 4> >(at::native::ReduceOp<bool, at::native::func_wrapper_t<bool, at::native::and_kernel_cuda(at::TensorIterator&)::{lambda()#1}::operator()() const::{lambda()#12}::operator()() const::{lambda(bool, bool)#1}>, unsigned int, bool, 4, 4>)",
+     "void at::native::reduce_kernel<512, 1, at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, 4, 4> >(at::native::ReduceOp<float, at::native::MeanOps<float, float, float, float>, unsigned int, float, 4, 4>)",
+     "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul>, 4, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, at::native::memory::LoadWithCast<1>, at::native::memory::StoreWithCast<1> >(int, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul>, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, at::native::memory::LoadWithCast<1>, at::native::memory::StoreWithCast<1>)",
+     "void at::native::vectorized_elementwise_kernel<2, at::native::CUDAFunctorOnSelf_add<long>, std::array<char*, 2ul> >(int, at::native::CUDAFunctorOnSelf_add<long>, std::array<char*, 2ul>)",
+     "void at::native::vectorized_elementwise_kernel<4, at::native::(anonymous namespace)::isneginf_kernel_impl(at::TensorIteratorBase&)::{lambda()#1}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul> >(int, at::native::(anonymous namespace)::isneginf_kernel_impl(at::TensorIteratorBase&)::{lambda()#1}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul>)",
+     "void at::native::vectorized_elementwise_kernel<4, at::native::(anonymous namespace)::pow_tensor_scalar_kernel_impl<float, float>(at::TensorIteratorBase&, float)::{lambda(float)#1}, std::array<char*, 2ul> >(int, at::native::(anonymous namespace)::pow_tensor_scalar_kernel_impl<float, float>(at::TensorIteratorBase&, float)::{lambda(float)#1}, std::array<char*, 2ul>)",
+     "void at::native::vectorized_elementwise_kernel<4, at::native::(anonymous namespace)::silu_kernel(at::TensorIteratorBase&)::{lambda()#1}::operator()() const::{lambda()#5}::operator()() const::{lambda(c10::Half)#1}, std::array<char*, 2ul> >(int, at::native::(anonymous namespace)::silu_kernel(at::TensorIteratorBase&)::{lambda()#1}::operator()() const::{lambda()#5}::operator()() const::{lambda(c10::Half)#1}, std::array<char*, 2ul>)",
+     "void at::native::vectorized_elementwise_kernel<4, at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 2ul> >(int, at::native::AUnaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 2ul>)",
+     "void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<c10::Half, c10::Half, c10::Half, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul> >(int, at::native::BinaryFunctor<c10::Half, c10::Half, c10::Half, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul>)",
+     "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctorOnSelf_add<float>, std::array<char*, 2ul> >(int, at::native::CUDAFunctorOnSelf_add<float>, std::array<char*, 2ul>)",
+     "void at::native::vectorized_elementwise_kernel<4, at::native::CUDAFunctor_add<c10::Half>, std::array<char*, 3ul> >(int, at::native::CUDAFunctor_add<c10::Half>, std::array<char*, 3ul>)",
+     "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<float>, std::array<char*, 1ul> >(int, at::native::FillFunctor<float>, std::array<char*, 1ul>)",
+     "void at::native::vectorized_elementwise_kernel<4, at::native::cos_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul> >(int, at::native::cos_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul>)",
+     "void at::native::vectorized_elementwise_kernel<4, at::native::float16_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda(float)#1}, std::array<char*, 2ul> >(int, at::native::float16_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda(float)#1}, std::array<char*, 2ul>)",
+     "void at::native::vectorized_elementwise_kernel<4, at::native::rsqrt_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul> >(int, at::native::rsqrt_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul>)",
+     "void at::native::vectorized_elementwise_kernel<4, at::native::sin_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul> >(int, at::native::sin_kernel_cuda(at::TensorIteratorBase&)::{lambda()#2}::operator()() const::{lambda()#2}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul>)",
+     "void gemmk1_kernel<int, float, 256, 5, true, false, false, false, cublasGemvTensorStridedBatched<float const>, cublasGemvTensorStridedBatched<float const>, cublasGemvTensorStridedBatched<float>, float, 0>(cublasGemmk1Params<float, cublasGemvTensorStridedBatched<float const>, cublasGemvTensorStridedBatched<float const>, cublasGemvTensorStridedBatched<float>, float, biasType<cublasGemvTensorStridedBatched<float>::value_type, float>::type>)",
+     "void gemv2T_kernel_val<int, int, __half, __half, __half, float, 128, 16, 4, 4, false, false, cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<__half const>, cublasGemvTensorStridedBatched<__half const>, cublasGemvTensorStridedBatched<__half>, float> >(cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<__half const>, cublasGemvTensorStridedBatched<__half const>, cublasGemvTensorStridedBatched<__half>, float>, float, float)",
+     "void gemv2T_kernel_val<int, int, __half, __half, __half, float, 128, 16, 4, 4, false, true, cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<__half const>, cublasGemvTensorStridedBatched<__half const>, cublasGemvTensorStridedBatched<__half>, float> >(cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<__half const>, cublasGemvTensorStridedBatched<__half const>, cublasGemvTensorStridedBatched<__half>, float>, float, float)"
+    ]
+   }
+  },
+  "summary": "variants with differences: none; sdpa_math_kernel: 98/260 differ, fp16_reduction_off: 196/260 differ",
+  "seconds": 78.3
+ },
+ "T4": {
+  "samples": 6,
+  "layers": 28,
+  "split_vs_model_part_a": {
+   "compared": 504,
+   "unequal": 0,
+   "n_diff": 0,
+   "max_abs": 0.0,
+   "first_unequal": null
+  },
+  "split_vs_model_part_b": {
+   "compared": 168,
+   "unequal": 0,
+   "n_diff": 0,
+   "max_abs": 0.0,
+   "first_unequal": null
+  },
+  "graph_vs_eager_part_a": {
+   "compared": 504,
+   "unequal": 0,
+   "n_diff": 0,
+   "max_abs": 0.0,
+   "first_unequal": null
+  },
+  "graph_vs_eager_part_b": {
+   "compared": 168,
+   "unequal": 0,
+   "n_diff": 0,
+   "max_abs": 0.0,
+   "first_unequal": null
+  },
+  "pass": true,
+  "summary": "split vs model: 0 differ; graph vs eager: part A 0/504, part B 0/168 differ",
+  "seconds": 2.1
+ },
+ "T5": {
+  "pass": true,
+  "first_chunk": {
+   "compared": 84,
+   "unequal": 0,
+   "n_diff": 0,
+   "max_abs": 0.0,
+   "first_unequal": null
+  },
+  "later_chunk": {
+   "compared": 189,
+   "unequal": 0,
+   "n_diff": 0,
+   "max_abs": 0.0,
+   "first_unequal": null
+  },
+  "decode": {
+   "compared": 1917,
+   "unequal": 0,
+   "n_diff": 0,
+   "max_abs": 0.0,
+   "first_unequal": null
+  },
+  "strides": {
+   "first_chunk": {
+    "cache": [
+     32768,
+     16384,
+     128,
+     1
+    ],
+    "view": [
+     212992,
+     106496,
+     128,
+     1
+    ]
+   },
+   "decode": {
+    "cache": [
+     33024,
+     16512,
+     128,
+     1
+    ],
+    "view": [
+     212992,
+     106496,
+     128,
+     1
+    ]
+   },
+   "later_chunk": {
+    "cache": [
+     65536,
+     32768,
+     128,
+     1
+    ],
+    "view": [
+     212992,
+     106496,
+     128,
+     1
+    ]
+   }
+  },
+  "summary": "first_chunk: 0/84 differ, later_chunk: 0/189 differ, decode: 0/1917 differ",
+  "seconds": 37.9
+ },
+ "T6": {
+  "pass": false,
+  "requests": [
+   "b0",
+   "b1",
+   "b2",
+   "b3",
+   "b4",
+   "b5",
+   "b6",
+   "b7"
+  ],
+  "harness_m1": {
+   "compared": 8,
+   "unequal": 0,
+   "n_diff": 0,
+   "max_abs": 0.0,
+   "first_unequal": null
+  },
+  "ops_with_differences": [
+   "down_proj",
+   "gate_proj",
+   "input_layernorm",
+   "k_proj",
+   "lm_head",
+   "o_proj",
+   "post_attention_layernorm",
+   "q_proj",
+   "up_proj",
+   "v_proj"
+  ],
+  "per_m": {
+   "2": {
+    "compared": 508,
+    "unequal": 377,
+    "n_diff": 15778,
+    "max_abs": 0.0625,
+    "first_unequal": "model.layers.0.self_attn.q_proj"
+   },
+   "3": {
+    "compared": 762,
+    "unequal": 568,
+    "n_diff": 23699,
+    "max_abs": 0.0625,
+    "first_unequal": "model.layers.0.self_attn.q_proj"
+   },
+   "4": {
+    "compared": 1016,
+    "unequal": 760,
+    "n_diff": 31180,
+    "max_abs": 0.0625,
+    "first_unequal": "model.layers.0.self_attn.q_proj"
+   },
+   "5": {
+    "compared": 1270,
+    "unequal": 952,
+    "n_diff": 38834,
+    "max_abs": 0.0625,
+    "first_unequal": "model.layers.0.self_attn.q_proj"
+   },
+   "6": {
+    "compared": 1524,
+    "unequal": 1186,
+    "n_diff": 82002,
+    "max_abs": 0.125,
+    "first_unequal": "model.layers.0.self_attn.q_proj"
+   },
+   "7": {
+    "compared": 1778,
+    "unequal": 1385,
+    "n_diff": 95999,
+    "max_abs": 0.125,
+    "first_unequal": "model.layers.0.self_attn.q_proj"
+   },
+   "8": {
+    "compared": 2032,
+    "unequal": 1582,
+    "n_diff": 109777,
+    "max_abs": 0.125,
+    "first_unequal": "model.layers.0.self_attn.q_proj"
+   }
+  },
+  "per_op": {
+   "model.layers.0.self_attn.q_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 317,
+    "max_abs": 0.0625,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.0.self_attn.k_proj": {
+    "compared": 35,
+    "unequal": 28,
+    "n_diff": 1599,
+    "max_abs": 0.125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.0.self_attn.v_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2916,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.0.self_attn.o_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 578,
+    "max_abs": 0.0009765625,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.0.mlp.gate_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2283,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.0.mlp.up_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2365,
+    "max_abs": 0.0009765625,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.0.mlp.down_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2160,
+    "max_abs": 0.00048828125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.1.self_attn.q_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 455,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.1.self_attn.k_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 1735,
+    "max_abs": 0.03125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.1.self_attn.v_proj": {
+    "compared": 35,
+    "unequal": 31,
+    "n_diff": 2435,
+    "max_abs": 0.0009765625,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.1.self_attn.o_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 603,
+    "max_abs": 0.00048828125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.1.mlp.gate_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 884,
+    "max_abs": 0.0078125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.1.mlp.up_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2822,
+    "max_abs": 0.00390625,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.1.mlp.down_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2305,
+    "max_abs": 0.00048828125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.2.self_attn.q_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 565,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.2.self_attn.k_proj": {
+    "compared": 35,
+    "unequal": 34,
+    "n_diff": 2177,
+    "max_abs": 0.0078125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.2.self_attn.v_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2448,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.2.self_attn.o_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 417,
+    "max_abs": 0.00048828125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.2.mlp.gate_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 999,
+    "max_abs": 0.0078125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.2.mlp.up_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2748,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.2.mlp.down_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 1994,
+    "max_abs": 0.0009765625,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.2.input_layernorm": {
+    "compared": 35,
+    "unequal": 1,
+    "n_diff": 1,
+    "max_abs": 0.00048828125,
+    "first_unequal": "M=8 row 2"
+   },
+   "model.layers.3.self_attn.q_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 577,
+    "max_abs": 0.0009765625,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.3.self_attn.k_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2165,
+    "max_abs": 0.015625,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.3.self_attn.v_proj": {
+    "compared": 35,
+    "unequal": 32,
+    "n_diff": 2355,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.3.self_attn.o_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 543,
+    "max_abs": 0.00048828125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.3.mlp.gate_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 1121,
+    "max_abs": 0.00390625,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.3.mlp.up_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2730,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.3.mlp.down_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2255,
+    "max_abs": 0.0009765625,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.4.self_attn.q_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 698,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.4.self_attn.k_proj": {
+    "compared": 35,
+    "unequal": 31,
+    "n_diff": 2028,
+    "max_abs": 0.0078125,
+    "first_unequal": "M=2 row 1"
+   },
+   "model.layers.4.self_attn.v_proj": {
+    "compared": 35,
+    "unequal": 31,
+    "n_diff": 2528,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 1"
+   },
+   "model.layers.4.self_attn.o_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 473,
+    "max_abs": 0.00048828125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.4.mlp.gate_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 1452,
+    "max_abs": 0.00390625,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.4.mlp.up_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2818,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.4.mlp.down_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2329,
+    "max_abs": 0.0009765625,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.5.self_attn.q_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 635,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.5.self_attn.k_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2009,
+    "max_abs": 0.0078125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.5.self_attn.v_proj": {
+    "compared": 35,
+    "unequal": 33,
+    "n_diff": 2412,
+    "max_abs": 0.00390625,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.5.self_attn.o_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 479,
+    "max_abs": 0.000244140625,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.5.mlp.gate_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 1029,
+    "max_abs": 0.00390625,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.5.mlp.up_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2877,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.5.mlp.down_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2139,
+    "max_abs": 0.0009765625,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.5.input_layernorm": {
+    "compared": 35,
+    "unequal": 4,
+    "n_diff": 20,
+    "max_abs": 0.00048828125,
+    "first_unequal": "M=4 row 0"
+   },
+   "model.layers.6.self_attn.q_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 737,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.6.self_attn.k_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2164,
+    "max_abs": 0.0078125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.6.self_attn.v_proj": {
+    "compared": 35,
+    "unequal": 34,
+    "n_diff": 2513,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.6.self_attn.o_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 469,
+    "max_abs": 0.000244140625,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.6.mlp.gate_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 1887,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.6.mlp.up_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2806,
+    "max_abs": 0.0009765625,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.6.mlp.down_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2076,
+    "max_abs": 0.0009765625,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.7.self_attn.q_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 641,
+    "max_abs": 0.00390625,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.7.self_attn.k_proj": {
+    "compared": 35,
+    "unequal": 30,
+    "n_diff": 1885,
+    "max_abs": 0.015625,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.7.self_attn.v_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2395,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.7.self_attn.o_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 462,
+    "max_abs": 0.000244140625,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.7.mlp.gate_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 1840,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.7.mlp.up_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2828,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.7.mlp.down_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2418,
+    "max_abs": 0.0009765625,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.8.self_attn.q_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 546,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.8.self_attn.k_proj": {
+    "compared": 35,
+    "unequal": 29,
+    "n_diff": 1681,
+    "max_abs": 0.0078125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.8.self_attn.v_proj": {
+    "compared": 35,
+    "unequal": 32,
+    "n_diff": 2448,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.8.self_attn.o_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 525,
+    "max_abs": 0.0009765625,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.8.mlp.gate_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 1762,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.8.mlp.up_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 3153,
+    "max_abs": 0.0009765625,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.8.mlp.down_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2332,
+    "max_abs": 0.0009765625,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.8.input_layernorm": {
+    "compared": 35,
+    "unequal": 1,
+    "n_diff": 1,
+    "max_abs": 0.000244140625,
+    "first_unequal": "M=8 row 4"
+   },
+   "model.layers.9.self_attn.q_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 431,
+    "max_abs": 0.0009765625,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.9.self_attn.k_proj": {
+    "compared": 35,
+    "unequal": 33,
+    "n_diff": 2040,
+    "max_abs": 0.0078125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.9.self_attn.v_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2437,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.9.self_attn.o_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 491,
+    "max_abs": 0.00048828125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.9.mlp.gate_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2017,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.9.mlp.up_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2994,
+    "max_abs": 0.0009765625,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.9.mlp.down_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2191,
+    "max_abs": 0.00048828125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.9.post_attention_layernorm": {
+    "compared": 35,
+    "unequal": 3,
+    "n_diff": 12,
+    "max_abs": 0.0001220703125,
+    "first_unequal": "M=5 row 4"
+   },
+   "model.layers.10.self_attn.q_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 434,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.10.self_attn.k_proj": {
+    "compared": 35,
+    "unequal": 33,
+    "n_diff": 1886,
+    "max_abs": 0.0078125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.10.self_attn.v_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2456,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.10.self_attn.o_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 559,
+    "max_abs": 0.00048828125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.10.mlp.gate_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 1852,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.10.mlp.up_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2981,
+    "max_abs": 0.0009765625,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.10.mlp.down_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2238,
+    "max_abs": 0.0009765625,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.10.input_layernorm": {
+    "compared": 35,
+    "unequal": 3,
+    "n_diff": 5,
+    "max_abs": 0.00390625,
+    "first_unequal": "M=7 row 6"
+   },
+   "model.layers.11.self_attn.q_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 388,
+    "max_abs": 0.00390625,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.11.self_attn.k_proj": {
+    "compared": 35,
+    "unequal": 31,
+    "n_diff": 2019,
+    "max_abs": 0.0078125,
+    "first_unequal": "M=2 row 1"
+   },
+   "model.layers.11.self_attn.v_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2623,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.11.self_attn.o_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 483,
+    "max_abs": 0.00048828125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.11.mlp.gate_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 1941,
+    "max_abs": 0.00390625,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.11.mlp.up_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2761,
+    "max_abs": 0.0009765625,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.11.mlp.down_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2230,
+    "max_abs": 0.0009765625,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.12.self_attn.q_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 522,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.12.self_attn.k_proj": {
+    "compared": 35,
+    "unequal": 31,
+    "n_diff": 1873,
+    "max_abs": 0.0078125,
+    "first_unequal": "M=2 row 1"
+   },
+   "model.layers.12.self_attn.v_proj": {
+    "compared": 35,
+    "unequal": 31,
+    "n_diff": 2353,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 1"
+   },
+   "model.layers.12.self_attn.o_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 549,
+    "max_abs": 0.00048828125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.12.mlp.gate_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 1989,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.12.mlp.up_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2921,
+    "max_abs": 0.0009765625,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.12.mlp.down_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2436,
+    "max_abs": 0.0009765625,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.13.self_attn.q_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 423,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.13.self_attn.k_proj": {
+    "compared": 35,
+    "unequal": 33,
+    "n_diff": 2018,
+    "max_abs": 0.0078125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.13.self_attn.v_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2423,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.13.self_attn.o_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 465,
+    "max_abs": 0.00048828125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.13.mlp.gate_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 1897,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.13.mlp.up_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 3050,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.13.mlp.down_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2106,
+    "max_abs": 0.0078125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.13.post_attention_layernorm": {
+    "compared": 35,
+    "unequal": 1,
+    "n_diff": 1,
+    "max_abs": 0.000244140625,
+    "first_unequal": "M=8 row 4"
+   },
+   "model.layers.14.self_attn.q_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 447,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.14.self_attn.k_proj": {
+    "compared": 35,
+    "unequal": 32,
+    "n_diff": 1853,
+    "max_abs": 0.0078125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.14.self_attn.v_proj": {
+    "compared": 35,
+    "unequal": 31,
+    "n_diff": 2415,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.14.self_attn.o_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 472,
+    "max_abs": 0.0009765625,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.14.mlp.gate_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2132,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.14.mlp.up_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2839,
+    "max_abs": 0.0009765625,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.14.mlp.down_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2109,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.15.self_attn.q_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 422,
+    "max_abs": 0.0078125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.15.self_attn.k_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 1941,
+    "max_abs": 0.03125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.15.self_attn.v_proj": {
+    "compared": 35,
+    "unequal": 34,
+    "n_diff": 2523,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.15.self_attn.o_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 498,
+    "max_abs": 0.00048828125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.15.mlp.gate_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2122,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.15.mlp.up_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2868,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.15.mlp.down_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2408,
+    "max_abs": 0.0009765625,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.16.self_attn.q_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 549,
+    "max_abs": 0.00390625,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.16.self_attn.k_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 1903,
+    "max_abs": 0.0078125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.16.self_attn.v_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2583,
+    "max_abs": 0.00390625,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.16.self_attn.o_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 617,
+    "max_abs": 0.00048828125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.16.mlp.gate_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 1914,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.16.mlp.up_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2693,
+    "max_abs": 0.00390625,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.16.mlp.down_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2256,
+    "max_abs": 0.0009765625,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.17.self_attn.q_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 404,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.17.self_attn.k_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 1897,
+    "max_abs": 0.0078125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.17.self_attn.v_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2550,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.17.self_attn.o_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 354,
+    "max_abs": 0.00048828125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.17.mlp.gate_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 1992,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.17.mlp.up_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 3007,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.17.mlp.down_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2464,
+    "max_abs": 0.0009765625,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.18.self_attn.q_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 478,
+    "max_abs": 0.00390625,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.18.self_attn.k_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 1884,
+    "max_abs": 0.0078125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.18.self_attn.v_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2533,
+    "max_abs": 0.00390625,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.18.self_attn.o_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 450,
+    "max_abs": 0.0009765625,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.18.mlp.gate_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2136,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.18.mlp.up_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2723,
+    "max_abs": 0.0009765625,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.18.mlp.down_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2405,
+    "max_abs": 0.0009765625,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.19.self_attn.q_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 467,
+    "max_abs": 0.00390625,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.19.self_attn.k_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 1974,
+    "max_abs": 0.0078125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.19.self_attn.v_proj": {
+    "compared": 35,
+    "unequal": 31,
+    "n_diff": 2693,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 1"
+   },
+   "model.layers.19.self_attn.o_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 503,
+    "max_abs": 0.00048828125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.19.mlp.gate_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 1873,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.19.mlp.up_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2840,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.19.mlp.down_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2237,
+    "max_abs": 0.0009765625,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.20.self_attn.q_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 530,
+    "max_abs": 0.00390625,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.20.self_attn.k_proj": {
+    "compared": 35,
+    "unequal": 30,
+    "n_diff": 1976,
+    "max_abs": 0.0078125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.20.self_attn.v_proj": {
+    "compared": 35,
+    "unequal": 34,
+    "n_diff": 2895,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.20.self_attn.o_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 520,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.20.mlp.gate_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2190,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.20.mlp.up_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 3217,
+    "max_abs": 0.0009765625,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.20.mlp.down_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2375,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.21.self_attn.q_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 483,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.21.self_attn.k_proj": {
+    "compared": 35,
+    "unequal": 33,
+    "n_diff": 2078,
+    "max_abs": 0.0078125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.21.self_attn.v_proj": {
+    "compared": 35,
+    "unequal": 31,
+    "n_diff": 2754,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 1"
+   },
+   "model.layers.21.self_attn.o_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 447,
+    "max_abs": 0.00048828125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.21.mlp.gate_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2011,
+    "max_abs": 0.00390625,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.21.mlp.up_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 3188,
+    "max_abs": 0.00390625,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.21.mlp.down_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2391,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.22.self_attn.q_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 513,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.22.self_attn.k_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2162,
+    "max_abs": 0.0078125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.22.self_attn.v_proj": {
+    "compared": 35,
+    "unequal": 31,
+    "n_diff": 2579,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 1"
+   },
+   "model.layers.22.self_attn.o_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 444,
+    "max_abs": 0.0009765625,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.22.mlp.gate_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 1879,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.22.mlp.up_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2740,
+    "max_abs": 0.00390625,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.22.mlp.down_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2270,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.23.self_attn.q_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 411,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.23.self_attn.k_proj": {
+    "compared": 35,
+    "unequal": 31,
+    "n_diff": 2281,
+    "max_abs": 0.0078125,
+    "first_unequal": "M=2 row 1"
+   },
+   "model.layers.23.self_attn.v_proj": {
+    "compared": 35,
+    "unequal": 31,
+    "n_diff": 2572,
+    "max_abs": 0.00390625,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.23.self_attn.o_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 432,
+    "max_abs": 0.00048828125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.23.mlp.gate_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2161,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.23.mlp.up_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 3253,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.23.mlp.down_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2115,
+    "max_abs": 0.0078125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.24.self_attn.q_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 626,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.24.self_attn.k_proj": {
+    "compared": 35,
+    "unequal": 31,
+    "n_diff": 2116,
+    "max_abs": 0.00390625,
+    "first_unequal": "M=2 row 1"
+   },
+   "model.layers.24.self_attn.v_proj": {
+    "compared": 35,
+    "unequal": 33,
+    "n_diff": 2766,
+    "max_abs": 0.00390625,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.24.self_attn.o_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 419,
+    "max_abs": 0.0009765625,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.24.mlp.gate_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2091,
+    "max_abs": 0.00390625,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.24.mlp.up_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 3169,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.24.mlp.down_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2282,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.25.self_attn.q_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 528,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.25.self_attn.k_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2216,
+    "max_abs": 0.0078125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.25.self_attn.v_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2611,
+    "max_abs": 0.00390625,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.25.self_attn.o_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 489,
+    "max_abs": 0.0009765625,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.25.mlp.gate_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 1983,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.25.mlp.up_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 3431,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.25.mlp.down_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2384,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.25.post_attention_layernorm": {
+    "compared": 35,
+    "unequal": 3,
+    "n_diff": 9,
+    "max_abs": 0.00048828125,
+    "first_unequal": "M=5 row 4"
+   },
+   "model.layers.26.self_attn.q_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 522,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.26.self_attn.k_proj": {
+    "compared": 35,
+    "unequal": 32,
+    "n_diff": 2252,
+    "max_abs": 0.0078125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.26.self_attn.v_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2726,
+    "max_abs": 0.0078125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.26.self_attn.o_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 548,
+    "max_abs": 0.0009765625,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.26.mlp.gate_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2328,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.26.mlp.up_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 3122,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.26.mlp.down_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2336,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.27.self_attn.q_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 479,
+    "max_abs": 0.00390625,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.27.self_attn.k_proj": {
+    "compared": 35,
+    "unequal": 31,
+    "n_diff": 2324,
+    "max_abs": 0.0078125,
+    "first_unequal": "M=2 row 1"
+   },
+   "model.layers.27.self_attn.v_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2742,
+    "max_abs": 0.00390625,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.27.self_attn.o_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 479,
+    "max_abs": 0.001953125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.27.mlp.gate_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 1710,
+    "max_abs": 0.0078125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.27.mlp.up_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2820,
+    "max_abs": 0.0078125,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.27.mlp.down_proj": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 2230,
+    "max_abs": 0.0625,
+    "first_unequal": "M=2 row 0"
+   },
+   "model.layers.27.post_attention_layernorm": {
+    "compared": 35,
+    "unequal": 6,
+    "n_diff": 20,
+    "max_abs": 0.0009765625,
+    "first_unequal": "M=4 row 1"
+   },
+   "lm_head": {
+    "compared": 35,
+    "unequal": 35,
+    "n_diff": 44674,
+    "max_abs": 0.0078125,
+    "first_unequal": "M=2 row 0"
+   }
+  },
+  "ops_checked": 254,
+  "end_to_end": {
+   "compared": 35,
+   "unequal": 35,
+   "n_diff": 4450402,
+   "max_abs": 0.03125,
+   "first_unequal": "M=2 row 0"
+  },
+  "end_to_end_flips": 0,
+  "end_to_end_max_abs_by_m": {
+   "2": 0.017578125,
+   "3": 0.01953125,
+   "4": 0.01953125,
+   "5": 0.01953125,
+   "6": 0.03125,
+   "7": 0.03125,
+   "8": 0.03125
+  },
+  "summary": "ops with row differences: ['down_proj', 'gate_proj', 'input_layernorm', 'k_proj', 'lm_head', 'o_proj', 'post_attention_layernorm', 'q_proj', 'up_proj', 'v_proj']; harness 0/8; end to end 35/35 logits rows differ (max 0.03125), 0 flips",
+  "seconds": 7.0
+ },
+ "T7": {
+  "pass": false,
+  "chunk_from": "b1",
+  "decodes_from": [
+   "b0",
+   "b2",
+   "b3",
+   "b4",
+   "b5",
+   "b6",
+   "b7",
+   "b9"
+  ],
+  "ops_with_differences": [
+   "down_proj",
+   "gate_proj",
+   "input_layernorm",
+   "k_proj",
+   "lm_head",
+   "o_proj",
+   "post_attention_layernorm",
+   "q_proj",
+   "up_proj",
+   "v_proj"
+  ],
+  "decode_rows": {
+   "compared": 9144,
+   "unequal": 6824,
+   "n_diff": 162958,
+   "max_abs": 0.03125,
+   "first_unequal": "model.layers.0.self_attn.q_proj n=1 row 0"
+  },
+  "chunk_rows": {
+   "compared": 2032,
+   "unequal": 1576,
+   "n_diff": 50271408,
+   "max_abs": 0.125,
+   "first_unequal": "model.layers.0.self_attn.q_proj n=1"
+  },
+  "decode_rows_by_n": {
+   "1": {
+    "compared": 254,
+    "unequal": 187,
+    "n_diff": 4740,
+    "max_abs": 0.0078125,
+    "first_unequal": "model.layers.0.self_attn.q_proj"
+   },
+   "2": {
+    "compared": 508,
+    "unequal": 378,
+    "n_diff": 9255,
+    "max_abs": 0.015625,
+    "first_unequal": "model.layers.0.self_attn.q_proj"
+   },
+   "3": {
+    "compared": 762,
+    "unequal": 568,
+    "n_diff": 13509,
+    "max_abs": 0.015625,
+    "first_unequal": "model.layers.0.self_attn.q_proj"
+   },
+   "4": {
+    "compared": 1016,
+    "unequal": 760,
+    "n_diff": 17937,
+    "max_abs": 0.015625,
+    "first_unequal": "model.layers.0.self_attn.q_proj"
+   },
+   "5": {
+    "compared": 1270,
+    "unequal": 946,
+    "n_diff": 22433,
+    "max_abs": 0.03125,
+    "first_unequal": "model.layers.0.self_attn.q_proj"
+   },
+   "6": {
+    "compared": 1524,
+    "unequal": 1139,
+    "n_diff": 27285,
+    "max_abs": 0.03125,
+    "first_unequal": "model.layers.0.self_attn.q_proj"
+   },
+   "7": {
+    "compared": 1778,
+    "unequal": 1327,
+    "n_diff": 31716,
+    "max_abs": 0.03125,
+    "first_unequal": "model.layers.0.self_attn.q_proj"
+   },
+   "8": {
+    "compared": 2032,
+    "unequal": 1519,
+    "n_diff": 36083,
+    "max_abs": 0.03125,
+    "first_unequal": "model.layers.0.self_attn.q_proj"
+   }
+  },
+  "harness": {
+   "compared": 9,
+   "unequal": 0,
+   "n_diff": 0,
+   "max_abs": 0.0,
+   "first_unequal": null
+  },
+  "end_to_end_chunk": {
+   "compared": 8,
+   "unequal": 8,
+   "n_diff": 134529808,
+   "max_abs": 0.0390625,
+   "first_unequal": "n=1"
+  },
+  "end_to_end_decode": {
+   "compared": 36,
+   "unequal": 36,
+   "n_diff": 4680960,
+   "max_abs": 0.03125,
+   "first_unequal": "n=1 row 0"
+  },
+  "end_to_end_flips": 0,
+  "summary": "per op: decode rows 6824/9144 differ, chunk rows 1576/2032; harness 0/9; end to end: chunk 8/8, decode 36/36 (max 0.0390625), 0 flips",
+  "seconds": 7.2
+ },
+ "T8": {
+  "pass": false,
+  "requests": [
+   "b1",
+   "b3",
+   "p0",
+   "p1",
+   "x_len129",
+   "x_len300",
+   "x_len768",
+   "x_rep21"
+  ],
+  "first_token_logits": {
+   "16": {
+    "compared": 8,
+    "unequal": 8,
+    "n_diff": 1046002,
+    "max_abs": 0.0546875,
+    "first_unequal": "b1"
+   },
+   "32": {
+    "compared": 8,
+    "unequal": 8,
+    "n_diff": 1043718,
+    "max_abs": 0.048828125,
+    "first_unequal": "b1"
+   },
+   "64": {
+    "compared": 8,
+    "unequal": 8,
+    "n_diff": 1034444,
+    "max_abs": 0.0474853515625,
+    "first_unequal": "b1"
+   },
+   "256": {
+    "compared": 8,
+    "unequal": 8,
+    "n_diff": 1036769,
+    "max_abs": 0.0625,
+    "first_unequal": "b1"
+   },
+   "512": {
+    "compared": 8,
+    "unequal": 8,
+    "n_diff": 1043990,
+    "max_abs": 0.0625,
+    "first_unequal": "b1"
+   },
+   "768": {
+    "compared": 8,
+    "unequal": 8,
+    "n_diff": 1019383,
+    "max_abs": 0.0625,
+    "first_unequal": "b1"
+   }
+  },
+  "kv_cache": {
+   "16": {
+    "compared": 448,
+    "unequal": 448,
+    "n_diff": 40910639,
+    "max_abs": 0.25,
+    "first_unequal": "b1 layer 0 keys"
+   },
+   "32": {
+    "compared": 448,
+    "unequal": 448,
+    "n_diff": 41078083,
+    "max_abs": 0.25,
+    "first_unequal": "b1 layer 0 keys"
+   },
+   "64": {
+    "compared": 448,
+    "unequal": 448,
+    "n_diff": 41000292,
+    "max_abs": 0.25,
+    "first_unequal": "b1 layer 0 keys"
+   },
+   "256": {
+    "compared": 448,
+    "unequal": 448,
+    "n_diff": 41472392,
+    "max_abs": 0.25,
+    "first_unequal": "b1 layer 0 keys"
+   },
+   "512": {
+    "compared": 448,
+    "unequal": 448,
+    "n_diff": 41254997,
+    "max_abs": 0.25,
+    "first_unequal": "b1 layer 0 keys"
+   },
+   "768": {
+    "compared": 448,
+    "unequal": 448,
+    "n_diff": 41958806,
+    "max_abs": 0.25,
+    "first_unequal": "b1 layer 0 keys"
+   }
+  },
+  "decode_logits_after": {
+   "16": {
+    "compared": 64,
+    "unequal": 64,
+    "n_diff": 8341296,
+    "max_abs": 0.0546875,
+    "first_unequal": "b1 step 1"
+   },
+   "32": {
+    "compared": 64,
+    "unequal": 64,
+    "n_diff": 8269010,
+    "max_abs": 0.041015625,
+    "first_unequal": "b1 step 1"
+   },
+   "64": {
+    "compared": 64,
+    "unequal": 64,
+    "n_diff": 8315844,
+    "max_abs": 0.0546875,
+    "first_unequal": "b1 step 1"
+   },
+   "256": {
+    "compared": 64,
+    "unequal": 64,
+    "n_diff": 8411577,
+    "max_abs": 0.046875,
+    "first_unequal": "b1 step 1"
+   },
+   "512": {
+    "compared": 64,
+    "unequal": 64,
+    "n_diff": 8293596,
+    "max_abs": 0.05078125,
+    "first_unequal": "b1 step 1"
+   },
+   "768": {
+    "compared": 64,
+    "unequal": 64,
+    "n_diff": 8304800,
+    "max_abs": 0.046875,
+    "first_unequal": "b1 step 1"
+   }
+  },
+  "flips": {
+   "16": 0,
+   "32": 0,
+   "64": 0,
+   "256": 0,
+   "512": 0,
+   "768": 0
+  },
+  "timing_prompt": "p0",
+  "timing": {
+   "16": {
+    "body": {
+     "total_ms": 1727.8,
+     "min_ms": 1717.82,
+     "per_chunk_ms": 36.0,
+     "chunks": 48
+    },
+    "plain": {
+     "total_ms": 1715.83,
+     "min_ms": 1709.26,
+     "per_chunk_ms": 35.75,
+     "chunks": 48
+    }
+   },
+   "32": {
+    "body": {
+     "total_ms": 1001.41,
+     "min_ms": 872.89,
+     "per_chunk_ms": 41.73,
+     "chunks": 24
+    },
+    "plain": {
+     "total_ms": 880.82,
+     "min_ms": 867.29,
+     "per_chunk_ms": 36.7,
+     "chunks": 24
+    }
+   },
+   "64": {
+    "body": {
+     "total_ms": 441.93,
+     "min_ms": 436.89,
+     "per_chunk_ms": 36.83,
+     "chunks": 12
+    },
+    "plain": {
+     "total_ms": 573.76,
+     "min_ms": 551.6,
+     "per_chunk_ms": 47.81,
+     "chunks": 12
+    }
+   },
+   "128": {
+    "body": {
+     "total_ms": 247.36,
+     "min_ms": 236.81,
+     "per_chunk_ms": 41.23,
+     "chunks": 6
+    },
+    "plain": {
+     "total_ms": 238.4,
+     "min_ms": 228.28,
+     "per_chunk_ms": 39.73,
+     "chunks": 6
+    }
+   },
+   "256": {
+    "body": {
+     "total_ms": 158.43,
+     "min_ms": 157.29,
+     "per_chunk_ms": 52.81,
+     "chunks": 3
+    },
+    "plain": {
+     "total_ms": 169.17,
+     "min_ms": 166.15,
+     "per_chunk_ms": 56.39,
+     "chunks": 3
+    }
+   },
+   "512": {
+    "body": {
+     "total_ms": 172.29,
+     "min_ms": 169.92,
+     "per_chunk_ms": 86.14,
+     "chunks": 2
+    },
+    "plain": {
+     "total_ms": 184.9,
+     "min_ms": 183.62,
+     "per_chunk_ms": 92.45,
+     "chunks": 2
+    }
+   },
+   "768": {
+    "body": {
+     "total_ms": 195.72,
+     "min_ms": 193.69,
+     "per_chunk_ms": 195.72,
+     "chunks": 1
+    },
+    "plain": {
+     "total_ms": 213.39,
+     "min_ms": 210.47,
+     "per_chunk_ms": 213.39,
+     "chunks": 1
+    }
+   }
+  },
+  "summary": "first-token rows differ: 16: 8/8, 32: 8/8, 64: 8/8, 256: 8/8, 512: 8/8, 768: 8/8",
+  "seconds": 88.8
+ },
+ "T9": {
+  "pass": false,
+  "requests": [
+   "b0",
+   "b1",
+   "s0",
+   "p0",
+   "x_len1",
+   "x_len300"
+  ],
+  "by_k": {
+   "1": {
+    "compared": 12,
+    "unequal": 12,
+    "n_diff": 1501163,
+    "max_abs": 0.02587890625,
+    "first_unequal": "b0 row 0"
+   },
+   "2": {
+    "compared": 18,
+    "unequal": 18,
+    "n_diff": 2255430,
+    "max_abs": 0.02587890625,
+    "first_unequal": "b0 row 0"
+   },
+   "3": {
+    "compared": 24,
+    "unequal": 24,
+    "n_diff": 2989022,
+    "max_abs": 0.02734375,
+    "first_unequal": "b0 row 0"
+   },
+   "4": {
+    "compared": 30,
+    "unequal": 30,
+    "n_diff": 3749321,
+    "max_abs": 0.02734375,
+    "first_unequal": "b0 row 0"
+   },
+   "5": {
+    "compared": 36,
+    "unequal": 36,
+    "n_diff": 4574101,
+    "max_abs": 0.046875,
+    "first_unequal": "b0 row 0"
+   },
+   "6": {
+    "compared": 42,
+    "unequal": 42,
+    "n_diff": 5320271,
+    "max_abs": 0.046875,
+    "first_unequal": "b0 row 0"
+   },
+   "7": {
+    "compared": 48,
+    "unequal": 48,
+    "n_diff": 6032991,
+    "max_abs": 0.03125,
+    "first_unequal": "b0 row 0"
+   }
+  },
+  "flips": {
+   "1": 0,
+   "2": 0,
+   "3": 0,
+   "4": 0,
+   "5": 0,
+   "6": 0,
+   "7": 0
+  },
+  "summary": "rows differ: k=1: 12/12, k=2: 18/18, k=3: 24/24, k=4: 30/30, k=5: 36/36, k=6: 42/42, k=7: 48/48",
+  "seconds": 5.7
+ },
+ "T10": {
+  "pass": null,
+  "rows": 666,
+  "min_margin": 0.0,
+  "median_margin": 4.71875,
+  "min_ulp": 0,
+  "median_ulp": 338,
+  "small_margins": {
+   "le_0_ulp": 5,
+   "le_1_ulp": 6,
+   "le_2_ulp": 11,
+   "le_4_ulp": 19,
+   "le_8_ulp": 29,
+   "le_16_ulp": 45
+  },
+  "fields": [
+   "request",
+   "step",
+   "margin",
+   "margin_ulp",
+   "top1_logit",
+   "top1_id",
+   "top2_id"
+  ],
+  "margins": [
+   [
+    "b0",
+    0,
+    0.421875,
+    27,
+    21.59375,
+    279,
+    264
+   ],
+   [
+    "b0",
+    1,
+    0.609375,
+    39,
+    20.046875,
+    1372,
+    7354
+   ],
+   [
+    "b0",
+    2,
+    3.046875,
+    195,
+    27.171875,
+    315,
+    323
+   ],
+   [
+    "b0",
+    3,
+    1.234375,
+    79,
+    20.125,
+    3039,
+    4143
+   ],
+   [
+    "b0",
+    4,
+    0.796875,
+    51,
+    21.390625,
+    264,
+    279
+   ],
+   [
+    "b0",
+    5,
+    1.359375,
+    87,
+    19.546875,
+    5458,
+    8720
+   ],
+   [
+    "b0",
+    6,
+    1.390625,
+    89,
+    20.265625,
+    702,
+    1483
+   ],
+   [
+    "b0",
+    7,
+    0.25,
+    16,
+    20.28125,
+    1483,
+    1012
+   ],
+   [
+    "b0",
+    8,
+    0.359375,
+    23,
+    22.03125,
+    264,
+    279
+   ],
+   [
+    "b0",
+    9,
+    0.125,
+    8,
+    18.8125,
+    501,
+    3953
+   ],
+   [
+    "b0",
+    10,
+    0.453125,
+    29,
+    18.5,
+    6366,
+    5392
+   ],
+   [
+    "b0",
+    11,
+    1.640625,
+    105,
+    23.625,
+    2025,
+    1809
+   ],
+   [
+    "b0",
+    12,
+    0.875,
+    56,
+    25.6875,
+    624,
+    323
+   ],
+   [
+    "b0",
+    13,
+    0.21875,
+    14,
+    21.1875,
+    32,
+    785
+   ],
+   [
+    "b0",
+    14,
+    0.046875,
+    3,
+    18.703125,
+    5458,
+    25144
+   ],
+   [
+    "b0",
+    15,
+    0.609375,
+    39,
+    19.6875,
+    594,
+    11469
+   ],
+   [
+    "b0",
+    16,
+    0.359375,
+    23,
+    18.75,
+    37166,
+    8388
+   ],
+   [
+    "b0",
+    17,
+    0.296875,
+    19,
+    22.296875,
+    16555,
+    11469
+   ],
+   [
+    "b0",
+    18,
+    0.546875,
+    35,
+    22.78125,
+    1246,
+    279
+   ],
+   [
+    "b0",
+    19,
+    1.578125,
+    101,
+    22.734375,
+    311,
+    566
+   ],
+   [
+    "b0",
+    20,
+    0.4375,
+    28,
+    21.328125,
+    1281,
+    990
+   ],
+   [
+    "b0",
+    21,
+    2.40625,
+    154,
+    21.484375,
+    264,
+    458
+   ],
+   [
+    "b0",
+    22,
+    0.03125,
+    2,
+    18.015625,
+    1614,
+    5567
+   ],
+   [
+    "b0",
+    23,
+    3.171875,
+    203,
+    22.234375,
+    315,
+    42924
+   ],
+   [
+    "b1",
+    0,
+    9.5,
+    608,
+    28.875,
+    3561,
+    151643
+   ],
+   [
+    "b1",
+    1,
+    3.0625,
+    196,
+    26.765625,
+    624,
+    13
+   ],
+   [
+    "b1",
+    2,
+    4.234375,
+    271,
+    20.9375,
+    785,
+    32
+   ],
+   [
+    "b1",
+    3,
+    3.546875,
+    227,
+    23.046875,
+    37166,
+    3729
+   ],
+   [
+    "b1",
+    4,
+    6.875,
+    440,
+    27.703125,
+    16555,
+    7424
+   ],
+   [
+    "b1",
+    5,
+    7.09375,
+    454,
+    28.15625,
+    3170,
+    279
+   ],
+   [
+    "b1",
+    6,
+    9.234375,
+    591,
+    28.59375,
+    3040,
+    279
+   ],
+   [
+    "b1",
+    7,
+    11.15625,
+    714,
+    29.1875,
+    28990,
+    21595
+   ],
+   [
+    "b1",
+    8,
+    12.25,
+    780,
+    32.125,
+    25374,
+    151643
+   ],
+   [
+    "b1",
+    9,
+    8.40625,
+    517,
+    32.65625,
+    6551,
+    2661
+   ],
+   [
+    "b1",
+    10,
+    11.0,
+    704,
+    31.15625,
+    2155,
+    198
+   ],
+   [
+    "b1",
+    11,
+    10.703125,
+    669,
+    32.5,
+    39074,
+    5290
+   ],
+   [
+    "b1",
+    12,
+    10.90625,
+    698,
+    31.5,
+    369,
+    624
+   ],
+   [
+    "b1",
+    13,
+    11.40625,
+    730,
+    30.640625,
+    279,
+    151643
+   ],
+   [
+    "b1",
+    14,
+    9.953125,
+    637,
+    28.84375,
+    1852,
+    151643
+   ],
+   [
+    "b1",
+    15,
+    10.84375,
+    694,
+    31.28125,
+    3311,
+    1079
+   ],
+   [
+    "b1",
+    16,
+    11.0625,
+    708,
+    29.859375,
+    315,
+    151643
+   ],
+   [
+    "b1",
+    17,
+    10.015625,
+    641,
+    28.484375,
+    9278,
+    3015
+   ],
+   [
+    "b1",
+    18,
+    5.75,
+    368,
+    29.109375,
+    624,
+    13
+   ],
+   [
+    "b1",
+    19,
+    8.640625,
+    553,
+    25.8125,
+    785,
+    50437
+   ],
+   [
+    "b1",
+    20,
+    9.34375,
+    598,
+    28.3125,
+    3729,
+    5185
+   ],
+   [
+    "b1",
+    21,
+    11.171875,
+    715,
+    29.640625,
+    6407,
+    13418
+   ],
+   [
+    "b1",
+    22,
+    10.1875,
+    652,
+    30.171875,
+    7424,
+    11469
+   ],
+   [
+    "b1",
+    23,
+    10.84375,
+    694,
+    30.578125,
+    892,
+    8206
+   ],
+   [
+    "b2",
+    0,
+    9.6875,
+    620,
+    28.90625,
+    3561,
+    151643
+   ],
+   [
+    "b2",
+    1,
+    3.515625,
+    225,
+    27.234375,
+    624,
+    13
+   ],
+   [
+    "b2",
+    2,
+    3.765625,
+    241,
+    21.28125,
+    785,
+    32
+   ],
+   [
+    "b2",
+    3,
+    6.8125,
+    436,
+    23.984375,
+    3729,
+    11458
+   ],
+   [
+    "b2",
+    4,
+    9.609375,
+    615,
+    27.421875,
+    6407,
+    13418
+   ],
+   [
+    "b2",
+    5,
+    9.046875,
+    579,
+    27.875,
+    7424,
+    24740
+   ],
+   [
+    "b2",
+    6,
+    9.28125,
+    594,
+    28.96875,
+    892,
+    279
+   ],
+   [
+    "b2",
+    7,
+    7.046875,
+    451,
+    28.5,
+    5296,
+    34679
+   ],
+   [
+    "b2",
+    8,
+    14.4375,
+    886,
+    33.1875,
+    388,
+    54395
+   ],
+   [
+    "b2",
+    9,
+    9.34375,
+    598,
+    30.46875,
+    1033,
+    525
+   ],
+   [
+    "b2",
+    10,
+    8.046875,
+    515,
+    30.90625,
+    8930,
+    1787
+   ],
+   [
+    "b2",
+    11,
+    10.15625,
+    650,
+    30.453125,
+    323,
+    11
+   ],
+   [
+    "b2",
+    12,
+    10.5625,
+    676,
+    30.765625,
+    892,
+    8206
+   ],
+   [
+    "b2",
+    13,
+    9.140625,
+    585,
+    30.953125,
+    6894,
+    1376
+   ],
+   [
+    "b2",
+    14,
+    11.5,
+    736,
+    31.15625,
+    525,
+    374
+   ],
+   [
+    "b2",
+    15,
+    9.296875,
+    595,
+    31.5,
+    2058,
+    1431
+   ],
+   [
+    "b2",
+    16,
+    9.671875,
+    619,
+    29.609375,
+    8580,
+    43988
+   ],
+   [
+    "b2",
+    17,
+    10.0625,
+    644,
+    30.046875,
+    518,
+    624
+   ],
+   [
+    "b2",
+    18,
+    9.40625,
+    602,
+    29.09375,
+    23117,
+    279
+   ],
+   [
+    "b2",
+    19,
+    5.65625,
+    362,
+    28.953125,
+    624,
+    13
+   ],
+   [
+    "b2",
+    20,
+    6.796875,
+    435,
+    25.703125,
+    32,
+    785
+   ],
+   [
+    "b2",
+    21,
+    10.859375,
+    695,
+    27.0625,
+    12733,
+    76439
+   ],
+   [
+    "b2",
+    22,
+    11.296875,
+    723,
+    30.71875,
+    6335,
+    13627
+   ],
+   [
+    "b2",
+    23,
+    10.890625,
+    697,
+    31.9375,
+    11469,
+    1140
+   ],
+   [
+    "b3",
+    0,
+    15.0,
+    789,
+    37.34375,
+    4527,
+    55005
+   ],
+   [
+    "b3",
+    1,
+    5.78125,
+    370,
+    29.828125,
+    624,
+    13
+   ],
+   [
+    "b3",
+    2,
+    6.796875,
+    435,
+    25.765625,
+    785,
+    32
+   ],
+   [
+    "b3",
+    3,
+    7.140625,
+    457,
+    26.78125,
+    30224,
+    27001
+   ],
+   [
+    "b3",
+    4,
+    10.828125,
+    693,
+    31.75,
+    8388,
+    5185
+   ],
+   [
+    "b3",
+    5,
+    9.765625,
+    625,
+    29.828125,
+    7512,
+    4190
+   ],
+   [
+    "b3",
+    6,
+    10.53125,
+    671,
+    32.09375,
+    1246,
+    3170
+   ],
+   [
+    "b3",
+    7,
+    8.640625,
+    553,
+    30.15625,
+    91785,
+    20843
+   ],
+   [
+    "b3",
+    8,
+    13.890625,
+    779,
+    35.4375,
+    315,
+    9338
+   ],
+   [
+    "b3",
+    9,
+    10.3125,
+    618,
+    33.3125,
+    13055,
+    27292
+   ],
+   [
+    "b3",
+    10,
+    11.375,
+    643,
+    34.65625,
+    1033,
+    572
+   ],
+   [
+    "b3",
+    11,
+    9.71875,
+    588,
+    33.0625,
+    10615,
+    3378
+   ],
+   [
+    "b3",
+    12,
+    13.484375,
+    751,
+    35.5,
+    553,
+    1694
+   ],
+   [
+    "b3",
+    13,
+    10.265625,
+    656,
+    32.03125,
+    10434,
+    27496
+   ],
+   [
+    "b3",
+    14,
+    11.546875,
+    739,
+    31.78125,
+    11,
+    323
+   ],
+   [
+    "b3",
+    15,
+    7.703125,
+    493,
+    30.34375,
+    67508,
+    582
+   ],
+   [
+    "b3",
+    16,
+    4.96875,
+    318,
+    30.71875,
+    323,
+    11
+   ],
+   [
+    "b3",
+    17,
+    10.15625,
+    552,
+    35.0625,
+    10602,
+    14602
+   ],
+   [
+    "b3",
+    18,
+    11.8125,
+    718,
+    33.1875,
+    990,
+    9338
+   ],
+   [
+    "b3",
+    19,
+    5.9375,
+    380,
+    30.40625,
+    624,
+    13
+   ],
+   [
+    "b3",
+    20,
+    5.25,
+    336,
+    25.1875,
+    32,
+    785
+   ],
+   [
+    "b3",
+    21,
+    7.53125,
+    482,
+    27.390625,
+    25144,
+    35979
+   ],
+   [
+    "b3",
+    22,
+    9.0,
+    576,
+    28.890625,
+    9201,
+    95143
+   ],
+   [
+    "b3",
+    23,
+    11.140625,
+    708,
+    32.15625,
+    264,
+    279
+   ],
+   [
+    "b4",
+    0,
+    0.265625,
+    17,
+    19.578125,
+    8322,
+    12884
+   ],
+   [
+    "b4",
+    1,
+    0.03125,
+    2,
+    21.671875,
+    7424,
+    16555
+   ],
+   [
+    "b4",
+    2,
+    0.109375,
+    7,
+    21.109375,
+    264,
+    279
+   ],
+   [
+    "b4",
+    3,
+    0.21875,
+    14,
+    18.015625,
+    8411,
+    3940
+   ],
+   [
+    "b4",
+    4,
+    3.859375,
+    247,
+    25.265625,
+    311,
+    553
+   ],
+   [
+    "b4",
+    5,
+    1.015625,
+    65,
+    20.5625,
+    279,
+    264
+   ],
+   [
+    "b4",
+    6,
+    1.390625,
+    89,
+    18.046875,
+    6733,
+    11321
+   ],
+   [
+    "b4",
+    7,
+    0.390625,
+    25,
+    21.921875,
+    11,
+    323
+   ],
+   [
+    "b4",
+    8,
+    0.84375,
+    54,
+    22.359375,
+    2670,
+    264
+   ],
+   [
+    "b4",
+    9,
+    0.0,
+    0,
+    21.546875,
+    264,
+    279
+   ],
+   [
+    "b4",
+    10,
+    0.5625,
+    36,
+    19.15625,
+    3947,
+    8411
+   ],
+   [
+    "b4",
+    11,
+    2.875,
+    184,
+    27.109375,
+    311,
+    448
+   ],
+   [
+    "b4",
+    12,
+    2.359375,
+    151,
+    22.921875,
+    279,
+    264
+   ],
+   [
+    "b4",
+    13,
+    0.96875,
+    62,
+    17.703125,
+    7236,
+    6733
+   ],
+   [
+    "b4",
+    14,
+    5.6875,
+    364,
+    24.53125,
+    3054,
+    4126
+   ],
+   [
+    "b4",
+    15,
+    0.390625,
+    25,
+    24.875,
+    624,
+    323
+   ],
+   [
+    "b4",
+    16,
+    0.53125,
+    34,
+    21.640625,
+    785,
+    32
+   ],
+   [
+    "b4",
+    17,
+    0.375,
+    24,
+    17.984375,
+    30224,
+    37166
+   ],
+   [
+    "b4",
+    18,
+    2.421875,
+    155,
+    22.75,
+    8388,
+    16403
+   ],
+   [
+    "b4",
+    19,
+    1.734375,
+    111,
+    23.1875,
+    7512,
+    10339
+   ],
+   [
+    "b4",
+    20,
+    0.953125,
+    61,
+    22.875,
+    1246,
+    264
+   ],
+   [
+    "b4",
+    21,
+    0.65625,
+    42,
+    20.421875,
+    279,
+    264
+   ],
+   [
+    "b4",
+    22,
+    1.359375,
+    87,
+    17.9375,
+    6733,
+    7236
+   ],
+   [
+    "b4",
+    23,
+    1.75,
+    112,
+    20.859375,
+    594,
+    1483
+   ],
+   [
+    "b5",
+    0,
+    9.609375,
+    615,
+    28.90625,
+    3561,
+    151643
+   ],
+   [
+    "b5",
+    1,
+    3.03125,
+    194,
+    26.890625,
+    624,
+    13
+   ],
+   [
+    "b5",
+    2,
+    3.8125,
+    244,
+    20.875,
+    2082,
+    32
+   ],
+   [
+    "b5",
+    3,
+    7.34375,
+    470,
+    24.828125,
+    18132,
+    93947
+   ],
+   [
+    "b5",
+    4,
+    9.375,
+    600,
+    28.1875,
+    16403,
+    8251
+   ],
+   [
+    "b5",
+    5,
+    7.75,
+    496,
+    28.65625,
+    16555,
+    7424
+   ],
+   [
+    "b5",
+    6,
+    8.453125,
+    541,
+    28.8125,
+    264,
+    458
+   ],
+   [
+    "b5",
+    7,
+    9.4375,
+    604,
+    26.59375,
+    8991,
+    3460
+   ],
+   [
+    "b5",
+    8,
+    10.46875,
+    670,
+    28.78125,
+    73165,
+    27962
+   ],
+   [
+    "b5",
+    9,
+    11.71875,
+    750,
+    31.5625,
+    448,
+    11
+   ],
+   [
+    "b5",
+    10,
+    10.875,
+    696,
+    31.5625,
+    264,
+    458
+   ],
+   [
+    "b5",
+    11,
+    10.046875,
+    643,
+    30.640625,
+    9334,
+    2613
+   ],
+   [
+    "b5",
+    12,
+    11.390625,
+    729,
+    30.578125,
+    2331,
+    5622
+   ],
+   [
+    "b5",
+    13,
+    10.65625,
+    681,
+    32.03125,
+    323,
+    11
+   ],
+   [
+    "b5",
+    14,
+    11.796875,
+    755,
+    31.8125,
+    264,
+    64
+   ],
+   [
+    "b5",
+    15,
+    9.859375,
+    631,
+    29.640625,
+    2613,
+    18156
+   ],
+   [
+    "b5",
+    16,
+    9.90625,
+    634,
+    29.140625,
+    18156,
+    54823
+   ],
+   [
+    "b5",
+    17,
+    10.75,
+    688,
+    31.484375,
+    304,
+    624
+   ],
+   [
+    "b5",
+    18,
+    9.78125,
+    622,
+    32.125,
+    1181,
+    432
+   ],
+   [
+    "b5",
+    19,
+    9.65625,
+    618,
+    30.734375,
+    26334,
+    61206
+   ],
+   [
+    "b5",
+    20,
+    5.859375,
+    375,
+    29.875,
+    624,
+    13
+   ],
+   [
+    "b5",
+    21,
+    7.765625,
+    497,
+    26.09375,
+    32,
+    785
+   ],
+   [
+    "b5",
+    22,
+    11.0,
+    704,
+    28.171875,
+    6588,
+    26984
+   ],
+   [
+    "b5",
+    23,
+    11.703125,
+    730,
+    32.59375,
+    1487,
+    5185
+   ],
+   [
+    "b6",
+    0,
+    4.0625,
+    260,
+    24.40625,
+    785,
+    32
+   ],
+   [
+    "b6",
+    1,
+    6.265625,
+    401,
+    25.4375,
+    3729,
+    11458
+   ],
+   [
+    "b6",
+    2,
+    10.328125,
+    661,
+    30.859375,
+    6407,
+    13418
+   ],
+   [
+    "b6",
+    3,
+    9.328125,
+    597,
+    30.40625,
+    7424,
+    6682
+   ],
+   [
+    "b6",
+    4,
+    10.171875,
+    651,
+    30.1875,
+    892,
+    279
+   ],
+   [
+    "b6",
+    5,
+    5.765625,
+    369,
+    31.21875,
+    5296,
+    31676
+   ],
+   [
+    "b6",
+    6,
+    15.0,
+    836,
+    35.875,
+    388,
+    1415
+   ],
+   [
+    "b6",
+    7,
+    10.5,
+    672,
+    31.28125,
+    1033,
+    525
+   ],
+   [
+    "b6",
+    8,
+    9.5625,
+    541,
+    34.21875,
+    8930,
+    1787
+   ],
+   [
+    "b6",
+    9,
+    10.46875,
+    664,
+    32.1875,
+    323,
+    11
+   ],
+   [
+    "b6",
+    10,
+    11.375,
+    716,
+    32.375,
+    892,
+    8206
+   ],
+   [
+    "b6",
+    11,
+    9.5,
+    587,
+    32.65625,
+    6894,
+    1376
+   ],
+   [
+    "b6",
+    12,
+    11.734375,
+    751,
+    31.796875,
+    525,
+    1033
+   ],
+   [
+    "b6",
+    13,
+    11.15625,
+    656,
+    33.8125,
+    2058,
+    1431
+   ],
+   [
+    "b6",
+    14,
+    9.5625,
+    612,
+    31.59375,
+    8580,
+    43988
+   ],
+   [
+    "b6",
+    15,
+    11.109375,
+    711,
+    31.84375,
+    518,
+    304
+   ],
+   [
+    "b6",
+    16,
+    9.0625,
+    580,
+    30.234375,
+    23117,
+    279
+   ],
+   [
+    "b6",
+    17,
+    5.359375,
+    343,
+    29.6875,
+    624,
+    13
+   ],
+   [
+    "b6",
+    18,
+    4.984375,
+    319,
+    25.328125,
+    32,
+    785
+   ],
+   [
+    "b6",
+    19,
+    8.90625,
+    570,
+    28.34375,
+    12733,
+    25144
+   ],
+   [
+    "b6",
+    20,
+    8.578125,
+    549,
+    30.625,
+    6335,
+    13627
+   ],
+   [
+    "b6",
+    21,
+    7.796875,
+    499,
+    30.9375,
+    11469,
+    1140
+   ],
+   [
+    "b6",
+    22,
+    9.515625,
+    609,
+    31.265625,
+    2326,
+    279
+   ],
+   [
+    "b6",
+    23,
+    10.78125,
+    690,
+    30.96875,
+    11137,
+    2162
+   ],
+   [
+    "b7",
+    0,
+    9.375,
+    600,
+    28.890625,
+    3561,
+    9338
+   ],
+   [
+    "b7",
+    1,
+    2.90625,
+    186,
+    26.875,
+    624,
+    13
+   ],
+   [
+    "b7",
+    2,
+    3.109375,
+    199,
+    20.65625,
+    785,
+    32
+   ],
+   [
+    "b7",
+    3,
+    5.203125,
+    333,
+    22.484375,
+    30224,
+    27001
+   ],
+   [
+    "b7",
+    4,
+    8.1875,
+    524,
+    27.578125,
+    8388,
+    16555
+   ],
+   [
+    "b7",
+    5,
+    7.921875,
+    507,
+    28.921875,
+    7512,
+    16555
+   ],
+   [
+    "b7",
+    6,
+    7.609375,
+    487,
+    28.15625,
+    1246,
+    279
+   ],
+   [
+    "b7",
+    7,
+    6.96875,
+    446,
+    26.703125,
+    91785,
+    20843
+   ],
+   [
+    "b7",
+    8,
+    11.09375,
+    704,
+    32.1875,
+    315,
+    1033
+   ],
+   [
+    "b7",
+    9,
+    9.46875,
+    606,
+    30.78125,
+    13055,
+    27292
+   ],
+   [
+    "b7",
+    10,
+    9.453125,
+    605,
+    31.296875,
+    1033,
+    572
+   ],
+   [
+    "b7",
+    11,
+    9.671875,
+    619,
+    29.671875,
+    10615,
+    3378
+   ],
+   [
+    "b7",
+    12,
+    11.234375,
+    719,
+    31.09375,
+    553,
+    198
+   ],
+   [
+    "b7",
+    13,
+    9.4375,
+    604,
+    29.453125,
+    10434,
+    27496
+   ],
+   [
+    "b7",
+    14,
+    9.984375,
+    639,
+    29.59375,
+    11,
+    323
+   ],
+   [
+    "b7",
+    15,
+    7.296875,
+    467,
+    28.359375,
+    67508,
+    582
+   ],
+   [
+    "b7",
+    16,
+    6.015625,
+    385,
+    30.234375,
+    323,
+    11
+   ],
+   [
+    "b7",
+    17,
+    9.71875,
+    622,
+    30.5,
+    10602,
+    14602
+   ],
+   [
+    "b7",
+    18,
+    11.21875,
+    718,
+    30.96875,
+    990,
+    7428
+   ],
+   [
+    "b7",
+    19,
+    5.234375,
+    335,
+    29.140625,
+    624,
+    13
+   ],
+   [
+    "b7",
+    20,
+    5.875,
+    376,
+    25.109375,
+    32,
+    785
+   ],
+   [
+    "b7",
+    21,
+    8.53125,
+    546,
+    25.984375,
+    25144,
+    35979
+   ],
+   [
+    "b7",
+    22,
+    8.421875,
+    539,
+    27.84375,
+    9201,
+    95143
+   ],
+   [
+    "b7",
+    23,
+    9.109375,
+    583,
+    30.0625,
+    264,
+    279
+   ],
+   [
+    "b9",
+    0,
+    9.59375,
+    614,
+    30.25,
+    16555,
+    939
+   ],
+   [
+    "b9",
+    1,
+    9.265625,
+    593,
+    30.453125,
+    264,
+    279
+   ],
+   [
+    "b9",
+    2,
+    9.859375,
+    631,
+    28.46875,
+    8991,
+    9334
+   ],
+   [
+    "b9",
+    3,
+    9.96875,
+    638,
+    28.515625,
+    73165,
+    27962
+   ],
+   [
+    "b9",
+    4,
+    11.34375,
+    726,
+    31.0,
+    448,
+    11
+   ],
+   [
+    "b9",
+    5,
+    10.671875,
+    683,
+    30.828125,
+    264,
+    64
+   ],
+   [
+    "b9",
+    6,
+    10.234375,
+    655,
+    29.96875,
+    9334,
+    2331
+   ],
+   [
+    "b9",
+    7,
+    9.484375,
+    607,
+    30.390625,
+    2331,
+    5622
+   ],
+   [
+    "b9",
+    8,
+    9.25,
+    592,
+    30.984375,
+    323,
+    11
+   ],
+   [
+    "b9",
+    9,
+    10.390625,
+    665,
+    30.90625,
+    264,
+    2613
+   ],
+   [
+    "b9",
+    10,
+    9.59375,
+    614,
+    29.78125,
+    2613,
+    18156
+   ],
+   [
+    "b9",
+    11,
+    9.25,
+    592,
+    28.71875,
+    18156,
+    54823
+   ],
+   [
+    "b9",
+    12,
+    9.421875,
+    603,
+    31.203125,
+    304,
+    389
+   ],
+   [
+    "b9",
+    13,
+    8.46875,
+    542,
+    30.875,
+    1181,
+    1199
+   ],
+   [
+    "b9",
+    14,
+    8.640625,
+    553,
+    29.96875,
+    26334,
+    61206
+   ],
+   [
+    "b9",
+    15,
+    4.71875,
+    302,
+    28.78125,
+    624,
+    13
+   ],
+   [
+    "b9",
+    16,
+    5.0,
+    320,
+    24.59375,
+    32,
+    785
+   ],
+   [
+    "b9",
+    17,
+    8.859375,
+    567,
+    27.25,
+    6588,
+    25144
+   ],
+   [
+    "b9",
+    18,
+    11.375,
+    728,
+    31.703125,
+    1487,
+    1598
+   ],
+   [
+    "b9",
+    19,
+    9.453125,
+    605,
+    31.53125,
+    7424,
+    16555
+   ],
+   [
+    "b9",
+    20,
+    9.421875,
+    603,
+    30.140625,
+    264,
+    279
+   ],
+   [
+    "b9",
+    21,
+    11.65625,
+    746,
+    30.28125,
+    22259,
+    9338
+   ],
+   [
+    "b9",
+    22,
+    7.59375,
+    453,
+    33.03125,
+    594,
+    748
+   ],
+   [
+    "b9",
+    23,
+    9.765625,
+    625,
+    29.96875,
+    6021,
+    3308
+   ],
+   [
+    "b11",
+    0,
+    0.34375,
+    22,
+    20.90625,
+    32,
+    785
+   ],
+   [
+    "b11",
+    1,
+    0.375,
+    24,
+    17.9375,
+    5458,
+    25144
+   ],
+   [
+    "b11",
+    2,
+    0.09375,
+    6,
+    19.390625,
+    16555,
+    13914
+   ],
+   [
+    "b11",
+    3,
+    0.0625,
+    4,
+    22.3125,
+    279,
+    264
+   ],
+   [
+    "b11",
+    4,
+    0.59375,
+    38,
+    19.265625,
+    1882,
+    7354
+   ],
+   [
+    "b11",
+    5,
+    1.765625,
+    113,
+    25.421875,
+    315,
+    369
+   ],
+   [
+    "b11",
+    6,
+    1.0,
+    64,
+    20.859375,
+    3259,
+    6825
+   ],
+   [
+    "b11",
+    7,
+    2.34375,
+    150,
+    20.9375,
+    264,
+    458
+   ],
+   [
+    "b11",
+    8,
+    0.640625,
+    41,
+    18.296875,
+    5567,
+    1614
+   ],
+   [
+    "b11",
+    9,
+    0.546875,
+    35,
+    18.75,
+    8781,
+    22351
+   ],
+   [
+    "b11",
+    10,
+    0.375,
+    24,
+    22.890625,
+    323,
+    11
+   ],
+   [
+    "b11",
+    11,
+    0.140625,
+    9,
+    20.453125,
+    279,
+    14758
+   ],
+   [
+    "b11",
+    12,
+    0.828125,
+    53,
+    19.859375,
+    7236,
+    7354
+   ],
+   [
+    "b11",
+    13,
+    0.4375,
+    28,
+    23.984375,
+    4362,
+    1483
+   ],
+   [
+    "b11",
+    14,
+    0.40625,
+    26,
+    26.921875,
+    624,
+    311
+   ],
+   [
+    "b11",
+    15,
+    0.53125,
+    34,
+    21.484375,
+    32,
+    785
+   ],
+   [
+    "b11",
+    16,
+    1.3125,
+    84,
+    19.453125,
+    5458,
+    25144
+   ],
+   [
+    "b11",
+    17,
+    1.125,
+    72,
+    20.71875,
+    16555,
+    13914
+   ],
+   [
+    "b11",
+    18,
+    0.71875,
+    46,
+    23.578125,
+    279,
+    1246
+   ],
+   [
+    "b11",
+    19,
+    1.515625,
+    97,
+    21.828125,
+    1882,
+    7354
+   ],
+   [
+    "b11",
+    20,
+    4.65625,
+    298,
+    27.828125,
+    315,
+    369
+   ],
+   [
+    "b11",
+    21,
+    3.125,
+    200,
+    23.40625,
+    3259,
+    6825
+   ],
+   [
+    "b11",
+    22,
+    2.765625,
+    177,
+    22.6875,
+    264,
+    458
+   ],
+   [
+    "b11",
+    23,
+    3.59375,
+    230,
+    21.515625,
+    5567,
+    36048
+   ],
+   [
+    "s0",
+    0,
+    0.09375,
+    6,
+    20.6875,
+    785,
+    32
+   ],
+   [
+    "s0",
+    1,
+    0.21875,
+    14,
+    17.203125,
+    15444,
+    6733
+   ],
+   [
+    "s0",
+    2,
+    0.53125,
+    34,
+    21.453125,
+    11469,
+    315
+   ],
+   [
+    "s0",
+    3,
+    1.109375,
+    71,
+    20.71875,
+    279,
+    264
+   ],
+   [
+    "s0",
+    4,
+    0.078125,
+    5,
+    18.171875,
+    3589,
+    1372
+   ],
+   [
+    "s0",
+    5,
+    1.03125,
+    66,
+    21.796875,
+    304,
+    429
+   ],
+   [
+    "s0",
+    6,
+    1.015625,
+    65,
+    22.25,
+    279,
+    264
+   ],
+   [
+    "s0",
+    7,
+    0.03125,
+    2,
+    17.9375,
+    7236,
+    6733
+   ],
+   [
+    "s0",
+    8,
+    5.453125,
+    349,
+    24.234375,
+    3054,
+    5819
+   ],
+   [
+    "s0",
+    9,
+    0.390625,
+    25,
+    23.90625,
+    11,
+    323
+   ],
+   [
+    "s0",
+    10,
+    1.796875,
+    115,
+    22.71875,
+    2670,
+    448
+   ],
+   [
+    "s0",
+    11,
+    0.0625,
+    4,
+    20.046875,
+    264,
+    279
+   ],
+   [
+    "s0",
+    12,
+    0.21875,
+    14,
+    17.125,
+    2311,
+    3745
+   ],
+   [
+    "s0",
+    13,
+    0.21875,
+    14,
+    20.5625,
+    315,
+    911
+   ],
+   [
+    "s0",
+    14,
+    0.21875,
+    14,
+    16.609375,
+    49212,
+    18627
+   ],
+   [
+    "s0",
+    15,
+    0.0,
+    0,
+    24.21875,
+    11,
+    323
+   ],
+   [
+    "s0",
+    16,
+    2.21875,
+    142,
+    21.5625,
+    264,
+    458
+   ],
+   [
+    "s0",
+    17,
+    0.078125,
+    5,
+    18.046875,
+    738,
+    3745
+   ],
+   [
+    "s0",
+    18,
+    8.984375,
+    575,
+    27.078125,
+    315,
+    448
+   ],
+   [
+    "s0",
+    19,
+    1.578125,
+    101,
+    17.984375,
+    6894,
+    71624
+   ],
+   [
+    "s0",
+    20,
+    0.453125,
+    29,
+    25.53125,
+    11,
+    323
+   ],
+   [
+    "s0",
+    21,
+    0.453125,
+    29,
+    22.5625,
+    323,
+    264
+   ],
+   [
+    "s0",
+    22,
+    2.15625,
+    138,
+    22.453125,
+    264,
+    458
+   ],
+   [
+    "s0",
+    23,
+    0.3125,
+    20,
+    17.96875,
+    3745,
+    8991
+   ],
+   [
+    "s0",
+    24,
+    3.75,
+    240,
+    25.421875,
+    315,
+    448
+   ],
+   [
+    "s0",
+    25,
+    0.828125,
+    53,
+    17.625,
+    96338,
+    86606
+   ],
+   [
+    "s0",
+    26,
+    0.921875,
+    59,
+    25.5625,
+    624,
+    13
+   ],
+   [
+    "s0",
+    27,
+    0.9375,
+    60,
+    19.34375,
+    785,
+    32
+   ],
+   [
+    "s0",
+    28,
+    1.03125,
+    66,
+    18.125,
+    15444,
+    8388
+   ],
+   [
+    "s0",
+    29,
+    1.453125,
+    93,
+    22.609375,
+    11469,
+    8388
+   ],
+   [
+    "s0",
+    30,
+    2.65625,
+    170,
+    23.078125,
+    279,
+    3589
+   ],
+   [
+    "s0",
+    31,
+    2.734375,
+    175,
+    21.984375,
+    3589,
+    7236
+   ],
+   [
+    "s0",
+    32,
+    4.765625,
+    305,
+    26.234375,
+    304,
+    389
+   ],
+   [
+    "s0",
+    33,
+    3.875,
+    248,
+    24.65625,
+    279,
+    264
+   ],
+   [
+    "s0",
+    34,
+    2.40625,
+    154,
+    20.75,
+    7236,
+    6733
+   ],
+   [
+    "s0",
+    35,
+    8.4375,
+    540,
+    26.21875,
+    3054,
+    11
+   ],
+   [
+    "s0",
+    36,
+    4.953125,
+    317,
+    27.5,
+    11,
+    624
+   ],
+   [
+    "s0",
+    37,
+    5.984375,
+    383,
+    26.96875,
+    2670,
+    448
+   ],
+   [
+    "s0",
+    38,
+    3.0,
+    192,
+    22.890625,
+    264,
+    458
+   ],
+   [
+    "s0",
+    39,
+    1.453125,
+    93,
+    20.71875,
+    2311,
+    738
+   ],
+   [
+    "s0",
+    40,
+    4.21875,
+    270,
+    26.3125,
+    315,
+    11
+   ],
+   [
+    "s0",
+    41,
+    4.328125,
+    277,
+    22.25,
+    49212,
+    6894
+   ],
+   [
+    "s0",
+    42,
+    4.296875,
+    275,
+    27.84375,
+    11,
+    323
+   ],
+   [
+    "s0",
+    43,
+    5.5625,
+    356,
+    25.953125,
+    264,
+    6894
+   ],
+   [
+    "s0",
+    44,
+    5.875,
+    376,
+    24.6875,
+    738,
+    3745
+   ],
+   [
+    "s0",
+    45,
+    10.609375,
+    679,
+    29.90625,
+    315,
+    6894
+   ],
+   [
+    "s0",
+    46,
+    7.640625,
+    489,
+    26.09375,
+    6894,
+    31676
+   ],
+   [
+    "s0",
+    47,
+    4.71875,
+    302,
+    28.640625,
+    11,
+    323
+   ],
+   [
+    "s1",
+    0,
+    0.34375,
+    22,
+    20.90625,
+    32,
+    785
+   ],
+   [
+    "s1",
+    1,
+    0.375,
+    24,
+    17.9375,
+    5458,
+    25144
+   ],
+   [
+    "s1",
+    2,
+    0.09375,
+    6,
+    19.390625,
+    16555,
+    13914
+   ],
+   [
+    "s1",
+    3,
+    0.0625,
+    4,
+    22.3125,
+    279,
+    264
+   ],
+   [
+    "s1",
+    4,
+    0.59375,
+    38,
+    19.265625,
+    1882,
+    7354
+   ],
+   [
+    "s1",
+    5,
+    1.765625,
+    113,
+    25.421875,
+    315,
+    369
+   ],
+   [
+    "s1",
+    6,
+    1.0,
+    64,
+    20.859375,
+    3259,
+    6825
+   ],
+   [
+    "s1",
+    7,
+    2.34375,
+    150,
+    20.9375,
+    264,
+    458
+   ],
+   [
+    "s1",
+    8,
+    0.640625,
+    41,
+    18.296875,
+    5567,
+    1614
+   ],
+   [
+    "s1",
+    9,
+    0.546875,
+    35,
+    18.75,
+    8781,
+    22351
+   ],
+   [
+    "s1",
+    10,
+    0.375,
+    24,
+    22.890625,
+    323,
+    11
+   ],
+   [
+    "s1",
+    11,
+    0.140625,
+    9,
+    20.453125,
+    279,
+    14758
+   ],
+   [
+    "s1",
+    12,
+    0.828125,
+    53,
+    19.859375,
+    7236,
+    7354
+   ],
+   [
+    "s1",
+    13,
+    0.4375,
+    28,
+    23.984375,
+    4362,
+    1483
+   ],
+   [
+    "s1",
+    14,
+    0.40625,
+    26,
+    26.921875,
+    624,
+    311
+   ],
+   [
+    "s1",
+    15,
+    0.53125,
+    34,
+    21.484375,
+    32,
+    785
+   ],
+   [
+    "s1",
+    16,
+    1.3125,
+    84,
+    19.453125,
+    5458,
+    25144
+   ],
+   [
+    "s1",
+    17,
+    1.125,
+    72,
+    20.71875,
+    16555,
+    13914
+   ],
+   [
+    "s1",
+    18,
+    0.71875,
+    46,
+    23.578125,
+    279,
+    1246
+   ],
+   [
+    "s1",
+    19,
+    1.515625,
+    97,
+    21.828125,
+    1882,
+    7354
+   ],
+   [
+    "s1",
+    20,
+    4.65625,
+    298,
+    27.828125,
+    315,
+    369
+   ],
+   [
+    "s1",
+    21,
+    3.125,
+    200,
+    23.40625,
+    3259,
+    6825
+   ],
+   [
+    "s1",
+    22,
+    2.765625,
+    177,
+    22.6875,
+    264,
+    458
+   ],
+   [
+    "s1",
+    23,
+    3.59375,
+    230,
+    21.515625,
+    5567,
+    36048
+   ],
+   [
+    "s1",
+    24,
+    3.71875,
+    238,
+    22.34375,
+    8781,
+    8968
+   ],
+   [
+    "s1",
+    25,
+    4.109375,
+    263,
+    26.859375,
+    323,
+    11
+   ],
+   [
+    "s1",
+    26,
+    5.421875,
+    347,
+    26.53125,
+    279,
+    7236
+   ],
+   [
+    "s1",
+    27,
+    6.171875,
+    395,
+    26.03125,
+    7236,
+    7375
+   ],
+   [
+    "s1",
+    28,
+    4.90625,
+    314,
+    27.640625,
+    4362,
+    1483
+   ],
+   [
+    "s1",
+    29,
+    1.734375,
+    111,
+    26.375,
+    624,
+    13
+   ],
+   [
+    "s1",
+    30,
+    1.109375,
+    71,
+    20.8125,
+    32,
+    785
+   ],
+   [
+    "s1",
+    31,
+    2.078125,
+    133,
+    21.015625,
+    5458,
+    25144
+   ],
+   [
+    "s1",
+    32,
+    2.828125,
+    181,
+    22.171875,
+    16555,
+    13914
+   ],
+   [
+    "s1",
+    33,
+    2.015625,
+    129,
+    24.9375,
+    279,
+    1246
+   ],
+   [
+    "s1",
+    34,
+    4.359375,
+    279,
+    23.625,
+    1882,
+    7354
+   ],
+   [
+    "s1",
+    35,
+    6.109375,
+    391,
+    28.484375,
+    315,
+    323
+   ],
+   [
+    "s1",
+    36,
+    4.3125,
+    276,
+    24.359375,
+    3259,
+    6825
+   ],
+   [
+    "s1",
+    37,
+    4.28125,
+    274,
+    24.78125,
+    264,
+    458
+   ],
+   [
+    "s1",
+    38,
+    6.671875,
+    427,
+    23.40625,
+    5567,
+    9067
+   ],
+   [
+    "s1",
+    39,
+    6.046875,
+    387,
+    23.90625,
+    8781,
+    8968
+   ],
+   [
+    "s1",
+    40,
+    4.453125,
+    285,
+    27.375,
+    323,
+    11
+   ],
+   [
+    "s1",
+    41,
+    5.6875,
+    364,
+    27.34375,
+    279,
+    7236
+   ],
+   [
+    "s1",
+    42,
+    7.234375,
+    463,
+    26.609375,
+    7236,
+    7375
+   ],
+   [
+    "s1",
+    43,
+    5.5,
+    352,
+    28.015625,
+    4362,
+    1483
+   ],
+   [
+    "s1",
+    44,
+    1.984375,
+    127,
+    27.015625,
+    624,
+    13
+   ],
+   [
+    "s1",
+    45,
+    1.90625,
+    122,
+    20.984375,
+    32,
+    785
+   ],
+   [
+    "s1",
+    46,
+    3.0625,
+    196,
+    22.03125,
+    5458,
+    25144
+   ],
+   [
+    "s1",
+    47,
+    4.53125,
+    290,
+    23.5,
+    16555,
+    13914
+   ],
+   [
+    "s2",
+    0,
+    0.265625,
+    17,
+    19.578125,
+    8322,
+    12884
+   ],
+   [
+    "s2",
+    1,
+    0.03125,
+    2,
+    21.671875,
+    7424,
+    16555
+   ],
+   [
+    "s2",
+    2,
+    0.109375,
+    7,
+    21.109375,
+    264,
+    279
+   ],
+   [
+    "s2",
+    3,
+    0.21875,
+    14,
+    18.015625,
+    8411,
+    3940
+   ],
+   [
+    "s2",
+    4,
+    3.859375,
+    247,
+    25.265625,
+    311,
+    553
+   ],
+   [
+    "s2",
+    5,
+    1.015625,
+    65,
+    20.5625,
+    279,
+    264
+   ],
+   [
+    "s2",
+    6,
+    1.390625,
+    89,
+    18.046875,
+    6733,
+    11321
+   ],
+   [
+    "s2",
+    7,
+    0.390625,
+    25,
+    21.921875,
+    11,
+    323
+   ],
+   [
+    "s2",
+    8,
+    0.84375,
+    54,
+    22.359375,
+    2670,
+    264
+   ],
+   [
+    "s2",
+    9,
+    0.0,
+    0,
+    21.546875,
+    264,
+    279
+   ],
+   [
+    "s2",
+    10,
+    0.5625,
+    36,
+    19.15625,
+    3947,
+    8411
+   ],
+   [
+    "s2",
+    11,
+    2.875,
+    184,
+    27.109375,
+    311,
+    448
+   ],
+   [
+    "s2",
+    12,
+    2.359375,
+    151,
+    22.921875,
+    279,
+    264
+   ],
+   [
+    "s2",
+    13,
+    0.96875,
+    62,
+    17.703125,
+    7236,
+    6733
+   ],
+   [
+    "s2",
+    14,
+    5.6875,
+    364,
+    24.53125,
+    3054,
+    4126
+   ],
+   [
+    "s2",
+    15,
+    0.390625,
+    25,
+    24.875,
+    624,
+    323
+   ],
+   [
+    "s2",
+    16,
+    0.53125,
+    34,
+    21.640625,
+    785,
+    32
+   ],
+   [
+    "s2",
+    17,
+    0.375,
+    24,
+    17.984375,
+    30224,
+    37166
+   ],
+   [
+    "s2",
+    18,
+    2.421875,
+    155,
+    22.75,
+    8388,
+    16403
+   ],
+   [
+    "s2",
+    19,
+    1.734375,
+    111,
+    23.1875,
+    7512,
+    10339
+   ],
+   [
+    "s2",
+    20,
+    0.953125,
+    61,
+    22.875,
+    1246,
+    264
+   ],
+   [
+    "s2",
+    21,
+    0.65625,
+    42,
+    20.421875,
+    279,
+    264
+   ],
+   [
+    "s2",
+    22,
+    1.359375,
+    87,
+    17.9375,
+    6733,
+    7236
+   ],
+   [
+    "s2",
+    23,
+    1.75,
+    112,
+    20.859375,
+    594,
+    1483
+   ],
+   [
+    "s2",
+    24,
+    0.859375,
+    55,
+    17.703125,
+    4426,
+    10320
+   ],
+   [
+    "s2",
+    25,
+    0.890625,
+    57,
+    23.890625,
+    315,
+    572
+   ],
+   [
+    "s2",
+    26,
+    0.25,
+    16,
+    17.28125,
+    6467,
+    220
+   ],
+   [
+    "s2",
+    27,
+    0.046875,
+    3,
+    23.203125,
+    389,
+    572
+   ],
+   [
+    "s2",
+    28,
+    1.53125,
+    98,
+    18.609375,
+    279,
+    59199
+   ],
+   [
+    "s2",
+    29,
+    1.78125,
+    114,
+    19.1875,
+    3840,
+    16398
+   ],
+   [
+    "s2",
+    30,
+    3.453125,
+    221,
+    27.359375,
+    315,
+    323
+   ],
+   [
+    "s2",
+    31,
+    1.75,
+    112,
+    18.9375,
+    279,
+    8038
+   ],
+   [
+    "s2",
+    32,
+    0.0625,
+    4,
+    17.09375,
+    3283,
+    6733
+   ],
+   [
+    "s2",
+    33,
+    1.09375,
+    70,
+    23.578125,
+    572,
+    315
+   ],
+   [
+    "s2",
+    34,
+    0.765625,
+    49,
+    20.8125,
+    16645,
+    27802
+   ],
+   [
+    "s2",
+    35,
+    0.90625,
+    58,
+    26.359375,
+    624,
+    553
+   ],
+   [
+    "s2",
+    36,
+    0.5625,
+    36,
+    21.6875,
+    785,
+    32
+   ],
+   [
+    "s2",
+    37,
+    0.875,
+    56,
+    19.265625,
+    30224,
+    37166
+   ],
+   [
+    "s2",
+    38,
+    3.78125,
+    242,
+    23.859375,
+    8388,
+    16555
+   ],
+   [
+    "s2",
+    39,
+    2.421875,
+    155,
+    24.46875,
+    7512,
+    10339
+   ],
+   [
+    "s2",
+    40,
+    1.375,
+    88,
+    23.6875,
+    1246,
+    279
+   ],
+   [
+    "s2",
+    41,
+    1.390625,
+    89,
+    21.40625,
+    279,
+    264
+   ],
+   [
+    "s2",
+    42,
+    2.984375,
+    191,
+    20.265625,
+    6733,
+    7236
+   ],
+   [
+    "s2",
+    43,
+    4.1875,
+    268,
+    23.59375,
+    594,
+    16645
+   ],
+   [
+    "s2",
+    44,
+    3.796875,
+    243,
+    21.546875,
+    4426,
+    15302
+   ],
+   [
+    "s2",
+    45,
+    4.765625,
+    305,
+    27.578125,
+    315,
+    572
+   ],
+   [
+    "s2",
+    46,
+    3.515625,
+    225,
+    21.15625,
+    6467,
+    2841
+   ],
+   [
+    "s2",
+    47,
+    3.0,
+    192,
+    27.171875,
+    389,
+    911
+   ],
+   [
+    "s3",
+    0,
+    0.203125,
+    13,
+    17.953125,
+    5185,
+    25144
+   ],
+   [
+    "s3",
+    1,
+    0.015625,
+    1,
+    21.4375,
+    304,
+    504
+   ],
+   [
+    "s3",
+    2,
+    1.515625,
+    97,
+    23.046875,
+    279,
+    264
+   ],
+   [
+    "s3",
+    3,
+    1.0625,
+    68,
+    19.390625,
+    7236,
+    37166
+   ],
+   [
+    "s3",
+    4,
+    4.484375,
+    287,
+    23.546875,
+    3054,
+    8388
+   ],
+   [
+    "s3",
+    5,
+    0.5,
+    32,
+    21.15625,
+    16555,
+    7424
+   ],
+   [
+    "s3",
+    6,
+    0.125,
+    8,
+    22.125,
+    1246,
+    264
+   ],
+   [
+    "s3",
+    7,
+    0.28125,
+    18,
+    20.90625,
+    311,
+    279
+   ],
+   [
+    "s3",
+    8,
+    0.09375,
+    6,
+    19.859375,
+    990,
+    1281
+   ],
+   [
+    "s3",
+    9,
+    0.046875,
+    3,
+    21.25,
+    264,
+    279
+   ],
+   [
+    "s3",
+    10,
+    0.5,
+    32,
+    17.78125,
+    72657,
+    501
+   ],
+   [
+    "s3",
+    11,
+    0.71875,
+    46,
+    24.265625,
+    311,
+    624
+   ],
+   [
+    "s3",
+    12,
+    0.734375,
+    47,
+    21.609375,
+    20961,
+    22986
+   ],
+   [
+    "s3",
+    13,
+    0.671875,
+    43,
+    20.703125,
+    264,
+    279
+   ],
+   [
+    "s3",
+    14,
+    0.71875,
+    46,
+    19.265625,
+    6077,
+    14983
+   ],
+   [
+    "s3",
+    15,
+    1.703125,
+    109,
+    25.546875,
+    315,
+    624
+   ],
+   [
+    "s3",
+    16,
+    1.421875,
+    91,
+    18.828125,
+    17171,
+    264
+   ],
+   [
+    "s3",
+    17,
+    2.265625,
+    145,
+    25.078125,
+    624,
+    13
+   ],
+   [
+    "s3",
+    18,
+    0.171875,
+    11,
+    20.84375,
+    785,
+    32
+   ],
+   [
+    "s3",
+    19,
+    0.296875,
+    19,
+    18.15625,
+    15444,
+    30224
+   ],
+   [
+    "s3",
+    20,
+    0.046875,
+    3,
+    21.703125,
+    11469,
+    8388
+   ],
+   [
+    "s3",
+    21,
+    0.5625,
+    36,
+    21.125,
+    279,
+    264
+   ],
+   [
+    "s3",
+    22,
+    0.03125,
+    2,
+    18.765625,
+    8794,
+    3589
+   ],
+   [
+    "s3",
+    23,
+    3.890625,
+    249,
+    27.53125,
+    315,
+    323
+   ],
+   [
+    "s3",
+    24,
+    0.359375,
+    23,
+    22.703125,
+    264,
+    279
+   ],
+   [
+    "s3",
+    25,
+    0.671875,
+    43,
+    19.359375,
+    3745,
+    26482
+   ],
+   [
+    "s3",
+    26,
+    0.359375,
+    23,
+    23.140625,
+    315,
+    11
+   ],
+   [
+    "s3",
+    27,
+    0.0,
+    0,
+    17.453125,
+    6467,
+    7236
+   ],
+   [
+    "s3",
+    28,
+    0.421875,
+    27,
+    23.71875,
+    11,
+    323
+   ],
+   [
+    "s3",
+    29,
+    2.625,
+    168,
+    23.21875,
+    2670,
+    448
+   ],
+   [
+    "s3",
+    30,
+    1.0625,
+    68,
+    20.75,
+    264,
+    279
+   ],
+   [
+    "s3",
+    31,
+    0.15625,
+    10,
+    18.46875,
+    2311,
+    2975
+   ],
+   [
+    "s3",
+    32,
+    0.40625,
+    26,
+    21.765625,
+    911,
+    389
+   ],
+   [
+    "s3",
+    33,
+    1.578125,
+    101,
+    18.90625,
+    279,
+    264
+   ],
+   [
+    "s3",
+    34,
+    2.40625,
+    154,
+    19.515625,
+    3840,
+    2272
+   ],
+   [
+    "s3",
+    35,
+    5.28125,
+    338,
+    27.65625,
+    315,
+    323
+   ],
+   [
+    "s3",
+    36,
+    2.140625,
+    137,
+    19.390625,
+    279,
+    6467
+   ],
+   [
+    "s3",
+    37,
+    0.921875,
+    59,
+    18.109375,
+    6733,
+    3283
+   ],
+   [
+    "s3",
+    38,
+    1.125,
+    72,
+    24.5,
+    624,
+    323
+   ],
+   [
+    "s3",
+    39,
+    0.359375,
+    23,
+    21.140625,
+    785,
+    32
+   ],
+   [
+    "s3",
+    40,
+    1.203125,
+    77,
+    19.1875,
+    15444,
+    7236
+   ],
+   [
+    "s3",
+    41,
+    1.5,
+    96,
+    23.359375,
+    11469,
+    8388
+   ],
+   [
+    "s3",
+    42,
+    2.71875,
+    174,
+    23.5625,
+    279,
+    264
+   ],
+   [
+    "s3",
+    43,
+    3.828125,
+    245,
+    23.671875,
+    8794,
+    3589
+   ],
+   [
+    "s3",
+    44,
+    5.953125,
+    381,
+    28.828125,
+    315,
+    304
+   ],
+   [
+    "s3",
+    45,
+    2.578125,
+    165,
+    24.703125,
+    264,
+    279
+   ],
+   [
+    "s3",
+    46,
+    2.5,
+    160,
+    21.75,
+    3745,
+    26482
+   ],
+   [
+    "s3",
+    47,
+    3.40625,
+    218,
+    27.125,
+    315,
+    11
+   ],
+   [
+    "p0",
+    0,
+    6.6875,
+    428,
+    31.53125,
+    624,
+    13
+   ],
+   [
+    "p0",
+    1,
+    7.703125,
+    493,
+    26.15625,
+    2082,
+    785
+   ],
+   [
+    "p0",
+    2,
+    10.171875,
+    651,
+    28.84375,
+    18132,
+    30224
+   ],
+   [
+    "p0",
+    3,
+    10.015625,
+    641,
+    29.9375,
+    16403,
+    8251
+   ],
+   [
+    "p0",
+    4,
+    10.3125,
+    660,
+    30.515625,
+    16555,
+    939
+   ],
+   [
+    "p0",
+    5,
+    11.1875,
+    716,
+    31.328125,
+    264,
+    279
+   ],
+   [
+    "p0",
+    6,
+    10.71875,
+    686,
+    28.828125,
+    8991,
+    9334
+   ],
+   [
+    "p0",
+    7,
+    10.9375,
+    700,
+    30.0,
+    73165,
+    27962
+   ],
+   [
+    "p0",
+    8,
+    11.296875,
+    723,
+    31.8125,
+    448,
+    151643
+   ],
+   [
+    "p0",
+    9,
+    11.59375,
+    741,
+    32.03125,
+    264,
+    64
+   ],
+   [
+    "p0",
+    10,
+    11.78125,
+    754,
+    31.890625,
+    9334,
+    2613
+   ],
+   [
+    "p0",
+    11,
+    11.390625,
+    729,
+    30.765625,
+    2331,
+    5622
+   ],
+   [
+    "p0",
+    12,
+    11.6875,
+    733,
+    32.46875,
+    323,
+    151643
+   ],
+   [
+    "p0",
+    13,
+    12.03125,
+    765,
+    32.15625,
+    264,
+    64
+   ],
+   [
+    "p0",
+    14,
+    10.546875,
+    675,
+    30.296875,
+    2613,
+    18156
+   ],
+   [
+    "p0",
+    15,
+    9.609375,
+    615,
+    29.578125,
+    18156,
+    54823
+   ],
+   [
+    "p1",
+    0,
+    8.953125,
+    573,
+    30.78125,
+    26334,
+    61206
+   ],
+   [
+    "p1",
+    1,
+    6.671875,
+    427,
+    31.0,
+    624,
+    13
+   ],
+   [
+    "p1",
+    2,
+    7.75,
+    496,
+    26.859375,
+    32,
+    785
+   ],
+   [
+    "p1",
+    3,
+    10.3125,
+    660,
+    29.0625,
+    6588,
+    12733
+   ],
+   [
+    "p1",
+    4,
+    12.640625,
+    809,
+    31.8125,
+    1487,
+    5185
+   ],
+   [
+    "p1",
+    5,
+    10.796875,
+    654,
+    33.15625,
+    7424,
+    26203
+   ],
+   [
+    "p1",
+    6,
+    11.234375,
+    719,
+    30.9375,
+    264,
+    279
+   ],
+   [
+    "p1",
+    7,
+    11.90625,
+    762,
+    30.75,
+    22259,
+    151643
+   ],
+   [
+    "p1",
+    8,
+    10.78125,
+    677,
+    32.40625,
+    594,
+    364
+   ],
+   [
+    "p1",
+    9,
+    11.34375,
+    726,
+    30.671875,
+    6021,
+    151643
+   ],
+   [
+    "p1",
+    10,
+    10.96875,
+    663,
+    33.21875,
+    2163,
+    796
+   ],
+   [
+    "p1",
+    11,
+    11.671875,
+    732,
+    32.46875,
+    264,
+    64
+   ],
+   [
+    "p1",
+    12,
+    12.71875,
+    814,
+    31.671875,
+    6118,
+    151643
+   ],
+   [
+    "p1",
+    13,
+    10.328125,
+    661,
+    31.65625,
+    11,
+    624
+   ],
+   [
+    "p1",
+    14,
+    10.5625,
+    639,
+    33.15625,
+    2670,
+    151643
+   ],
+   [
+    "p1",
+    15,
+    11.3125,
+    724,
+    31.34375,
+    279,
+    151643
+   ],
+   [
+    "p2",
+    0,
+    10.765625,
+    666,
+    32.71875,
+    7877,
+    9338
+   ],
+   [
+    "p2",
+    1,
+    12.234375,
+    776,
+    32.21875,
+    369,
+    9338
+   ],
+   [
+    "p2",
+    2,
+    10.609375,
+    679,
+    30.375,
+    592,
+    312
+   ],
+   [
+    "p2",
+    3,
+    12.421875,
+    650,
+    36.53125,
+    29363,
+    324
+   ],
+   [
+    "p2",
+    4,
+    12.921875,
+    723,
+    35.25,
+    4527,
+    3249
+   ],
+   [
+    "p2",
+    5,
+    6.671875,
+    427,
+    31.34375,
+    624,
+    13
+   ],
+   [
+    "p2",
+    6,
+    9.40625,
+    602,
+    27.65625,
+    785,
+    5847
+   ],
+   [
+    "p2",
+    7,
+    9.078125,
+    581,
+    29.03125,
+    30224,
+    27001
+   ],
+   [
+    "p2",
+    8,
+    10.828125,
+    693,
+    31.90625,
+    8388,
+    16555
+   ],
+   [
+    "p2",
+    9,
+    9.390625,
+    601,
+    30.890625,
+    7512,
+    16555
+   ],
+   [
+    "p2",
+    10,
+    11.609375,
+    743,
+    31.234375,
+    1246,
+    279
+   ],
+   [
+    "p2",
+    11,
+    8.53125,
+    546,
+    29.640625,
+    91785,
+    20843
+   ],
+   [
+    "p2",
+    12,
+    11.8125,
+    721,
+    33.09375,
+    315,
+    151643
+   ],
+   [
+    "p2",
+    13,
+    10.40625,
+    666,
+    31.84375,
+    13055,
+    27292
+   ],
+   [
+    "p2",
+    14,
+    8.734375,
+    530,
+    32.90625,
+    1033,
+    572
+   ],
+   [
+    "p2",
+    15,
+    10.5625,
+    676,
+    31.125,
+    10615,
+    3378
+   ],
+   [
+    "p3",
+    0,
+    11.109375,
+    711,
+    30.625,
+    11,
+    624
+   ],
+   [
+    "p3",
+    1,
+    8.0,
+    512,
+    29.796875,
+    67508,
+    582
+   ],
+   [
+    "p3",
+    2,
+    7.453125,
+    477,
+    30.65625,
+    323,
+    11
+   ],
+   [
+    "p3",
+    3,
+    9.90625,
+    605,
+    32.90625,
+    10602,
+    14602
+   ],
+   [
+    "p3",
+    4,
+    13.015625,
+    791,
+    33.3125,
+    990,
+    10431
+   ],
+   [
+    "p3",
+    5,
+    6.140625,
+    393,
+    30.78125,
+    624,
+    13
+   ],
+   [
+    "p3",
+    6,
+    7.109375,
+    455,
+    26.5625,
+    32,
+    785
+   ],
+   [
+    "p3",
+    7,
+    9.046875,
+    579,
+    28.078125,
+    25144,
+    35979
+   ],
+   [
+    "p3",
+    8,
+    8.34375,
+    534,
+    28.203125,
+    9201,
+    95143
+   ],
+   [
+    "p3",
+    9,
+    10.59375,
+    678,
+    31.171875,
+    264,
+    279
+   ],
+   [
+    "p3",
+    10,
+    10.125,
+    648,
+    29.890625,
+    6303,
+    3745
+   ],
+   [
+    "p3",
+    11,
+    9.390625,
+    601,
+    29.90625,
+    17717,
+    54907
+   ],
+   [
+    "p3",
+    12,
+    11.640625,
+    745,
+    30.875,
+    448,
+    151643
+   ],
+   [
+    "p3",
+    13,
+    11.59375,
+    742,
+    30.53125,
+    279,
+    264
+   ],
+   [
+    "p3",
+    14,
+    10.3125,
+    660,
+    30.65625,
+    25683,
+    50570
+   ],
+   [
+    "p3",
+    15,
+    12.5,
+    786,
+    32.4375,
+    2400,
+    1028
+   ],
+   [
+    "p4",
+    0,
+    8.96875,
+    574,
+    29.296875,
+    46034,
+    70848
+   ],
+   [
+    "p4",
+    1,
+    10.359375,
+    663,
+    31.28125,
+    311,
+    624
+   ],
+   [
+    "p4",
+    2,
+    11.703125,
+    749,
+    30.4375,
+    279,
+    1782
+   ],
+   [
+    "p4",
+    3,
+    11.328125,
+    725,
+    30.5625,
+    18010,
+    50069
+   ],
+   [
+    "p4",
+    4,
+    6.234375,
+    399,
+    30.765625,
+    624,
+    13
+   ],
+   [
+    "p4",
+    5,
+    9.140625,
+    585,
+    27.625,
+    785,
+    5847
+   ],
+   [
+    "p4",
+    6,
+    8.765625,
+    561,
+    29.0,
+    37166,
+    5185
+   ],
+   [
+    "p4",
+    7,
+    8.796875,
+    563,
+    30.484375,
+    16555,
+    7424
+   ],
+   [
+    "p4",
+    8,
+    9.9375,
+    636,
+    31.765625,
+    3170,
+    1246
+   ],
+   [
+    "p4",
+    9,
+    11.1875,
+    716,
+    30.453125,
+    3040,
+    279
+   ],
+   [
+    "p4",
+    10,
+    10.96875,
+    702,
+    30.75,
+    28990,
+    151643
+   ],
+   [
+    "p4",
+    11,
+    11.8125,
+    740,
+    32.5,
+    25374,
+    9338
+   ],
+   [
+    "p4",
+    12,
+    9.09375,
+    523,
+    33.84375,
+    6551,
+    2661
+   ],
+   [
+    "p4",
+    13,
+    11.578125,
+    716,
+    32.78125,
+    2155,
+    151643
+   ],
+   [
+    "p4",
+    14,
+    10.8125,
+    672,
+    32.625,
+    39074,
+    5290
+   ],
+   [
+    "p4",
+    15,
+    12.203125,
+    738,
+    33.34375,
+    369,
+    151643
+   ],
+   [
+    "p5",
+    0,
+    10.6875,
+    684,
+    31.515625,
+    1852,
+    151643
+   ],
+   [
+    "p5",
+    1,
+    11.46875,
+    705,
+    32.90625,
+    3311,
+    1079
+   ],
+   [
+    "p5",
+    2,
+    11.5625,
+    740,
+    31.34375,
+    315,
+    151643
+   ],
+   [
+    "p5",
+    3,
+    11.53125,
+    738,
+    30.890625,
+    9278,
+    151643
+   ],
+   [
+    "p5",
+    4,
+    7.34375,
+    470,
+    31.890625,
+    624,
+    13
+   ],
+   [
+    "p5",
+    5,
+    9.484375,
+    607,
+    28.4375,
+    785,
+    32
+   ],
+   [
+    "p5",
+    6,
+    9.671875,
+    619,
+    29.0,
+    3729,
+    1790
+   ],
+   [
+    "p5",
+    7,
+    11.15625,
+    714,
+    31.09375,
+    6407,
+    151643
+   ],
+   [
+    "p5",
+    8,
+    11.53125,
+    727,
+    32.34375,
+    7424,
+    26203
+   ],
+   [
+    "p5",
+    9,
+    10.796875,
+    691,
+    31.609375,
+    892,
+    8206
+   ],
+   [
+    "p5",
+    10,
+    8.140625,
+    521,
+    30.578125,
+    5296,
+    34679
+   ],
+   [
+    "p5",
+    11,
+    14.859375,
+    812,
+    36.34375,
+    388,
+    151643
+   ],
+   [
+    "p5",
+    12,
+    11.5625,
+    667,
+    34.28125,
+    1033,
+    525
+   ],
+   [
+    "p5",
+    13,
+    10.140625,
+    574,
+    34.34375,
+    8930,
+    1787
+   ],
+   [
+    "p5",
+    14,
+    11.859375,
+    742,
+    32.53125,
+    323,
+    151643
+   ],
+   [
+    "p5",
+    15,
+    11.734375,
+    703,
+    33.5,
+    892,
+    8206
+   ],
+   [
+    "p6",
+    0,
+    10.609375,
+    679,
+    31.921875,
+    8580,
+    43988
+   ],
+   [
+    "p6",
+    1,
+    11.296875,
+    683,
+    33.25,
+    518,
+    624
+   ],
+   [
+    "p6",
+    2,
+    12.21875,
+    756,
+    32.8125,
+    23117,
+    75951
+   ],
+   [
+    "p6",
+    3,
+    7.109375,
+    455,
+    31.5,
+    624,
+    13
+   ],
+   [
+    "p6",
+    4,
+    7.4375,
+    476,
+    27.46875,
+    32,
+    785
+   ],
+   [
+    "p6",
+    5,
+    11.546875,
+    739,
+    28.953125,
+    12733,
+    76439
+   ],
+   [
+    "p6",
+    6,
+    11.359375,
+    727,
+    30.5625,
+    6335,
+    13627
+   ],
+   [
+    "p6",
+    7,
+    10.28125,
+    654,
+    32.125,
+    11469,
+    1140
+   ],
+   [
+    "p6",
+    8,
+    11.09375,
+    710,
+    31.171875,
+    2326,
+    279
+   ],
+   [
+    "p6",
+    9,
+    9.984375,
+    639,
+    29.9375,
+    11137,
+    2162
+   ],
+   [
+    "p6",
+    10,
+    12.3125,
+    773,
+    32.46875,
+    315,
+    323
+   ],
+   [
+    "p6",
+    11,
+    11.84375,
+    758,
+    31.15625,
+    264,
+    279
+   ],
+   [
+    "p6",
+    12,
+    9.5,
+    608,
+    31.546875,
+    20174,
+    775
+   ],
+   [
+    "p6",
+    13,
+    9.15625,
+    586,
+    27.65625,
+    26482,
+    4038
+   ],
+   [
+    "p6",
+    14,
+    12.0625,
+    769,
+    32.09375,
+    323,
+    151643
+   ],
+   [
+    "p6",
+    15,
+    10.09375,
+    646,
+    31.296875,
+    42465,
+    16555
+   ],
+   [
+    "p7",
+    0,
+    11.421875,
+    655,
+    34.375,
+    1373,
+    4310
+   ],
+   [
+    "p7",
+    1,
+    6.546875,
+    419,
+    31.515625,
+    624,
+    13
+   ],
+   [
+    "p7",
+    2,
+    7.734375,
+    495,
+    27.71875,
+    785,
+    5847
+   ],
+   [
+    "p7",
+    3,
+    9.09375,
+    582,
+    27.0625,
+    20233,
+    34388
+   ],
+   [
+    "p7",
+    4,
+    6.546875,
+    419,
+    30.03125,
+    93494,
+    68922
+   ],
+   [
+    "p7",
+    5,
+    10.703125,
+    685,
+    30.265625,
+    264,
+    279
+   ],
+   [
+    "p7",
+    6,
+    11.46875,
+    734,
+    29.046875,
+    6733,
+    3051
+   ],
+   [
+    "p7",
+    7,
+    10.421875,
+    667,
+    31.453125,
+    594,
+    748
+   ],
+   [
+    "p7",
+    8,
+    10.0625,
+    644,
+    29.890625,
+    10320,
+    22602
+   ],
+   [
+    "p7",
+    9,
+    12.140625,
+    759,
+    32.5625,
+    9289,
+    14291
+   ],
+   [
+    "p7",
+    10,
+    10.71875,
+    686,
+    31.734375,
+    323,
+    624
+   ],
+   [
+    "p7",
+    11,
+    10.1875,
+    652,
+    30.453125,
+    14758,
+    10339
+   ],
+   [
+    "p7",
+    12,
+    11.390625,
+    729,
+    31.203125,
+    1246,
+    151643
+   ],
+   [
+    "p7",
+    13,
+    11.640625,
+    745,
+    31.296875,
+    311,
+    983
+   ],
+   [
+    "p7",
+    14,
+    11.9375,
+    764,
+    30.953125,
+    2383,
+    9338
+   ],
+   [
+    "p7",
+    15,
+    10.921875,
+    699,
+    30.046875,
+    279,
+    9338
+   ],
+   [
+    "x_len1",
+    0,
+    0.859375,
+    110,
+    13.734375,
+    22697,
+    105094
+   ],
+   [
+    "x_len1",
+    1,
+    0.65625,
+    84,
+    12.953125,
+    104531,
+    17
+   ],
+   [
+    "x_len1",
+    2,
+    0.4375,
+    28,
+    16.640625,
+    104113,
+    101888
+   ],
+   [
+    "x_len1",
+    3,
+    1.96875,
+    126,
+    18.75,
+    101888,
+    198
+   ],
+   [
+    "x_len1",
+    4,
+    2.78125,
+    182,
+    18.71875,
+    106684,
+    100642
+   ],
+   [
+    "x_len1",
+    5,
+    0.3515625,
+    43,
+    16.03125,
+    115535,
+    26940
+   ],
+   [
+    "x_len1",
+    6,
+    4.59375,
+    294,
+    20.734375,
+    22697,
+    99346
+   ],
+   [
+    "x_len1",
+    7,
+    0.2578125,
+    33,
+    14.671875,
+    17,
+    2073
+   ],
+   [
+    "x_len1",
+    8,
+    8.2109375,
+    547,
+    23.875,
+    15,
+    16
+   ],
+   [
+    "x_len1",
+    9,
+    0.953125,
+    61,
+    20.921875,
+    17,
+    16
+   ],
+   [
+    "x_len1",
+    10,
+    0.5,
+    32,
+    20.625,
+    17,
+    18
+   ],
+   [
+    "x_len1",
+    11,
+    0.734375,
+    47,
+    20.46875,
+    7948,
+    103986
+   ],
+   [
+    "x_len1",
+    12,
+    0.65625,
+    84,
+    14.4296875,
+    2073,
+    104864
+   ],
+   [
+    "x_len1",
+    13,
+    0.0,
+    0,
+    14.6953125,
+    44991,
+    99493
+   ],
+   [
+    "x_len1",
+    14,
+    0.234375,
+    30,
+    14.8046875,
+    99647,
+    32108
+   ],
+   [
+    "x_len1",
+    15,
+    3.96875,
+    254,
+    21.21875,
+    854,
+    44991
+   ],
+   [
+    "x_len1",
+    16,
+    0.53125,
+    34,
+    18.21875,
+    101327,
+    111377
+   ],
+   [
+    "x_len1",
+    17,
+    0.875,
+    56,
+    17.9375,
+    111218,
+    99257
+   ],
+   [
+    "x_len1",
+    18,
+    0.46875,
+    30,
+    19.140625,
+    113970,
+    100389
+   ],
+   [
+    "x_len1",
+    19,
+    5.328125,
+    341,
+    21.46875,
+    105757,
+    33108
+   ],
+   [
+    "x_len1",
+    20,
+    0.859375,
+    55,
+    19.375,
+    271,
+    198
+   ],
+   [
+    "x_len1",
+    21,
+    1.109375,
+    71,
+    17.59375,
+    99200,
+    115535
+   ],
+   [
+    "x_len1",
+    22,
+    0.921875,
+    59,
+    21.109375,
+    99523,
+    102643
+   ],
+   [
+    "x_len1",
+    23,
+    0.609375,
+    39,
+    22.71875,
+    104531,
+    7
+   ],
+   [
+    "x_len1",
+    24,
+    0.828125,
+    53,
+    23.234375,
+    5373,
+    11
+   ],
+   [
+    "x_len1",
+    25,
+    2.078125,
+    133,
+    18.640625,
+    104079,
+    99200
+   ],
+   [
+    "x_len1",
+    26,
+    5.40625,
+    346,
+    23.9375,
+    106867,
+    99227
+   ],
+   [
+    "x_len1",
+    27,
+    3.703125,
+    237,
+    23.625,
+    11,
+    5373
+   ],
+   [
+    "x_len1",
+    28,
+    0.890625,
+    57,
+    18.1875,
+    22697,
+    99200
+   ],
+   [
+    "x_len1",
+    29,
+    2.53125,
+    162,
+    19.875,
+    73145,
+    99200
+   ],
+   [
+    "x_len1",
+    30,
+    2.015625,
+    129,
+    20.9375,
+    101063,
+    99200
+   ],
+   [
+    "x_len1",
+    31,
+    8.7265625,
+    562,
+    24.671875,
+    75317,
+    110246
+   ],
+   [
+    "x_len1",
+    32,
+    2.5625,
+    164,
+    23.40625,
+    510,
+    11
+   ],
+   [
+    "x_len1",
+    33,
+    1.984375,
+    127,
+    22.828125,
+    220,
+    262
+   ],
+   [
+    "x_len1",
+    34,
+    0.171875,
+    11,
+    27.6875,
+    220,
+    44054
+   ],
+   [
+    "x_len1",
+    35,
+    3.03125,
+    194,
+    27.25,
+    26940,
+    17714
+   ],
+   [
+    "x_len1",
+    36,
+    6.953125,
+    467,
+    22.609375,
+    115535,
+    101888
+   ],
+   [
+    "x_len1",
+    37,
+    10.140625,
+    649,
+    28.453125,
+    22697,
+    104836
+   ],
+   [
+    "x_len1",
+    38,
+    5.59375,
+    358,
+    23.609375,
+    17,
+    220
+   ],
+   [
+    "x_len1",
+    39,
+    11.953125,
+    765,
+    29.984375,
+    15,
+    220
+   ],
+   [
+    "x_len1",
+    40,
+    9.421875,
+    603,
+    27.90625,
+    17,
+    16
+   ],
+   [
+    "x_len1",
+    41,
+    7.796875,
+    499,
+    25.90625,
+    17,
+    16
+   ],
+   [
+    "x_len1",
+    42,
+    7.28125,
+    466,
+    25.546875,
+    7948,
+    103986
+   ],
+   [
+    "x_len1",
+    43,
+    6.484375,
+    415,
+    22.53125,
+    1,
+    2073
+   ],
+   [
+    "x_len1",
+    44,
+    8.3046875,
+    533,
+    24.28125,
+    44991,
+    77540
+   ],
+   [
+    "x_len1",
+    45,
+    9.6953125,
+    632,
+    25.515625,
+    99647,
+    100397
+   ],
+   [
+    "x_len1",
+    46,
+    7.390625,
+    473,
+    25.390625,
+    1,
+    29209
+   ],
+   [
+    "x_len1",
+    47,
+    6.234375,
+    399,
+    23.296875,
+    101327,
+    111377
+   ],
+   [
+    "x_len1",
+    48,
+    7.578125,
+    485,
+    25.40625,
+    111218,
+    100505
+   ],
+   [
+    "x_len1",
+    49,
+    6.9375,
+    444,
+    27.03125,
+    113970,
+    100389
+   ],
+   [
+    "x_len1",
+    50,
+    8.234375,
+    527,
+    26.015625,
+    25067,
+    7
+   ],
+   [
+    "x_len1",
+    51,
+    3.34375,
+    214,
+    25.796875,
+    99461,
+    40952
+   ],
+   [
+    "x_len1",
+    52,
+    1.453125,
+    93,
+    21.109375,
+    104836,
+    22697
+   ],
+   [
+    "x_len1",
+    53,
+    0.625,
+    40,
+    20.703125,
+    101185,
+    99556
+   ],
+   [
+    "x_len1",
+    54,
+    7.375,
+    472,
+    25.625,
+    11,
+    1773
+   ],
+   [
+    "x_len1",
+    55,
+    9.203125,
+    589,
+    27.921875,
+    46451,
+    106684
+   ],
+   [
+    "x_len1",
+    56,
+    3.125,
+    200,
+    24.296875,
+    106684,
+    99944
+   ],
+   [
+    "x_len1",
+    57,
+    3.453125,
+    221,
+    26.0,
+    116416,
+    101900
+   ],
+   [
+    "x_len1",
+    58,
+    6.125,
+    392,
+    25.390625,
+    11,
+    1773
+   ],
+   [
+    "x_len1",
+    59,
+    5.796875,
+    371,
+    25.765625,
+    14880,
+    99317
+   ],
+   [
+    "x_len1",
+    60,
+    1.625,
+    104,
+    23.71875,
+    101131,
+    100374
+   ],
+   [
+    "x_len1",
+    61,
+    0.53125,
+    34,
+    21.859375,
+    110852,
+    101457
+   ],
+   [
+    "x_len1",
+    62,
+    2.46875,
+    158,
+    25.359375,
+    8997,
+    1773
+   ],
+   [
+    "x_len1",
+    63,
+    2.40625,
+    154,
+    22.828125,
+    220,
+    2303
+   ],
+   [
+    "x_len127",
+    0,
+    0.36328125,
+    93,
+    6.49609375,
+    522,
+    220
+   ],
+   [
+    "x_len127",
+    1,
+    1.328125,
+    170,
+    9.484375,
+    872,
+    84
+   ],
+   [
+    "x_len127",
+    2,
+    0.4921875,
+    63,
+    12.484375,
+    1355,
+    2505
+   ],
+   [
+    "x_len127",
+    3,
+    0.9140625,
+    117,
+    9.875,
+    29,
+    1472
+   ],
+   [
+    "x_len127",
+    4,
+    0.53125,
+    136,
+    6.421875,
+    220,
+    151643
+   ],
+   [
+    "x_len127",
+    5,
+    0.1640625,
+    21,
+    9.3984375,
+    16,
+    17
+   ],
+   [
+    "x_len127",
+    6,
+    0.515625,
+    66,
+    10.828125,
+    15,
+    17
+   ],
+   [
+    "x_len127",
+    7,
+    1.75,
+    224,
+    11.6015625,
+    15,
+    16
+   ],
+   [
+    "x_len129",
+    0,
+    0.29296875,
+    75,
+    7.3671875,
+    76,
+    8
+   ],
+   [
+    "x_len129",
+    1,
+    0.58203125,
+    149,
+    7.21484375,
+    8,
+    220
+   ],
+   [
+    "x_len129",
+    2,
+    0.578125,
+    148,
+    6.21484375,
+    15767,
+    220
+   ],
+   [
+    "x_len129",
+    3,
+    0.9765625,
+    250,
+    6.65234375,
+    522,
+    82
+   ],
+   [
+    "x_len129",
+    4,
+    0.78125,
+    200,
+    6.8515625,
+    13092,
+    611
+   ],
+   [
+    "x_len129",
+    5,
+    0.140625,
+    9,
+    19.921875,
+    246,
+    96
+   ],
+   [
+    "x_len129",
+    6,
+    0.27734375,
+    71,
+    7.1484375,
+    522,
+    29
+   ],
+   [
+    "x_len129",
+    7,
+    3.62109375,
+    791,
+    9.0625,
+    13092,
+    611
+   ],
+   [
+    "x_len300",
+    0,
+    0.1171875,
+    30,
+    6.62890625,
+    220,
+    8
+   ],
+   [
+    "x_len300",
+    1,
+    0.3046875,
+    39,
+    9.28125,
+    16,
+    17
+   ],
+   [
+    "x_len300",
+    2,
+    0.3359375,
+    43,
+    9.65625,
+    15,
+    24
+   ],
+   [
+    "x_len300",
+    3,
+    1.6796875,
+    215,
+    10.328125,
+    15,
+    16
+   ],
+   [
+    "x_len300",
+    4,
+    2.09375,
+    268,
+    10.2109375,
+    15,
+    4
+   ],
+   [
+    "x_len300",
+    5,
+    2.45703125,
+    325,
+    10.375,
+    15,
+    16
+   ],
+   [
+    "x_len300",
+    6,
+    3.03125,
+    388,
+    11.734375,
+    15,
+    16
+   ],
+   [
+    "x_len300",
+    7,
+    3.0859375,
+    395,
+    12.65625,
+    15,
+    16
+   ],
+   [
+    "x_len300",
+    8,
+    2.9921875,
+    383,
+    12.3984375,
+    15,
+    16
+   ],
+   [
+    "x_len300",
+    9,
+    3.4609375,
+    443,
+    13.171875,
+    15,
+    16
+   ],
+   [
+    "x_len300",
+    10,
+    3.65625,
+    468,
+    13.3125,
+    15,
+    16
+   ],
+   [
+    "x_len300",
+    11,
+    3.7890625,
+    485,
+    13.1328125,
+    15,
+    16
+   ],
+   [
+    "x_len300",
+    12,
+    4.0625,
+    520,
+    13.5546875,
+    15,
+    16
+   ],
+   [
+    "x_len300",
+    13,
+    4.125,
+    528,
+    13.5703125,
+    15,
+    16
+   ],
+   [
+    "x_len300",
+    14,
+    4.1328125,
+    529,
+    13.53125,
+    15,
+    16
+   ],
+   [
+    "x_len300",
+    15,
+    4.2578125,
+    545,
+    13.953125,
+    15,
+    16
+   ],
+   [
+    "x_len768",
+    0,
+    0.38671875,
+    99,
+    6.53125,
+    8,
+    392
+   ],
+   [
+    "x_len768",
+    1,
+    1.20703125,
+    309,
+    5.8671875,
+    220,
+    197
+   ],
+   [
+    "x_len768",
+    2,
+    0.15625,
+    20,
+    9.203125,
+    16,
+    17
+   ],
+   [
+    "x_len768",
+    3,
+    0.4921875,
+    63,
+    9.6640625,
+    15,
+    16
+   ],
+   [
+    "x_rep17",
+    0,
+    1.953125,
+    250,
+    15.578125,
+    15,
+    13
+   ],
+   [
+    "x_rep17",
+    1,
+    1.2109375,
+    155,
+    13.875,
+    17,
+    16
+   ],
+   [
+    "x_rep17",
+    2,
+    0.5234375,
+    67,
+    15.0234375,
+    17,
+    16
+   ],
+   [
+    "x_rep21",
+    0,
+    0.3046875,
+    39,
+    13.3984375,
+    21,
+    13
+   ],
+   [
+    "x_rep21",
+    1,
+    0.3046875,
+    39,
+    13.390625,
+    21,
+    13
+   ],
+   [
+    "x_rep21",
+    2,
+    0.3046875,
+    39,
+    13.3984375,
+    21,
+    13
+   ]
+  ],
+  "summary": "666 rows, smallest margin 0 (0 fp16 steps), median 4.719; rows within 2 steps: 11",
+  "seconds": 33.0
+ }
+}

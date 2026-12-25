@@ -85,6 +85,8 @@ Simulator (CPU). it runs the practice driver and the baseline engine unchanged o
 python sim/sim.py --costs results/costs/kaggle_costs.json --measured results/runs/baseline_kaggle.json
 ```
 
+Real steps are not all as fast as the median and on Colab's 2 vCPUs some steps take 1.2 to 2 times longer. So when the `_meta.json` file of the measured run is there, the simulator also runs with step noise: every real step's measured time divided by its simulated time gives a ratio and each simulated step draws one ratio. The ratios of Burst drive Pressure and the other way round, so the check never uses a trace's own noise to predict itself
+
 `notebooks/gpu_runner.ipynb` runs these steps on Colab or Kaggle. CPU tests:
 
 ```bash
