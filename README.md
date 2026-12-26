@@ -93,6 +93,24 @@ Lean decode bitwise test on a T4. `engine/lean.py` is our own decode forward: it
 python audit/lean_bitwise.py
 ```
 
+Graph decode on a T4. `engine/executor.py` replays the lean forward as CUDA graphs: one graph per layer for part A and one for part B, plus one for the embedding and one for the final norm and lm_head. The KV append and attention run eagerly between the two parts because their shape grows every step. The same bitwise test checks it against `model(...)` and if a row differs, it redoes that step eagerly and names the first graph part whose output is not the same:
+
+```bash
+python audit/lean_bitwise.py --graphs
+```
+
+The cost table gets the wall time of the three decode paths (`model(...)`, lean and graph) and a profile of one graph decode, without measuring the rest again:
+
+```bash
+python bench/profile_costs.py --only-paths
+```
+
+The engine (`engine/core.py`) takes the arrivals, admits them FIFO into 8 slots, asks a policy for the next forward of one request and emits a token as soon as a forward gives one. With the reference engine's order on top of the graph executor it is the `ablation` variant of `submission.py`. Timed next to the baseline it also writes one JSON line per forward to `<out>_traces.jsonl`, wich the timeline plots will use:
+
+```bash
+python bench/run_practice.py --variants baseline,ablation --out results/runs/ablation_kaggle.json
+```
+
 `notebooks/gpu_runner.ipynb` runs these steps on Colab or Kaggle. CPU tests:
 
 ```bash
@@ -116,8 +134,14 @@ python -m pytest -q tests
 - `engine/costs.py`: reads the cost table, as straight lines between the measured points or as simple fitted formulas
 - `sim/sim.py`: the simulator. A fake model moves a simulated clock by the cost of each forward, the real driver and engine code run on top of it
 - `engine/lean.py`: the lean decode forward (part A, attention and part B for every layer) and the cos/sin table made by the model's own rotary module
-- `audit/lean_bitwise.py`: the lean decode against `model(...)` bit for bit, plus the time per step of both
+- `audit/lean_bitwise.py`: the lean decode against `model(...)` bit for bit, plus the time per step of both. With `--graphs` it tests the graph executor the same way
+- `engine/executor.py`: runs one forward for one request in the oracle's shape. Prefill chunks go through the normal model forward and decodes through the CUDA graphs (`EagerExecutor` uses plain `model(...)` calls for both)
+- `engine/kvcache.py`: every request's own KV in the oracle's layout and why there is no paging
+- `engine/policy.py`: picks the next forward. `BaselineOrderPolicy` hands out the reference engine's order one forward at a time
+- `engine/trace.py`: the trace log. One row per forward, admissions, releases, counters and the worst gap of every stream with the longest forward inside it
+- `engine/core.py`: the engine: queue, admission, one forward per step, commit and slot release
+- `submission.py`: `make_engine(context, variant)` for the judge. Only `ablation` works so far
 - `results/env/`: saved environment records
 - `results/oracle/`: oracle and baseline check on the public prompts
-- `results/runs/`: timed runs (raw results and meta files)
+- `results/runs/`: timed runs (raw results, meta files and engine traces)
 - `tests/`: CPU tests with a tiny random Qwen2 and fake models (includes the kit's adapter canary)

@@ -116,7 +116,7 @@ def run_replay(engine, reqs, pressure, max_active=8, vocab=None, limit_ms=LIMIT_
             raise RuleError(f"more than {max_active} active requests after step {len(steps)}")
 
     return {"tokens": tokens, "commits": commits, "sched": sched, "delivered": delivered,
-            "trigger_ms": trig, "steps": steps}
+            "trigger_ms": trig, "steps": steps, "t0": t0}  # t0 lines up the engine's own trace times
 
 
 

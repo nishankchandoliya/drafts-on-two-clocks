@@ -11,7 +11,8 @@
 - after all replays every token is checked against the oracle, before any timing is shown
 
 Extra details (gpu clocks, step times, delivery times, oracle tokens) go to a seperate
-file, <out>_meta.json
+file, <out>_meta.json. Engines with a trace log (ours, not the baseline) also get their
+forwards written as JSON lines to <out>_traces.jsonl, one block per replay
 """
 import argparse
 import gc
@@ -82,11 +83,13 @@ def timed_replay(factory, reqs, pressure, vocab=None):
     eng = factory()
     res = run_replay(eng, reqs, pressure, vocab=vocab)
     peak = torch.cuda.max_memory_allocated() / 2**20 if on_gpu else 0.0
+    res["trace"] = getattr(eng, "trace", None)  # keep the trace (rows and counters only), the engine and its KV go
     del eng
     return res, peak, before, gpu_state()
 
 
-def run_all(factories, data, rounds=3, vocab=None, log=print):
+def run_all(factories, data, rounds=3, vocab=None, log=print, traces=None):
+    # traces: a list that gets the trace records of every replay, tagged with workload, variant and round
     names = list(factories)
     results = {w: {v: {"trials": []} for v in names} for w in WORKLOADS}
     meta = []
@@ -100,6 +103,8 @@ def run_all(factories, data, rounds=3, vocab=None, log=print):
                              "trigger_ms": res["trigger_ms"],
                              "delivered_ms": {r: round(t, 3) for r, t in res["delivered"].items()},
                              "steps": [[round(a, 3), round(b, 3), n, c] for a, b, n, c in res["steps"]]})
+                if traces is not None and res["trace"] is not None:
+                    traces += res["trace"].records(res["t0"], workload=w, variant=v, round=rnd)
                 log(f"round {rnd + 1}/{rounds}  {w:8s} {v:9s} {len(res['steps'])} steps")
     return results, meta
 
@@ -118,6 +123,7 @@ def main():
     ap.add_argument("--rounds", type=int, default=3)
     ap.add_argument("--out", default=str(ROOT / "results" / "practice.json"))
     ap.add_argument("--oracle", default=None, help="json with oracle tokens. by default the oracle runs here after the replays")
+    ap.add_argument("--traces", default=None, help="json lines file for the engine traces, default <out>_traces.jsonl")
     args = ap.parse_args()
     variants = args.variants.split(",")
     out = Path(args.out)
@@ -132,7 +138,8 @@ def main():
     vocab = model.config.vocab_size
 
     t0 = time.perf_counter()
-    results, meta = run_all(make_factories(ctx, variants), data, args.rounds, vocab)
+    traces = []
+    results, meta = run_all(make_factories(ctx, variants), data, args.rounds, vocab, traces=traces)
     run_s = time.perf_counter() - t0
     rec = {"environment": {"gpu": torch.cuda.get_device_name(0), "torch": torch.__version__,
                            "transformers": transformers.__version__, "target_revision": TARGET_REVISION},
@@ -156,6 +163,11 @@ def main():
     meta_path = out.with_name(out.stem + "_meta.json")
     meta_path.write_text(json.dumps(extra) + "\n", encoding="utf-8")
     print("wrote", out, "and", meta_path)
+    if traces:
+        tr = Path(args.traces) if args.traces else out.with_name(out.stem + "_traces.jsonl")
+        tr.parent.mkdir(parents=True, exist_ok=True)
+        tr.write_text("".join(json.dumps(x) + "\n" for x in traces), encoding="utf-8")
+        print("wrote", tr, f"({len(traces)} lines)")
 
     if probs:
         for x in probs[:50]:

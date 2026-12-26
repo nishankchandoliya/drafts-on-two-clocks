@@ -12,7 +12,11 @@ For every point three numbers are kept (median over --repeat runs, after one war
   the kernels still run back to back as long as the cpu refills the queue faster than the gpu empties it
 
 Points: decode by kv length, prefill chunk by new tokens and past length (all rows and last
-row only), argmax with .item(), copying a prompt to the gpu and the driver's own cost per step
+row only), argmax with .item(), copying a prompt to the gpu and the driver's own cost per step.
+decode_paths times the same decode three ways at every kv length: model(...), the lean forward
+(engine/lean.py) and the lean forward as CUDA graphs (engine/executor.py)
+
+  python bench/profile_costs.py --only-paths   # only decode_paths, added to the existing table file
 """
 import argparse
 import json
@@ -145,6 +149,30 @@ def decode_points(model, ids, device, repeat, kv_list):
 
 
 @torch.no_grad()
+def decode_paths(model, ids, device, repeat, kv_list):
+    from engine.executor import GraphExecutor
+    from engine.lean import Lean
+    t0 = time.perf_counter()
+    ex = GraphExecutor(model)
+    sync(device)
+    out = {"graphs": ex.graphs, "build_s": round(time.perf_counter() - t0, 2), "model": [], "lean": [], "graph": []}
+    lean = Lean(model)
+    tok = int(ids[0])
+    t = torch.tensor([[tok]], device=device)
+    fns = {"model": lambda c: model(input_ids=t, past_key_values=c, use_cache=True),
+           "lean": lambda c: lean.decode(c, tok), "graph": lambda c: ex.decode(c, tok)}
+    for L in kv_list:
+        cache = filled_cache(model, ids, L)
+        for name, f in fns.items():
+            row = timed(lambda: f(cache), device, repeat, reset=lambda: cut_back(cache, L))
+            out[name].append({"kv": L, **row})
+        w = [out[k][-1]["wall_ms"] for k in fns]
+        print(f"decode kv {L:4d}: wall model {w[0]:.2f}, lean {w[1]:.2f}, graph {w[2]:.2f} ms", flush=True)
+    out["profile_graph_kv384"] = profile_graph(model, ex, ids, device)
+    return out
+
+
+@torch.no_grad()
 def chunk_points(model, ids, device, repeat, new_list, past_list):
     rows = []
     for P in past_list:
@@ -204,12 +232,38 @@ def driver_points(repeat):
     return out
 
 
+def profile_one(f, reset, device):
+    from torch.profiler import ProfilerActivity, profile
+    from torch.autograd import DeviceType
+    try:
+        #same forward without the profiler first: right after a profiler run the cpu side was about 2x slower on colab
+        out = {"no_profiler": timed(f, device, 3, reset=reset)}
+        # spread = kernels come at launch speed like a normal step, packed = behind a sleep, back to back
+        for how in ("spread", "packed"):
+            with profile(activities=[ProfilerActivity.CPU, ProfilerActivity.CUDA]) as prof:
+                for _ in range(3):
+                    if how == "packed":
+                        torch.cuda._sleep(SLEEP_CYCLES)
+                    f()
+                    sync(device)
+                    reset()
+            kern = [e for e in prof.events() if e.device_type == DeviceType.CUDA and "spin_kernel" not in e.name]
+            by_name = {}
+            for e in kern:
+                by_name[e.name[:80]] = by_name.get(e.name[:80], 0.0) + e.device_time_total / 1000 / 3
+            top = sorted(by_name.items(), key=lambda x: -x[1])[:8]
+            out[how] = {"kernels_per_forward": len(kern) / 3,
+                        "kernel_ms_per_forward": round(sum(by_name.values()), 4),
+                        "top_kernels_ms": [[k, round(v, 4)] for k, v in top]}
+        return out
+    except Exception as e:  # the profiler is extra information, the table does not need it
+        return {"error": f"{type(e).__name__}: {e}"[:300]}
+
+
 def profile_kernels(model, ids, device):
     """Kernel count and summed kernel time of a few forwards, from torch.profiler (cuda only)"""
     if not device.startswith("cuda"):
         return "skipped, needs cuda"
-    from torch.profiler import ProfilerActivity, profile
-    from torch.autograd import DeviceType
     out = {}
     cases = {"decode_kv384": (384, 1), "chunk128_past0": (0, 128), "chunk128_past256": (256, 128),
              "chunk16_past256": (256, 16)}
@@ -219,29 +273,20 @@ def profile_kernels(model, ids, device):
         f = lambda: model(input_ids=x, past_key_values=cache, use_cache=True)
         f()
         cut_back(cache, P)
-        try:
-            #same forward without the profiler first: right after a profiler run the cpu side was about 2x slower on colab
-            out[name] = {"no_profiler": timed(f, device, 3, reset=lambda: cut_back(cache, P))}
-            # spread = kernels come at launch speed like a normal step, packed = behind a sleep, back to back
-            for how in ("spread", "packed"):
-                with profile(activities=[ProfilerActivity.CPU, ProfilerActivity.CUDA]) as prof:
-                    for _ in range(3):
-                        if how == "packed":
-                            torch.cuda._sleep(SLEEP_CYCLES)
-                        f()
-                        sync(device)
-                        cut_back(cache, P)
-                kern = [e for e in prof.events() if e.device_type == DeviceType.CUDA and "spin_kernel" not in e.name]
-                by_name = {}
-                for e in kern:
-                    by_name[e.name[:80]] = by_name.get(e.name[:80], 0.0) + e.device_time_total / 1000 / 3
-                top = sorted(by_name.items(), key=lambda x: -x[1])[:8]
-                out[name][how] = {"kernels_per_forward": len(kern) / 3,
-                                  "kernel_ms_per_forward": round(sum(by_name.values()), 4),
-                                  "top_kernels_ms": [[k, round(v, 4)] for k, v in top]}
-        except Exception as e:  # the profiler is extra information, the table does not need it
-            out.setdefault(name, {})["error"] = f"{type(e).__name__}: {e}"[:300]
+        out[name] = profile_one(f, lambda: cut_back(cache, P), device)
     return out
+
+
+def profile_graph(model, ex, ids, device):
+    # the graph decode at kv 384. with graphs the profiler sees the kernels inside each replay too
+    if not device.startswith("cuda"):
+        return "skipped, needs cuda"
+    cache = filled_cache(model, ids, 384)
+    tok = int(ids[0])
+    f = lambda: ex.decode(cache, tok)
+    f()
+    cut_back(cache, 384)
+    return profile_one(f, lambda: cut_back(cache, 384), device)
 
 
 def main():
@@ -251,10 +296,13 @@ def main():
     ap.add_argument("--dtype", default="float16")
     ap.add_argument("--repeat", type=int, default=10)
     ap.add_argument("--quick", action="store_true", help="fewer points, for cpu dry runs")
+    ap.add_argument("--only-paths", action="store_true", help="only decode_paths, added to the table in --out")
     ap.add_argument("--out", default=None)
     args = ap.parse_args()
     out = Path(args.out) if args.out else ROOT / "results" / "costs" / f"{where()}_costs.json"
     out.parent.mkdir(parents=True, exist_ok=True)
+    if args.only_paths and not out.is_file():
+        sys.exit(f"--only-paths adds to an existing table, {out} is not there")
 
     from transformers import AutoModelForCausalLM
     dtype = {"float16": torch.float16, "float32": torch.float32}[args.dtype]
@@ -266,12 +314,25 @@ def main():
     kv = DECODE_KV[::3] if args.quick else DECODE_KV
     new = [1, 16, 128] if args.quick else CHUNK_NEW
     past = [0, 128] if args.quick else CHUNK_PAST
+    from bench.run_practice import git_commit, gpu_state
+    if args.only_paths:
+        rec = json.loads(out.read_text())
+        t0 = time.perf_counter()
+        # its own record of when, where and on which commit, the rest of the table is older
+        paths = {"time_utc": time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime()), "git_commit": git_commit(),
+                 "libs": lib_versions(), "repeat": args.repeat, "gpu_state_start": gpu_state()}
+        paths.update(decode_paths(model, ids, args.device, args.repeat, kv))
+        paths["gpu_state_end"] = gpu_state()
+        paths["run_s"] = round(time.perf_counter() - t0, 1)
+        rec["decode_paths"] = paths
+        out.write_text(json.dumps(rec, indent=1) + "\n", encoding="utf-8")
+        print("added decode_paths to", out)
+        return
     t0 = time.perf_counter()
     rec = {"place": where(), "time_utc": time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime()),
            "gpu": torch.cuda.get_device_name(0) if args.device.startswith("cuda") else "cpu",
            "cpu": platform.processor() or platform.machine(), "libs": lib_versions(),
            "model": args.model, "dtype": args.dtype, "repeat": args.repeat}
-    from bench.run_practice import git_commit, gpu_state
     rec["git_commit"] = git_commit()
     # clocks at three moments, the T4 lowers its sm clock when it gets hot or hits the 70 W cap
     rec["gpu_state"] = {"start": gpu_state()}
@@ -280,6 +341,7 @@ def main():
     rec["chunk"] = chunk_points(model, ids, args.device, args.repeat, new, past)
     rec["small"] = small_points(model, ids, args.device, args.repeat)
     rec["driver"] = driver_points(args.repeat)
+    rec["decode_paths"] = decode_paths(model, ids, args.device, args.repeat, kv)
     rec["gpu_state"]["before_profiler"] = gpu_state()
     rec["kernels"] = profile_kernels(model, ids, args.device)
     rec["gpu_state"]["end"] = gpu_state()
