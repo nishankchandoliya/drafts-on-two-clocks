@@ -1,0 +1,256 @@
+{
+ "environment": {
+  "place": "kaggle",
+  "gpu": "Tesla T4",
+  "torch": "2.12.0+cu126",
+  "cuda": "12.6",
+  "transformers": "5.15.1",
+  "model": "Qwen/Qwen2.5-1.5B",
+  "revision": "8faed761d45a263340a0528343f099c05c9a4323",
+  "dtype": "float16",
+  "attn_implementation": "sdpa",
+  "fp16_reduced_precision_reduction": true
+ },
+ "time": "2026-12-26 16:21:18",
+ "git_commit": "4a337eec048a19f22eaddbc94932907fa35ec2b5",
+ "attention_function": "transformers.integrations.sdpa_attention.sdpa_attention_forward",
+ "gpu_start": {
+  "sm_mhz": "585",
+  "mem_mhz": "5000",
+  "temp_c": "43",
+  "power_w": "26.93",
+  "pci_bus": "00000000:00:04.0"
+ },
+ "decode_steps": 2030,
+ "logits": {
+  "compared": 2030,
+  "unequal": 0,
+  "n_diff": 0,
+  "max_abs": 0.0,
+  "first_unequal": null
+ },
+ "tokens_differ": 0,
+ "kv_cache": {
+  "compared": 1624,
+  "unequal": 0,
+  "n_diff": 0,
+  "max_abs": 0.0,
+  "first_unequal": null
+ },
+ "rope_table": {
+  "compared": 2048,
+  "unequal": 0,
+  "n_diff": 0,
+  "max_abs": 0.0,
+  "first_unequal": null
+ },
+ "prompts": {
+  "b0": {
+   "prompt": 128,
+   "steps": 70,
+   "kv_end": 198,
+   "unequal_rows": 0
+  },
+  "b1": {
+   "prompt": 512,
+   "steps": 70,
+   "kv_end": 582,
+   "unequal_rows": 0
+  },
+  "b2": {
+   "prompt": 512,
+   "steps": 70,
+   "kv_end": 582,
+   "unequal_rows": 0
+  },
+  "b3": {
+   "prompt": 256,
+   "steps": 70,
+   "kv_end": 326,
+   "unequal_rows": 0
+  },
+  "b4": {
+   "prompt": 128,
+   "steps": 70,
+   "kv_end": 198,
+   "unequal_rows": 0
+  },
+  "b5": {
+   "prompt": 512,
+   "steps": 70,
+   "kv_end": 582,
+   "unequal_rows": 0
+  },
+  "b6": {
+   "prompt": 256,
+   "steps": 70,
+   "kv_end": 326,
+   "unequal_rows": 0
+  },
+  "b7": {
+   "prompt": 512,
+   "steps": 70,
+   "kv_end": 582,
+   "unequal_rows": 0
+  },
+  "b9": {
+   "prompt": 256,
+   "steps": 70,
+   "kv_end": 326,
+   "unequal_rows": 0
+  },
+  "b11": {
+   "prompt": 128,
+   "steps": 70,
+   "kv_end": 198,
+   "unequal_rows": 0
+  },
+  "s0": {
+   "prompt": 128,
+   "steps": 70,
+   "kv_end": 198,
+   "unequal_rows": 0
+  },
+  "s1": {
+   "prompt": 128,
+   "steps": 70,
+   "kv_end": 198,
+   "unequal_rows": 0
+  },
+  "s2": {
+   "prompt": 128,
+   "steps": 70,
+   "kv_end": 198,
+   "unequal_rows": 0
+  },
+  "s3": {
+   "prompt": 128,
+   "steps": 70,
+   "kv_end": 198,
+   "unequal_rows": 0
+  },
+  "p0": {
+   "prompt": 768,
+   "steps": 70,
+   "kv_end": 838,
+   "unequal_rows": 0
+  },
+  "p1": {
+   "prompt": 768,
+   "steps": 70,
+   "kv_end": 838,
+   "unequal_rows": 0
+  },
+  "p2": {
+   "prompt": 768,
+   "steps": 70,
+   "kv_end": 838,
+   "unequal_rows": 0
+  },
+  "p3": {
+   "prompt": 768,
+   "steps": 70,
+   "kv_end": 838,
+   "unequal_rows": 0
+  },
+  "p4": {
+   "prompt": 768,
+   "steps": 70,
+   "kv_end": 838,
+   "unequal_rows": 0
+  },
+  "p5": {
+   "prompt": 768,
+   "steps": 70,
+   "kv_end": 838,
+   "unequal_rows": 0
+  },
+  "p6": {
+   "prompt": 768,
+   "steps": 70,
+   "kv_end": 838,
+   "unequal_rows": 0
+  },
+  "p7": {
+   "prompt": 768,
+   "steps": 70,
+   "kv_end": 838,
+   "unequal_rows": 0
+  },
+  "x_len1": {
+   "prompt": 1,
+   "steps": 70,
+   "kv_end": 71,
+   "unequal_rows": 0
+  },
+  "x_len127": {
+   "prompt": 127,
+   "steps": 70,
+   "kv_end": 197,
+   "unequal_rows": 0
+  },
+  "x_len129": {
+   "prompt": 129,
+   "steps": 70,
+   "kv_end": 199,
+   "unequal_rows": 0
+  },
+  "x_len300": {
+   "prompt": 300,
+   "steps": 70,
+   "kv_end": 370,
+   "unequal_rows": 0
+  },
+  "x_len768": {
+   "prompt": 768,
+   "steps": 70,
+   "kv_end": 838,
+   "unequal_rows": 0
+  },
+  "x_rep17": {
+   "prompt": 32,
+   "steps": 70,
+   "kv_end": 102,
+   "unequal_rows": 0
+  },
+  "x_rep21": {
+   "prompt": 160,
+   "steps": 70,
+   "kv_end": 230,
+   "unequal_rows": 0
+  }
+ },
+ "wall_ms": {
+  "model": {
+   "p50": 39.546,
+   "p90": 41.214,
+   "min": 36.615,
+   "n": 2030
+  },
+  "graph": {
+   "p50": 18.894,
+   "p90": 21.922,
+   "min": 17.586,
+   "n": 2030
+  },
+  "model_minus_graph": {
+   "p50": 20.318,
+   "p90": 22.415,
+   "min": 14.144,
+   "n": 2030
+  }
+ },
+ "graphs": true,
+ "build_s": 0.58,
+ "diagnosis": null,
+ "gpu_end": {
+  "sm_mhz": "1590",
+  "mem_mhz": "5000",
+  "temp_c": "77",
+  "power_w": "44.91",
+  "pci_bus": "00000000:00:04.0"
+ },
+ "seconds": 126.8,
+ "pass": true,
+ "summary": "2030 decode steps, logits rows differ 0, kv tensors differ 0, tokens differ 0, rope rows differ 0; wall p50 model 39.546 ms, graph 18.894 ms"
+}
