@@ -16,13 +16,15 @@ eagerly and copy thier results into the buffers
 """
 import torch
 
-from engine.kvcache import new_kv
+from engine.kvcache import add_kv, block_kv, new_kv
 from engine.lean import append_kv, hf_attention, part_a, part_b, rope_table
 from reference.oracle import decode_one, prefill_chunk
 
 
-def capture(fn, pool):
-    s = torch.cuda.Stream()
+def capture(fn, pool, s):
+    # s: one side stream for the warmup of every part. pytorch keeps a cublas workspace for each
+    # stream that runs a matmul (8.125 MiB on a T4) and hands out new streams from a pool of 32,
+    # so a new stream per part held about 260 MiB more than needed
     s.wait_stream(torch.cuda.current_stream())
     with torch.cuda.stream(s):  # warmup on a side stream, like the pytorch docs ask
         for _ in range(3):
@@ -53,6 +55,13 @@ class EagerExecutor:
     def decode(self, cache, token):
         return decode_one(self.model, cache, token, self.device)
 
+    # the prefix cache stores and loads full blocks through these two
+    def block(self, cache, j):
+        return block_kv(cache, j)
+
+    def load(self, cache, kv):
+        add_kv(cache, kv)
+
 
 class GraphExecutor(EagerExecutor):
     def __init__(self, model, device=None, graphs=None, n=1024, last_row_only=False):
@@ -67,7 +76,7 @@ class GraphExecutor(EagerExecutor):
     def part(self, fn):
         # returns (run, outputs). run() writes new values into the same output tensors
         if self.graphs:
-            g, out = capture(fn, self.pool)
+            g, out = capture(fn, self.pool, self.side)
             self.keep.append(g)
             run = g.replay
         else:
@@ -79,6 +88,7 @@ class GraphExecutor(EagerExecutor):
     def build(self):
         m = self.model.model
         self.pool = torch.cuda.graph_pool_handle() if self.graphs else None
+        self.side = torch.cuda.Stream() if self.graphs else None
         # fixed inputs, outside the pool
         self.ids = torch.zeros(1, 1, dtype=torch.long, device=self.device)
         self.cos_in = self.cos[:, :1].clone()

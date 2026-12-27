@@ -12,11 +12,12 @@ from tiny_model import ROOT, FakeRows, run_all, tiny_qwen2
 
 import submission
 from bench.driver import run_replay, warmup
+from bench.run_practice import make_factories
 from bench.run_practice import run_all as practice_run_all
 from bench.validate import validate
 from engine.core import Engine
 from engine.executor import EagerExecutor, GraphExecutor
-from engine.policy import BaselineOrderPolicy
+from engine.policy import BaselineOrderPolicy, TwoClockPolicy
 from engine.trace import KEYS
 from reference.baseline import BaselineEngine
 from reference.oracle import CHUNK, oracle_tokens
@@ -215,8 +216,6 @@ def test_submission_variants():
     assert isinstance(e1, Engine) and isinstance(e1.policy, BaselineOrderPolicy)
     assert e1.ex is e2.ex  #built once, kept between calls
     assert e1.queue is not e2.queue and e1.trace is not e2.trace and e1.policy is not e2.policy
-    with pytest.raises(NotImplementedError):
-        submission.make_engine(ctx, "optimized")
     with pytest.raises(ValueError):
         submission.make_engine(ctx, "baseline")
     m2 = tiny_qwen2(seed=1)
@@ -248,3 +247,28 @@ def test_practice_run_with_traces():
     n_fwd = sum(math.ceil(len(r["prompt_ids"]) / CHUNK) + r["output_tokens"] - 1 for r in data["burst"])
     assert sum(x["type"] == "forward" and x["workload"] == "burst" and x["round"] == 0 for x in traces) == n_fwd
     json.dumps(traces)
+
+
+def test_optimized_and_switches():
+    m = tiny_qwen2()
+    ctx = SimpleNamespace(target=m, device="cpu", eos_id=0, max_active=8)
+    e1, e2 = submission.make_engine(ctx, "optimized"), submission.make_engine(ctx, "optimized")
+    assert isinstance(e1.policy, TwoClockPolicy) and e1.policy.G == submission.GAP_MS / 1000
+    assert e1.prefix is not None and e1.prefix is not e2.prefix  # a new empty prefix cache every call
+    assert e1.ex is e2.ex and not e1.prefix.blocks
+    assert submission.make_engine(ctx, "ablation").prefix is None
+    assert submission.build(ctx, scheduler=False).prefix is not None
+
+    # every setting on both small traces, plus two burst requests that share blocks with earlier ones
+    data = two_traces()
+    b = data["burst"]
+    b.append(dict(request_id="b5", arrival_ms=30, prompt_ids=b[1]["prompt_ids"][:128] + [1, 2, 3],
+                  output_tokens=2, steady=False))
+    b.append(dict(request_id="b6", arrival_ms=40, prompt_ids=list(b[4]["prompt_ids"]), output_tokens=3, steady=False))
+    names = ["baseline", "optimized", "ablation", *submission.DEV]
+    results, _ = practice_run_all(make_factories(ctx, names), data, rounds=1, vocab=256, log=lambda s: None)
+    oracle = oracle_tokens(m, data["burst"] + data["pressure"], "cpu")
+    rec = {"environment": {"gpu": "cpu test", "torch": "x", "transformers": "y",
+                           "target_revision": "8faed761d45a263340a0528343f099c05c9a4323"},
+           "workloads": results}
+    assert validate(rec, data, oracle, names, 1) == []

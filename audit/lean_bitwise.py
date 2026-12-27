@@ -97,9 +97,13 @@ def ms(xs):
 def run(model, reqs, device, steps, graphs=False):
     t0 = time.perf_counter()
     name2 = "graph" if graphs else "lean"
+    on_gpu = torch.cuda.is_available()
+    mem0 = torch.cuda.memory_allocated() if on_gpu else 0
     lean = GraphExecutor(model) if graphs else Lean(model)
     sync(device)
     build_s = time.perf_counter() - t0  # graph capture time when graphs is on
+    # what the build keeps: graph pool, fixed buffers and the cublas workspaces of the streams it used
+    build_mib = round((torch.cuda.memory_allocated() - mem0) / 2**20, 2) if on_gpu else None
     logits, kv = tally(), tally()
     per, wall = {}, {"model": [], name2: []}
     tokens_differ = n = 0
@@ -139,7 +143,7 @@ def run(model, reqs, device, steps, graphs=False):
            "rope_table": rope_check(model, lean), "prompts": per,
            "wall_ms": {"model": ms(wall["model"]), name2: ms(wall[name2]), f"model_minus_{name2}": ms(diff)}}
     if graphs:
-        res.update(graphs=lean.graphs, build_s=round(build_s, 2), diagnosis=diag)
+        res.update(graphs=lean.graphs, build_s=round(build_s, 2), build_mib=build_mib, diagnosis=diag)
     return res
 
 
@@ -174,6 +178,8 @@ def main():
                       f"kv tensors differ {rec['kv_cache']['unequal']}, tokens differ {rec['tokens_differ']}, "
                       f"rope rows differ {rec['rope_table']['unequal']}; wall p50 model {w['model']['p50']} ms, "
                       f"{name2} {w[name2]['p50']} ms")
+    if args.graphs and rec["build_mib"] is not None:
+        rec["summary"] += f"; the graph build keeps {rec['build_mib']} MiB"
     if args.graphs and rec["diagnosis"]:
         rec["summary"] += f"; first difference at {rec['diagnosis']['where']}: {rec['diagnosis']['differs'][:3]}"
     out.write_text(json.dumps(rec, indent=1) + "\n", encoding="utf-8")

@@ -11,7 +11,8 @@ forward starts
 Row fields:
 - step_in, step_out: when step() began and returned
 - start, end: the forward itself, end includes argmax and .item()
-- kind, req, new: prefill or decode, request id, new tokens in this forward
+- kind, req, new: prefill or decode, request id, new tokens in this forward. kind hit is not a
+  forward: blocks copied from the prefix cache, new is the tokens copied
 - kv: tokens in that request's cache after the forward
 - reason: the policy's reason code (round, ttft, gap, slot)
 - queue, active: queue length and active count when the forward was picked
@@ -32,7 +33,7 @@ class Trace:
     def __init__(self):
         self.rows = []   # one tuple per forward, in KEYS order
         self.reqs = {}   # request id -> admitted, released, kv_mib
-        self.counts = Counter()  # prefix_hit_tokens and twin_hits come with the prefix cache
+        self.counts = Counter()  # prefix_hit_tokens and full_hits come from the prefix cache, twin_hits stays 0 (no token sharing)
 
     def forward(self, *row):
         self.rows.append(row)
@@ -48,17 +49,20 @@ class Trace:
 
     def summary(self):
         rows = [dict(zip(KEYS, x)) for x in self.rows]
+        fw = [x for x in rows if x["kind"] != "hit"]  #real forwards only
         ms = lambda a, b: (b - a) * 1000
-        out = {"forwards": dict(Counter(x["kind"] for x in rows)),
-               "reasons": dict(Counter(x["reason"] for x in rows))}
-        out.update({k: self.counts[k] for k in ("admissions", "releases", "prefix_hit_tokens", "twin_hits")})
+        out = {"forwards": dict(Counter(x["kind"] for x in fw)),
+               "reasons": dict(Counter(x["reason"] for x in fw)),
+               "hits": len(rows) - len(fw)}
+        for k in ("admissions", "releases", "prefix_hit_tokens", "full_hits", "twin_hits"):
+            out[k] = self.counts[k]
         out["gap_decisions"] = out["reasons"].get("gap", 0)
         out["slot_decisions"] = out["reasons"].get("slot", 0)
 
 
         # time spent in step() outside the forward: admission, policy, emit, release and this log
-        outside = [ms(x["step_in"], x["step_out"]) - ms(x["start"], x["end"]) for x in rows]
-        dec = [ms(x["start"], x["end"]) for x in rows if x["kind"] == "decode"]
+        outside = [ms(x["step_in"], x["step_out"]) - ms(x["start"], x["end"]) for x in fw]
+        dec = [ms(x["start"], x["end"]) for x in fw if x["kind"] == "decode"]
         for name, xs in (("outside_ms", outside), ("decode_ms", dec)):
             if xs:
                 out[name] = {"p50": round(q(xs, 0.5), 4), "p95": round(q(xs, 0.95), 4), "max": round(max(xs), 4)}

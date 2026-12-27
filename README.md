@@ -2,7 +2,33 @@
 
 An inference engine for Qwen2.5-1.5B (fp16) on one T4 GPU. It serves up to eight requests at once and tries to keep two delays low: the wait for the first token of a new request and the pause between tokens of a stream that is already running. Every emitted token has to match the target model's greedy output exactly
 
-This is a work in progress. The baseline, the engine and the measured results get added here as each part is tested
+## How it works
+
+- Every forward has the oracle's shape: a decode is one token of one request and a prefill chunk is up to 128 tokens of one request, at the same positions the oracle uses. The audit (`audit/`) showed that batched decode rows, a chunk and decodes in one matrix multiply, other chunk sizes and multi-token verify all change bits, so the engine does none of them
+- Speed comes only from things that keep the bits: CUDA graphs for the decode (58 graphs, the KV append and attention run eagerly in between), the order of the forwards and a prefix cache that copies full 128-token blocks instead of computing them again
+- The order follows two clocks. Before every forward the scheduler looks at each running stream: a chunk for a new request runs only if every stream still gets its next token within G of its last one (G = 210 ms), else the stream that waited longest decodes. When nobody would be late the oldest request still in prefill goes first. When all 8 slots are full and requests wait for one, the request closest to its end decodes, so its slot frees early
+- The prefix cache keys a block by the key of the block before it plus its own 128 token ids, so a hit compares every token up to that point. A prompt made only of stored blocks gets its first token from the stored logits row when it is admitted, without a forward. A partial last chunk is always computed by its own request
+
+## Quick start
+
+The judge calls `make_engine(context, variant)` from `submission.py` with `optimized` (scheduler and prefix cache) or `ablation` (same graph executor, the reference engine's order, no prefix cache). The practice command runs the baseline and both variants for 3 rounds on both public traces on a T4, checks every token against the oracle, validates the schema and writes `results/practice.json`:
+
+```bash
+python bench/run_practice.py
+```
+
+## Results so far
+
+Measured on a Kaggle T4, median of 3 rounds, every token equal to the oracle (`results/runs/ablation_kaggle.json`):
+
+| | Burst p95 TTFT | Pressure p95 worst gap |
+| --- | --- | --- |
+| baseline | 8225.0 ms | 327.9 ms |
+| ablation (graph decode, reference order) | 4926.2 ms (1.67x) | 192.7 ms (1.70x) |
+
+The baseline on a Colab T4 gives 9143.5 ms and 459.0 ms (`results/runs/baseline_colab.json`). Colab is the reported platform: same GPU, slower CPU, so the eager baseline is noticably slower there
+
+Not measured yet: the simulator (`sim/sweep.py`, our engine code on a simulated clock) puts the optimized variant at 2.14x on Burst and 2.32x on Pressure on the Colab cost table, with the graph decode time borrowed from Kaggle (`results/sim/sweep_colab.json`). On the Kaggle table no single G gets both traces to 2x. The first full `results/practice.json` replaces these numbers
 
 ## Setup
 
@@ -111,6 +137,25 @@ The engine (`engine/core.py`) takes the arrivals, admits them FIFO into 8 slots,
 python bench/run_practice.py --variants baseline,ablation --out results/runs/ablation_kaggle.json
 ```
 
+The two-clock scheduler needs G. `sim/sweep.py` runs our engine on the simulated clock for every G of a grid and for the baseline order, with and without the prefix cache, 15 times per point with the forward noise measured in the ablation traces. it picks the G whose lower worst-seed ratio of the two traces is highest (CPU):
+
+```bash
+python sim/sweep.py
+python sim/sweep.py --costs results/costs/colab_costs.json --decode-from results/costs/kaggle_costs.json --baseline results/runs/baseline_colab.json
+```
+
+Each part can be switched off on its own for checks: `no-prefix` is the scheduler without the prefix cache and `no-sched` the prefix cache with the reference order:
+
+```bash
+python bench/run_practice.py --variants optimized,no-prefix,no-sched,ablation --rounds 1 --out results/runs/switches_kaggle.json
+```
+
+20 synthetic traces inside the envelope of the brief (chunk edges, shared prefixes, near matches, outputs 1 to 64), both variants through the practice driver and every token against the oracle (T4):
+
+```bash
+python bench/synthetic.py
+```
+
 `notebooks/gpu_runner.ipynb` runs these steps on Colab or Kaggle. CPU tests:
 
 ```bash
@@ -136,12 +181,15 @@ python -m pytest -q tests
 - `engine/lean.py`: the lean decode forward (part A, attention and part B for every layer) and the cos/sin table made by the model's own rotary module
 - `audit/lean_bitwise.py`: the lean decode against `model(...)` bit for bit, plus the time per step of both. With `--graphs` it tests the graph executor the same way
 - `engine/executor.py`: runs one forward for one request in the oracle's shape. Prefill chunks go through the normal model forward and decodes through the CUDA graphs (`EagerExecutor` uses plain `model(...)` calls for both)
-- `engine/kvcache.py`: every request's own KV in the oracle's layout and why there is no paging
-- `engine/policy.py`: picks the next forward. `BaselineOrderPolicy` hands out the reference engine's order one forward at a time
+- `engine/kvcache.py`: every request's own KV in the oracle's layout, why there is no paging and the exact prefix cache (`PrefixCache`)
+- `engine/policy.py`: picks the next forward. `BaselineOrderPolicy` hands out the reference engine's order one forward at a time and `TwoClockPolicy` is the two-clock scheduler
 - `engine/trace.py`: the trace log. One row per forward, admissions, releases, counters and the worst gap of every stream with the longest forward inside it
-- `engine/core.py`: the engine: queue, admission, one forward per step, commit and slot release
-- `submission.py`: `make_engine(context, variant)` for the judge. Only `ablation` works so far
+- `engine/core.py`: the engine: queue, admission, prefix reuse, one forward per step, commit and slot release
+- `submission.py`: `make_engine(context, variant)` for the judge, plus `build()` with one switch per part
+- `sim/sweep.py`: the G sweep on the simulated clock
+- `bench/synthetic.py`: quick synthetic traces and the token check against the oracle
 - `results/env/`: saved environment records
 - `results/oracle/`: oracle and baseline check on the public prompts
 - `results/runs/`: timed runs (raw results, meta files and engine traces)
+- `results/sim/`: simulator checks and the G sweep
 - `tests/`: CPU tests with a tiny random Qwen2 and fake models (includes the kit's adapter canary)

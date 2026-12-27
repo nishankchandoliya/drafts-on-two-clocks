@@ -2,6 +2,7 @@
 
   python bench/run_practice.py                      # all variants, writes results/practice.json
   python bench/run_practice.py --variants baseline --out results/runs/baseline_kaggle.json
+  python bench/run_practice.py --variants optimized,no-prefix,no-sched,ablation --rounds 1 --out results/runs/switches_kaggle.json
 
 - the model is loaded once. in each of the 3 rounds the variants run in a rotating
   order on each workload, so heat and clock drops do not favour one of them
@@ -31,7 +32,7 @@ import torch
 
 from bench.driver import run_replay, warmup
 from bench.env_check import TARGET, TARGET_REVISION, load_inputs, where
-from bench.metrics import WORKLOADS, summary, table
+from bench.metrics import WORKLOADS, latency_points, summary, table
 from bench.validate import VARIANTS, load_oracle, validate
 from reference.baseline import BaselineEngine
 from reference.oracle import oracle_tokens
@@ -53,12 +54,14 @@ def gpu_state():
 
 
 def make_factories(ctx, variants):
+    import submission
     f = {}
     for v in variants:
         if v == "baseline":
             f[v] = lambda: BaselineEngine(ctx.target, ctx.device, ctx.max_active)
+        elif v in submission.DEV:  # one part switched off, only for our own checks
+            f[v] = lambda v=v: submission.build(ctx, **submission.DEV[v])
         else:
-            import submission
             f[v] = lambda v=v: submission.make_engine(ctx, v)
     return f
 
@@ -107,6 +110,18 @@ def run_all(factories, data, rounds=3, vocab=None, log=print, traces=None):
                     traces += res["trace"].records(res["t0"], workload=w, variant=v, round=rnd)
                 log(f"round {rnd + 1}/{rounds}  {w:8s} {v:9s} {len(res['steps'])} steps")
     return results, meta
+
+
+def ratios(summ):
+    # baseline / variant on the scored metric of each trace (medians) and the points that gives
+    key = {"burst": "ttft_p95", "pressure": "gap_p95"}
+    lines = []
+    for w, k in key.items():
+        base = summ[w]["baseline"][k]["median"]
+        for v, s in summ[w].items():
+            if v != "baseline":
+                lines.append(f"{w:9s} {v:10s} {k} {base / s[k]['median']:5.2f}x  points {latency_points(base, s[k]['median']):5.2f} of 20")
+    return "\n".join(lines)
 
 
 def git_commit():
@@ -176,6 +191,9 @@ def main():
         sys.exit(1)
     print("all tokens match the oracle, schema ok\n")
     print(table(summ))
+    if "baseline" in variants:
+        print()
+        print(ratios(summ))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,900 @@
+{
+ "costs": "colab_costs.json",
+ "decode_from": "kaggle_costs.json",
+ "decode_path": "graph",
+ "baseline": {
+  "file": "baseline_colab.json",
+  "burst": 9143.523,
+  "pressure": 459.0059999999994
+ },
+ "traces": "ablation_kaggle_traces.jsonl",
+ "seeds": 15,
+ "noise": {
+  "burst": {
+   "forwards": 918,
+   "p50": 1.013,
+   "max": 1.209
+  },
+  "pressure": {
+   "forwards": 1080,
+   "p50": 1.005,
+   "max": 1.572
+  }
+ },
+ "points": [
+  {
+   "policy": "baseline-order",
+   "G": null,
+   "prefix": true,
+   "burst": {
+    "median_ms": 4297.6,
+    "range_ms": [
+     4262.6,
+     4337.3
+    ],
+    "ratio": 2.128,
+    "worst_ratio": 2.108,
+    "points": 20.0
+   },
+   "pressure": {
+    "median_ms": 207.7,
+    "range_ms": [
+     203.9,
+     210.7
+    ],
+    "ratio": 2.21,
+    "worst_ratio": 2.179,
+    "points": 20.0
+   }
+  },
+  {
+   "policy": "two-clock",
+   "G": 100.0,
+   "prefix": true,
+   "burst": {
+    "median_ms": 5326.2,
+    "range_ms": [
+     5299.4,
+     5396.8
+    ],
+    "ratio": 1.717,
+    "worst_ratio": 1.694,
+    "points": 17.17
+   },
+   "pressure": {
+    "median_ms": 93.1,
+    "range_ms": [
+     89.3,
+     102.6
+    ],
+    "ratio": 4.931,
+    "worst_ratio": 4.473,
+    "points": 20.0
+   }
+  },
+  {
+   "policy": "two-clock",
+   "G": 120.0,
+   "prefix": true,
+   "burst": {
+    "median_ms": 5118.8,
+    "range_ms": [
+     4964.8,
+     5439.0
+    ],
+    "ratio": 1.786,
+    "worst_ratio": 1.681,
+    "points": 17.86
+   },
+   "pressure": {
+    "median_ms": 111.7,
+    "range_ms": [
+     108.4,
+     116.1
+    ],
+    "ratio": 4.111,
+    "worst_ratio": 3.953,
+    "points": 20.0
+   }
+  },
+  {
+   "policy": "two-clock",
+   "G": 140.0,
+   "prefix": true,
+   "burst": {
+    "median_ms": 5442.1,
+    "range_ms": [
+     5199.5,
+     5569.2
+    ],
+    "ratio": 1.68,
+    "worst_ratio": 1.642,
+    "points": 16.8
+   },
+   "pressure": {
+    "median_ms": 136.5,
+    "range_ms": [
+     134.0,
+     139.6
+    ],
+    "ratio": 3.361,
+    "worst_ratio": 3.288,
+    "points": 20.0
+   }
+  },
+  {
+   "policy": "two-clock",
+   "G": 150.0,
+   "prefix": true,
+   "burst": {
+    "median_ms": 5525.3,
+    "range_ms": [
+     5493.9,
+     5566.6
+    ],
+    "ratio": 1.655,
+    "worst_ratio": 1.643,
+    "points": 16.55
+   },
+   "pressure": {
+    "median_ms": 135.9,
+    "range_ms": [
+     133.7,
+     139.0
+    ],
+    "ratio": 3.376,
+    "worst_ratio": 3.302,
+    "points": 20.0
+   }
+  },
+  {
+   "policy": "two-clock",
+   "G": 160.0,
+   "prefix": true,
+   "burst": {
+    "median_ms": 5244.5,
+    "range_ms": [
+     4640.6,
+     5842.1
+    ],
+    "ratio": 1.743,
+    "worst_ratio": 1.565,
+    "points": 17.43
+   },
+   "pressure": {
+    "median_ms": 148.9,
+    "range_ms": [
+     137.4,
+     153.3
+    ],
+    "ratio": 3.082,
+    "worst_ratio": 2.995,
+    "points": 20.0
+   }
+  },
+  {
+   "policy": "two-clock",
+   "G": 170.0,
+   "prefix": true,
+   "burst": {
+    "median_ms": 4619.7,
+    "range_ms": [
+     4563.4,
+     5756.9
+    ],
+    "ratio": 1.979,
+    "worst_ratio": 1.588,
+    "points": 19.79
+   },
+   "pressure": {
+    "median_ms": 163.5,
+    "range_ms": [
+     149.8,
+     175.5
+    ],
+    "ratio": 2.808,
+    "worst_ratio": 2.615,
+    "points": 20.0
+   }
+  },
+  {
+   "policy": "two-clock",
+   "G": 180.0,
+   "prefix": true,
+   "burst": {
+    "median_ms": 4709.9,
+    "range_ms": [
+     4443.0,
+     5670.7
+    ],
+    "ratio": 1.941,
+    "worst_ratio": 1.612,
+    "points": 19.41
+   },
+   "pressure": {
+    "median_ms": 173.4,
+    "range_ms": [
+     169.4,
+     179.9
+    ],
+    "ratio": 2.647,
+    "worst_ratio": 2.551,
+    "points": 20.0
+   }
+  },
+  {
+   "policy": "two-clock",
+   "G": 190.0,
+   "prefix": true,
+   "burst": {
+    "median_ms": 4634.1,
+    "range_ms": [
+     4519.4,
+     4799.0
+    ],
+    "ratio": 1.973,
+    "worst_ratio": 1.905,
+    "points": 19.73
+   },
+   "pressure": {
+    "median_ms": 184.7,
+    "range_ms": [
+     179.1,
+     191.8
+    ],
+    "ratio": 2.485,
+    "worst_ratio": 2.393,
+    "points": 20.0
+   }
+  },
+  {
+   "policy": "two-clock",
+   "G": 200.0,
+   "prefix": true,
+   "burst": {
+    "median_ms": 4228.7,
+    "range_ms": [
+     3950.1,
+     4586.6
+    ],
+    "ratio": 2.162,
+    "worst_ratio": 1.994,
+    "points": 20.0
+   },
+   "pressure": {
+    "median_ms": 187.5,
+    "range_ms": [
+     185.1,
+     193.3
+    ],
+    "ratio": 2.448,
+    "worst_ratio": 2.374,
+    "points": 20.0
+   }
+  },
+  {
+   "policy": "two-clock",
+   "G": 210.0,
+   "prefix": true,
+   "burst": {
+    "median_ms": 4278.8,
+    "range_ms": [
+     4173.1,
+     4372.3
+    ],
+    "ratio": 2.137,
+    "worst_ratio": 2.091,
+    "points": 20.0
+   },
+   "pressure": {
+    "median_ms": 198.0,
+    "range_ms": [
+     189.7,
+     201.1
+    ],
+    "ratio": 2.318,
+    "worst_ratio": 2.282,
+    "points": 20.0
+   }
+  },
+  {
+   "policy": "two-clock",
+   "G": 220.0,
+   "prefix": true,
+   "burst": {
+    "median_ms": 4235.3,
+    "range_ms": [
+     4207.5,
+     4282.0
+    ],
+    "ratio": 2.159,
+    "worst_ratio": 2.135,
+    "points": 20.0
+   },
+   "pressure": {
+    "median_ms": 217.4,
+    "range_ms": [
+     212.7,
+     223.9
+    ],
+    "ratio": 2.111,
+    "worst_ratio": 2.05,
+    "points": 20.0
+   }
+  },
+  {
+   "policy": "two-clock",
+   "G": 230.0,
+   "prefix": true,
+   "burst": {
+    "median_ms": 4198.7,
+    "range_ms": [
+     4123.4,
+     4238.4
+    ],
+    "ratio": 2.178,
+    "worst_ratio": 2.157,
+    "points": 20.0
+   },
+   "pressure": {
+    "median_ms": 225.9,
+    "range_ms": [
+     220.9,
+     231.0
+    ],
+    "ratio": 2.032,
+    "worst_ratio": 1.987,
+    "points": 20.0
+   }
+  },
+  {
+   "policy": "two-clock",
+   "G": 240.0,
+   "prefix": true,
+   "burst": {
+    "median_ms": 4094.9,
+    "range_ms": [
+     4056.3,
+     4173.3
+    ],
+    "ratio": 2.233,
+    "worst_ratio": 2.191,
+    "points": 20.0
+   },
+   "pressure": {
+    "median_ms": 233.2,
+    "range_ms": [
+     227.0,
+     239.6
+    ],
+    "ratio": 1.968,
+    "worst_ratio": 1.915,
+    "points": 19.68
+   }
+  },
+  {
+   "policy": "two-clock",
+   "G": 260.0,
+   "prefix": true,
+   "burst": {
+    "median_ms": 3994.1,
+    "range_ms": [
+     3908.3,
+     4049.5
+    ],
+    "ratio": 2.289,
+    "worst_ratio": 2.258,
+    "points": 20.0
+   },
+   "pressure": {
+    "median_ms": 256.5,
+    "range_ms": [
+     253.5,
+     259.3
+    ],
+    "ratio": 1.79,
+    "worst_ratio": 1.77,
+    "points": 17.9
+   }
+  },
+  {
+   "policy": "two-clock",
+   "G": 280.0,
+   "prefix": true,
+   "burst": {
+    "median_ms": 3863.6,
+    "range_ms": [
+     3778.6,
+     3909.6
+    ],
+    "ratio": 2.367,
+    "worst_ratio": 2.339,
+    "points": 20.0
+   },
+   "pressure": {
+    "median_ms": 275.1,
+    "range_ms": [
+     268.5,
+     277.5
+    ],
+    "ratio": 1.668,
+    "worst_ratio": 1.654,
+    "points": 16.68
+   }
+  },
+  {
+   "policy": "two-clock",
+   "G": 300.0,
+   "prefix": true,
+   "burst": {
+    "median_ms": 3755.5,
+    "range_ms": [
+     3710.5,
+     3827.7
+    ],
+    "ratio": 2.435,
+    "worst_ratio": 2.389,
+    "points": 20.0
+   },
+   "pressure": {
+    "median_ms": 295.5,
+    "range_ms": [
+     293.1,
+     300.6
+    ],
+    "ratio": 1.553,
+    "worst_ratio": 1.527,
+    "points": 15.53
+   }
+  },
+  {
+   "policy": "baseline-order",
+   "G": null,
+   "prefix": false,
+   "burst": {
+    "median_ms": 5042.0,
+    "range_ms": [
+     5001.5,
+     5080.1
+    ],
+    "ratio": 1.813,
+    "worst_ratio": 1.8,
+    "points": 18.13
+   },
+   "pressure": {
+    "median_ms": 201.9,
+    "range_ms": [
+     197.5,
+     207.7
+    ],
+    "ratio": 2.274,
+    "worst_ratio": 2.21,
+    "points": 20.0
+   }
+  },
+  {
+   "policy": "two-clock",
+   "G": 100.0,
+   "prefix": false,
+   "burst": {
+    "median_ms": 5551.4,
+    "range_ms": [
+     5494.2,
+     5695.1
+    ],
+    "ratio": 1.647,
+    "worst_ratio": 1.606,
+    "points": 16.47
+   },
+   "pressure": {
+    "median_ms": 93.1,
+    "range_ms": [
+     89.3,
+     101.8
+    ],
+    "ratio": 4.929,
+    "worst_ratio": 4.511,
+    "points": 20.0
+   }
+  },
+  {
+   "policy": "two-clock",
+   "G": 120.0,
+   "prefix": false,
+   "burst": {
+    "median_ms": 5318.6,
+    "range_ms": [
+     5208.6,
+     5486.3
+    ],
+    "ratio": 1.719,
+    "worst_ratio": 1.667,
+    "points": 17.19
+   },
+   "pressure": {
+    "median_ms": 111.7,
+    "range_ms": [
+     107.4,
+     116.1
+    ],
+    "ratio": 4.111,
+    "worst_ratio": 3.953,
+    "points": 20.0
+   }
+  },
+  {
+   "policy": "two-clock",
+   "G": 140.0,
+   "prefix": false,
+   "burst": {
+    "median_ms": 5715.1,
+    "range_ms": [
+     5522.6,
+     5813.4
+    ],
+    "ratio": 1.6,
+    "worst_ratio": 1.573,
+    "points": 16.0
+   },
+   "pressure": {
+    "median_ms": 136.5,
+    "range_ms": [
+     134.0,
+     139.6
+    ],
+    "ratio": 3.361,
+    "worst_ratio": 3.288,
+    "points": 20.0
+   }
+  },
+  {
+   "policy": "two-clock",
+   "G": 150.0,
+   "prefix": false,
+   "burst": {
+    "median_ms": 5809.7,
+    "range_ms": [
+     5763.5,
+     5841.9
+    ],
+    "ratio": 1.574,
+    "worst_ratio": 1.565,
+    "points": 15.74
+   },
+   "pressure": {
+    "median_ms": 135.9,
+    "range_ms": [
+     133.6,
+     139.0
+    ],
+    "ratio": 3.376,
+    "worst_ratio": 3.302,
+    "points": 20.0
+   }
+  },
+  {
+   "policy": "two-clock",
+   "G": 160.0,
+   "prefix": false,
+   "burst": {
+    "median_ms": 5079.9,
+    "range_ms": [
+     4499.9,
+     5798.4
+    ],
+    "ratio": 1.8,
+    "worst_ratio": 1.577,
+    "points": 18.0
+   },
+   "pressure": {
+    "median_ms": 152.3,
+    "range_ms": [
+     146.4,
+     161.2
+    ],
+    "ratio": 3.014,
+    "worst_ratio": 2.848,
+    "points": 20.0
+   }
+  },
+  {
+   "policy": "two-clock",
+   "G": 170.0,
+   "prefix": false,
+   "burst": {
+    "median_ms": 4526.8,
+    "range_ms": [
+     4435.8,
+     5943.4
+    ],
+    "ratio": 2.02,
+    "worst_ratio": 1.538,
+    "points": 20.0
+   },
+   "pressure": {
+    "median_ms": 164.9,
+    "range_ms": [
+     148.5,
+     175.5
+    ],
+    "ratio": 2.783,
+    "worst_ratio": 2.615,
+    "points": 20.0
+   }
+  },
+  {
+   "policy": "two-clock",
+   "G": 180.0,
+   "prefix": false,
+   "burst": {
+    "median_ms": 4610.9,
+    "range_ms": [
+     4331.9,
+     5969.6
+    ],
+    "ratio": 1.983,
+    "worst_ratio": 1.532,
+    "points": 19.83
+   },
+   "pressure": {
+    "median_ms": 173.4,
+    "range_ms": [
+     167.4,
+     179.9
+    ],
+    "ratio": 2.647,
+    "worst_ratio": 2.551,
+    "points": 20.0
+   }
+  },
+  {
+   "policy": "two-clock",
+   "G": 190.0,
+   "prefix": false,
+   "burst": {
+    "median_ms": 4624.6,
+    "range_ms": [
+     4567.2,
+     4673.0
+    ],
+    "ratio": 1.977,
+    "worst_ratio": 1.957,
+    "points": 19.77
+   },
+   "pressure": {
+    "median_ms": 184.7,
+    "range_ms": [
+     179.1,
+     191.8
+    ],
+    "ratio": 2.485,
+    "worst_ratio": 2.393,
+    "points": 20.0
+   }
+  },
+  {
+   "policy": "two-clock",
+   "G": 200.0,
+   "prefix": false,
+   "burst": {
+    "median_ms": 4686.1,
+    "range_ms": [
+     4489.7,
+     4918.5
+    ],
+    "ratio": 1.951,
+    "worst_ratio": 1.859,
+    "points": 19.51
+   },
+   "pressure": {
+    "median_ms": 186.7,
+    "range_ms": [
+     183.5,
+     193.3
+    ],
+    "ratio": 2.458,
+    "worst_ratio": 2.374,
+    "points": 20.0
+   }
+  },
+  {
+   "policy": "two-clock",
+   "G": 210.0,
+   "prefix": false,
+   "burst": {
+    "median_ms": 4978.4,
+    "range_ms": [
+     4631.1,
+     5051.3
+    ],
+    "ratio": 1.837,
+    "worst_ratio": 1.81,
+    "points": 18.37
+   },
+   "pressure": {
+    "median_ms": 199.4,
+    "range_ms": [
+     189.7,
+     210.2
+    ],
+    "ratio": 2.301,
+    "worst_ratio": 2.184,
+    "points": 20.0
+   }
+  },
+  {
+   "policy": "two-clock",
+   "G": 220.0,
+   "prefix": false,
+   "burst": {
+    "median_ms": 5004.1,
+    "range_ms": [
+     4954.0,
+     5126.6
+    ],
+    "ratio": 1.827,
+    "worst_ratio": 1.784,
+    "points": 18.27
+   },
+   "pressure": {
+    "median_ms": 216.8,
+    "range_ms": [
+     210.2,
+     223.9
+    ],
+    "ratio": 2.117,
+    "worst_ratio": 2.05,
+    "points": 20.0
+   }
+  },
+  {
+   "policy": "two-clock",
+   "G": 230.0,
+   "prefix": false,
+   "burst": {
+    "median_ms": 5026.7,
+    "range_ms": [
+     4951.5,
+     5056.3
+    ],
+    "ratio": 1.819,
+    "worst_ratio": 1.808,
+    "points": 18.19
+   },
+   "pressure": {
+    "median_ms": 225.9,
+    "range_ms": [
+     222.1,
+     231.0
+    ],
+    "ratio": 2.032,
+    "worst_ratio": 1.987,
+    "points": 20.0
+   }
+  },
+  {
+   "policy": "two-clock",
+   "G": 240.0,
+   "prefix": false,
+   "burst": {
+    "median_ms": 4843.3,
+    "range_ms": [
+     4762.2,
+     4940.8
+    ],
+    "ratio": 1.888,
+    "worst_ratio": 1.851,
+    "points": 18.88
+   },
+   "pressure": {
+    "median_ms": 233.2,
+    "range_ms": [
+     229.1,
+     239.3
+    ],
+    "ratio": 1.968,
+    "worst_ratio": 1.918,
+    "points": 19.68
+   }
+  },
+  {
+   "policy": "two-clock",
+   "G": 260.0,
+   "prefix": false,
+   "burst": {
+    "median_ms": 4675.4,
+    "range_ms": [
+     4587.9,
+     4716.9
+    ],
+    "ratio": 1.956,
+    "worst_ratio": 1.938,
+    "points": 19.56
+   },
+   "pressure": {
+    "median_ms": 255.5,
+    "range_ms": [
+     251.6,
+     260.5
+    ],
+    "ratio": 1.796,
+    "worst_ratio": 1.762,
+    "points": 17.96
+   }
+  },
+  {
+   "policy": "two-clock",
+   "G": 280.0,
+   "prefix": false,
+   "burst": {
+    "median_ms": 4472.7,
+    "range_ms": [
+     4430.3,
+     4573.3
+    ],
+    "ratio": 2.044,
+    "worst_ratio": 1.999,
+    "points": 20.0
+   },
+   "pressure": {
+    "median_ms": 273.9,
+    "range_ms": [
+     267.1,
+     277.1
+    ],
+    "ratio": 1.676,
+    "worst_ratio": 1.657,
+    "points": 16.76
+   }
+  },
+  {
+   "policy": "two-clock",
+   "G": 300.0,
+   "prefix": false,
+   "burst": {
+    "median_ms": 4356.8,
+    "range_ms": [
+     4269.9,
+     4417.4
+    ],
+    "ratio": 2.099,
+    "worst_ratio": 2.07,
+    "points": 20.0
+   },
+   "pressure": {
+    "median_ms": 295.7,
+    "range_ms": [
+     291.3,
+     302.5
+    ],
+    "ratio": 1.552,
+    "worst_ratio": 1.517,
+    "points": 15.52
+   }
+  }
+ ],
+ "pick": {
+  "G": 210.0,
+  "rule": "two-clock with the prefix cache, highest lower worst ratio of the two traces",
+  "burst": {
+   "median_ms": 4278.8,
+   "range_ms": [
+    4173.1,
+    4372.3
+   ],
+   "ratio": 2.137,
+   "worst_ratio": 2.091,
+   "points": 20.0
+  },
+  "pressure": {
+   "median_ms": 198.0,
+   "range_ms": [
+    189.7,
+    201.1
+   ],
+   "ratio": 2.318,
+   "worst_ratio": 2.282,
+   "points": 20.0
+  }
+ }
+}

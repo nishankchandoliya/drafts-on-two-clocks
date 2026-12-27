@@ -9,6 +9,9 @@ code as on the T4. Per step the driver's own cost is added, per commit argmax + 
 
 prints simulated vs measured baseline metrics on both public traces and writes
 results/sim/baseline_check_<place>.json
+
+Our own engine runs on the same clock through SimExecutor, which stands in for the executor of
+engine/executor.py (simulate_engine). sim/sweep.py uses that to choose the scheduler's G
 """
 import argparse
 import json
@@ -27,6 +30,7 @@ from transformers import Qwen2Config
 from bench.driver import run_replay
 from bench.metrics import WORKLOADS, summary, trial_metrics
 from engine import costs as cost_table
+from engine.core import Engine
 from reference.baseline import BaselineEngine
 
 
@@ -88,6 +92,55 @@ class Timed:
             emit(rid, tok)
         self.engine.step(arrivals, emit2)
 
+class SimCache:
+    # all the engine needs from a cache on the simulated clock is its length
+    def __init__(self):
+        self.n = 0
+        self.layers = []  # kv_mib() reads this, nothing is stored
+
+    def get_seq_length(self):
+        return self.n
+
+
+class SimExecutor:
+    """Stands in for our executor: a chunk costs the table's chunk time, a decode the decode
+    column the Costs object was made with (decode_path="graph" for the graph decode). Logits are zeros"""
+
+    def __init__(self, costs, clock, vocab=16, hit_ms=1.0):
+        self.costs, self.clock = costs, clock
+        # one block copy (two cats per layer) is not in the cost table yet. 1 ms is a guess on the
+        # high side, the T4 trace measures it (rows of kind hit)
+        self.hit_ms = hit_ms
+        self.device = torch.device("cpu")
+        self.row = torch.zeros(vocab)
+        self.scale = 1.0  # set per step by Timed when step noise is on
+        self.calls = []   #(start ms, new tokens, past tokens, ms)
+
+    def new_cache(self):
+        return SimCache()
+
+    def run(self, cache, new, ms):
+        ms *= self.scale
+        self.calls.append((self.clock.ms, new, cache.n, ms))
+        self.clock.add(ms)
+        cache.n += new
+        return self.row
+
+    def prefill(self, cache, ids):
+        return self.run(cache, len(ids), self.costs.chunk(len(ids), cache.n))
+
+    def decode(self, cache, token):
+        return self.run(cache, 1, self.costs.decode(cache.n))
+
+    # prefix cache blocks: nothing is stored here, a load only moves the clock by hit_ms
+    def block(self, cache, j):
+        return None, None
+
+    def load(self, cache, kv):
+        self.clock.add(self.hit_ms * self.scale)
+        cache.n += 128
+
+
 def baseline(model):
     return BaselineEngine(model, device="cpu")
 
@@ -99,6 +152,18 @@ def simulate(costs, reqs, pressure, make_engine=baseline, noise=None, seed=0):
     trial = {"peak_allocated_mib": 0.0, "token_ids": res["tokens"], "scheduled_arrival_ms": res["sched"],
              "commit_ms": res["commits"]}
     return trial, res, model.calls
+
+
+def simulate_engine(costs, reqs, pressure, policy, noise=None, seed=0, max_active=8, prefix=None, hit_ms=1.0):
+    # our engine core with the given policy (and prefix cache), on the simulated clock
+    clock = SimClock()
+    ex = SimExecutor(costs, clock, hit_ms=hit_ms)
+    eng = Engine(ex, policy, max_active=max_active, clock=clock, prefix=prefix)
+    res = run_replay(Timed(eng, costs, clock, ex, noise, seed), reqs, pressure, clock=clock, sleep=clock.sleep)
+    trial = {"peak_allocated_mib": 0.0, "token_ids": res["tokens"], "scheduled_arrival_ms": res["sched"],
+             "commit_ms": res["commits"]}
+    return trial, res, eng
+
 
 
 def step_ratios(costs, reqs, pressure, meta, workload):
