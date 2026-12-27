@@ -17,7 +17,7 @@ eagerly and copy thier results into the buffers
 import torch
 
 from engine.kvcache import add_kv, block_kv, new_kv
-from engine.lean import append_kv, hf_attention, part_a, part_b, rope_table
+from engine.lean import Lean, append_kv, hf_attention, part_a, part_b, rope_table
 from reference.oracle import decode_one, prefill_chunk
 
 
@@ -63,11 +63,22 @@ class EagerExecutor:
         add_kv(cache, kv)
 
 
+class LeanExecutor(EagerExecutor):
+    # the same decode as the graphs run, launched op by op. it shows what the graphs alone give
+    def __init__(self, model, device=None, last_row_only=False):
+        super().__init__(model, device, last_row_only)
+        self.lean = Lean(model)
+
+    def decode(self, cache, token):
+        return self.lean.decode(cache, token)
+
+
 class GraphExecutor(EagerExecutor):
     def __init__(self, model, device=None, graphs=None, n=1024, last_row_only=False):
         super().__init__(model, device, last_row_only)
         self.graphs = self.device.type == "cuda" if graphs is None else graphs
         self.cos, self.sin = rope_table(model, n)
+        self.batches = {}  # M -> BatchDecode, only made when the batched switch is on
         self.keep = []  # every graph and every output buffer, later graphs read the buffers of earlier ones
         with torch.no_grad():
             self.build()
@@ -106,14 +117,18 @@ class GraphExecutor(EagerExecutor):
         self.head, (self.logits,) = self.part(lambda h=h: (self.model.lm_head(m.norm(h)),))
 
 
+    def rope(self, p, n=1):
+        # cos and sin of the n positions from p on
+        if p + n > self.cos.shape[1]:
+            self.cos, self.sin = rope_table(self.model, 2 * (p + n))  #a longer request than planned, only the table grows
+        return self.cos[:, p:p + n], self.sin[:, p:p + n]
+
     @torch.no_grad()
     def decode(self, cache, token):
-        p = cache.get_seq_length()
-        if p >= self.cos.shape[1]:
-            self.cos, self.sin = rope_table(self.model, 2 * p)  #a longer request than planned, only the table grows
+        cos, sin = self.rope(cache.get_seq_length())
         self.ids.fill_(token)
-        self.cos_in.copy_(self.cos[:, p:p + 1])
-        self.sin_in.copy_(self.sin[:, p:p + 1])
+        self.cos_in.copy_(cos)
+        self.sin_in.copy_(sin)
         self.embed()
         for i, (layer, run_a, (q, k, v), run_b) in enumerate(self.layers):
             run_a()
@@ -123,3 +138,20 @@ class GraphExecutor(EagerExecutor):
         self.head()
         # a view of the fixed buffer: the next decode overwrites it, so read it right away
         return self.logits[0, -1]
+
+
+    # forwards for several requests (engine/batch.py), class G
+    @torch.no_grad()
+    def build_batches(self):
+        from engine.batch import M_MAX, BatchDecode  # only needed with the switch on
+        for M in range(2, M_MAX + 1):
+            if M not in self.batches:
+                self.batches[M] = BatchDecode(self, M)
+
+    def decode_batch(self, caches, tokens):
+        self.build_batches()
+        return self.batches[len(caches)].run(caches, tokens)
+
+    def mixed(self, cache, ids, caches, tokens):
+        from engine.batch import mixed_step
+        return mixed_step(self, cache, ids, caches, tokens)

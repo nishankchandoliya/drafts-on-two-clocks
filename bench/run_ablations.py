@@ -1,0 +1,81 @@
+"""G sweep and extra ablations on both public traces (one T4)
+
+  python bench/run_ablations.py                                 # runs everything, writes results/ablations/public_<place>.json
+  python bench/run_ablations.py --plot results/ablations/public_colab.json    # only the figure, no GPU
+
+It is the practice run (bench/run_practice.py: rotating order, every token checked) with more settings:
+- one part off: no-graphs (the same decode without graphs), no-prefix, no-sched (the reference order)
+- the G sweep: optimized with G at 170, 190, 230 and 260 ms next to the submitted 210
+- a gap limit that grows with the running streams: 60 ms + 20 ms per stream, with med
+- med: the cost guess is the median of the last 8 forwards instead of the slowest
+
+The figure results/figures/g_sweep_<place>.png shows both clocks for every G and the reference order. The
+trace log of all replays is a few MB, so it goes to results/tmp/ (not in git)
+"""
+import argparse
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+SWEEP = {170: "optimized+g170", 190: "optimized+g190", 210: "optimized", 230: "optimized+g230", 260: "optimized+g260"}
+SETTINGS = ["baseline", *SWEEP.values(), "ablation", "no-sched", "no-prefix", "no-graphs",
+            "optimized+med", "optimized+g180+med", "optimized+g60+n20+med"]
+INK, INK2, GRID = "#191919", "#666666", "#e3e3e3"
+BLUE, ORANGE = "#257de0", "#f47230"
+
+
+def plot(path):
+    import matplotlib.pyplot as plt
+    summ = json.loads(path.with_name(path.stem + "_meta.json").read_text(encoding="utf-8"))["summary"]
+    fig, axes = plt.subplots(1, 2, figsize=(10, 3.8), layout="constrained")
+    for ax, (w, key, name) in zip(axes, (("burst", "ttft_p95", "Burst: p95 time to first token"),
+                                         ("pressure", "gap_p95", "Pressure: p95 worst gap"))):
+        s = summ[w]
+        gs = [g for g, v in SWEEP.items() if v in s]
+        val = lambda v: s[v][key]
+        mid = [val(SWEEP[g])["median"] for g in gs]
+        err = [[m - val(SWEEP[g])["min"] for g, m in zip(gs, mid)], [val(SWEEP[g])["max"] - m for g, m in zip(gs, mid)]]
+        ax.errorbar(gs, mid, yerr=err, color=BLUE, lw=2, marker="o", ms=6, capsize=3, label="two-clock scheduler")
+        ref = val("no-sched")["median"]
+        ax.axhline(ref, color=ORANGE, lw=2, label="reference order with the prefix cache")
+        full = val("baseline")["median"] / 2
+        ax.axhline(full, color=INK2, lw=1.2, ls="--", label="2x faster than the baseline (full points)")
+        ax.set_title(name, loc="left", fontsize=10, color=INK)
+        ax.set_xlabel("G in ms", fontsize=9, color=INK2)
+        ax.set_ylabel("ms, median with min and max", fontsize=9, color=INK2)
+        ax.set_xticks(gs)
+        ax.set_ylim(0, 1.15 * max([*mid, ref, full, *(val(SWEEP[g])["max"] for g in gs)]))
+        ax.tick_params(colors=INK2, labelsize=8)
+        ax.grid(axis="y", color=GRID, lw=0.8)
+        ax.set_axisbelow(True)
+        for side in ("top", "right"):
+            ax.spines[side].set_visible(False)
+    fig.legend(*axes[0].get_legend_handles_labels(), loc="outside lower center", ncols=3, frameon=False, fontsize=8)
+    out = ROOT / "results" / "figures" / f"g_sweep_{path.stem.split('_')[-1]}.png"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out, dpi=150)
+    print("wrote", out)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--rounds", type=int, default=3)
+    ap.add_argument("--settings", default=",".join(SETTINGS))
+    ap.add_argument("--plot", default=None, help="a finished result file, draws the figure and stops")
+    args = ap.parse_args()
+    if args.plot:
+        plot(Path(args.plot))
+        return
+    from bench import run_practice
+    from bench.env_check import where
+    out = ROOT / "results" / "ablations" / f"public_{where()}.json"
+    log = ROOT / "results" / "tmp" / f"public_{where()}_traces.jsonl"
+    # the practice command does the rest, it stops here with an error if one token is wrong
+    run_practice.main(["--variants", args.settings, "--rounds", str(args.rounds), "--out", str(out), "--traces", str(log)])
+
+
+if __name__ == "__main__":
+    main()

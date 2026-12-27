@@ -21,6 +21,10 @@ still in prefill copies the full blocks it shares with earlier prompts. If that 
 prompt its first token is the argmax of the stored row and goes out at once. After every full chunk
 the new block is stored for later requests. A copy is not a forward, the trace logs it as kind hit
 
+Batched decode and mixed batches (engine/batch.py) are two switches that are off in the submitted setting.
+With them one forward can serve several requests. Such a request is marked tainted: its KV no longer has
+the oracle's bits, so its blocks never go into the prefix cache
+
 Why one forward per step: the engine recieves arrivals only between steps, so a longer step delays
 them and that delay counts in TTFT. The practice driver costs 0.0026 ms per step and 0.00085 ms
 per commit on the kaggle T4 (results/costs/kaggle_costs.json), so more forwards per step would save
@@ -48,6 +52,7 @@ class Req:
         self.done = 0     # prompt tokens already prefilled
         self.out = []     #committed tokens
         self.last = None  # engine time of the last commit
+        self.tainted = False  # true once a forward of another shape touched its KV (batched or mixed)
         self.keys = []    # prefix cache keys of the full blocks, made when first needed
 
     def in_prefill(self):
@@ -75,10 +80,12 @@ class Req:
 
 
 class Engine:
-    def __init__(self, ex, policy, eos_id=None, max_active=8, clock=time.monotonic, prefix=None):
+    def __init__(self, ex, policy, eos_id=None, max_active=8, clock=time.monotonic, prefix=None,
+                 batched=False, mixed=0):
         self.ex = ex
         self.policy = policy
         self.prefix = prefix  # a PrefixCache or None
+        self.batched, self.mixed = batched, mixed  # class G, off in the submitted setting. mixed: tokens per mixed chunk
         self.eos_id = eos_id  # kept only for the record, eos does not end a request
         self.max_active = max_active
         self.clock = clock
@@ -142,25 +149,53 @@ class Engine:
 
         start = self.clock()
         s = r.done
-        if r.in_prefill():
+        others = self.riders(r)
+        if others:
+            toks = self.shared(r, others)
+            kind, new = ("mixed", r.done - s) if r.done > s else ("decode", 1)
+        elif r.in_prefill():
             row = self.ex.prefill(r.cache, r.ids[s:s + CHUNK])
             r.done = min(s + CHUNK, r.n_prompt)
             kind, new = "prefill", r.done - s
-            tok = None if r.in_prefill() else torch.argmax(row).item()  # first token from the last chunk
+            toks = [None if r.in_prefill() else torch.argmax(row).item()]  # first token from the last chunk
         else:
             row = self.ex.decode(r.cache, r.out[-1])
             kind, new = "decode", 1
-            tok = torch.argmax(row).item()  #ties go to the lowest id, like the oracle's pick
+            toks = [torch.argmax(row).item()]  #ties go to the lowest id, like the oracle's pick
         end = self.clock()
 
 
-        if tok is not None:
-            r.out.append(tok)
-            emit(r.rid, tok)  # at once, a ready token is never held back
-            r.last = end
-        if self.prefix is not None and kind == "prefill" and new == CHUNK:
+        for x, tok in zip([r, *others], toks):
+            if tok is not None:
+                x.out.append(tok)
+                emit(x.rid, tok)  # at once, a ready token is never held back
+                x.last = end
+        if self.prefix is not None and kind == "prefill" and new == CHUNK and not r.tainted:
             j = s // CHUNK  #a full block, keep it for later prompts (after the emit, so no token waits)
             self.prefix.put(r.key(j), self.ex.block(r.cache, j), row.clone())
-        self.finish(r, end)
-        self.trace.forward(t_in, start, end, self.clock(), kind, r.rid, new, r.kv(), reason,
-                           n_queue, n_active, tok is not None)
+        for x in [r, *others]:
+            self.finish(x, end)
+        out = self.clock()
+        self.trace.forward(t_in, start, end, out, kind, r.rid, new, r.kv(), reason, n_queue, n_active, toks[0] is not None)
+        for x in others:
+            self.trace.forward(t_in, start, end, out, "with", x.rid, 1, x.kv(), reason, n_queue, n_active, True)
+
+
+    # forwards for several requests at once, only with the batched or mixed switch (engine/batch.py)
+    def riders(self, r):
+        # the other streams that get a token from r's forward
+        if not (self.mixed if r.in_prefill() else self.batched):
+            return []
+        return sorted((x for x in self.active if x is not r and x.in_decode()), key=lambda x: x.last)
+
+    def shared(self, r, others):
+        caches, last = [x.cache for x in others], [x.out[-1] for x in others]
+        for x in [r, *others]:
+            x.tainted = True
+        if not r.in_prefill():
+            rows = self.ex.decode_batch([r.cache, *caches], [r.out[-1], *last])
+            return torch.argmax(rows, dim=-1).tolist()
+        rows = self.ex.mixed(r.cache, r.ids[r.done:r.done + self.mixed], caches, last)
+        r.done = min(r.done + self.mixed, r.n_prompt)
+        toks = torch.argmax(rows, dim=-1).tolist()
+        return [None if r.in_prefill() else toks[0], *toks[1:]]

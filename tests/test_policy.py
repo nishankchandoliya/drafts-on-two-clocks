@@ -87,6 +87,42 @@ def test_costs_come_from_the_trace():
 
 
 
+def test_options():
+    # the numbers of the test above: a chunk of 50 ms and two decodes of 25 ms need a limit of 175 ms
+    s1, s2, w = R("s1", "d", last=0.90), R("s2", "d", last=0.95), R("w", "p")
+    assert pick(TwoClockPolicy(136, per_stream_ms=20), fake([s1, s2, w])) == ("w", "ttft")  # 136 + 2 * 20
+    assert pick(TwoClockPolicy(134, per_stream_ms=20), fake([s1, s2, w])) == ("s1", "gap")
+
+    # batched: one decode serves both. alone the second stream would wait 1.1 - 0.901 = 199 ms
+    s3 = R("s3", "d", last=0.901)
+    assert pick(TwoClockPolicy(180), fake([s1, s3, w])) == ("s1", "gap")
+    assert pick(TwoClockPolicy(180, batched=True), fake([s1, s3, w])) == ("w", "ttft")
+    assert pick(TwoClockPolicy(174, batched=True), fake([s1, s3, w])) == ("s1", "gap")
+
+    # mixed: a chunk carries the streams along, so it never has to wait
+    assert pick(TwoClockPolicy(0, mixed=True), fake([s1, s2, w])) == ("w", "mixed")
+    assert pick(TwoClockPolicy(0, mixed=True), fake([w])) == ("w", "ttft")
+    assert pick(TwoClockPolicy(0, mixed=True), fake([s1, s2])) == ("s1", "round")
+
+
+def test_one_slow_chunk_and_the_cost_guess():
+    # numbers of the slow colab round: chunks of 45 ms and one of 69 ms, 7 streams with decodes of 20.4 ms
+    # and G = 210. the slowest as the guess blocks every chunk after it, because no new chunk time comes in
+    for guess, want in (("max", {"gap"}), ("median", {"ttft"})):
+        streams = [R(f"s{i}", "d", last=-0.0204 * i) for i in range(7)]
+        eng = fake([*streams, R("w", "p")])
+        eng.trace.rows += [(0, 0.0, 0.069 if i == 3 else 0.045, 0, "prefill") for i in range(8)]
+        eng.trace.rows += [(0, 0.0, 0.0204, 0, "decode")] * 8
+        pol, now, seen = TwoClockPolicy(210, guess=guess), 0.0, set()
+        for _ in range(60):  # 60 decodes later nothing has changed
+            seen.add(pol.pick(eng, now)[1])
+            old = min(streams, key=lambda r: r.last)
+            eng.trace.rows.append((0, now, now + 0.0204, 0, "decode"))
+            now = old.last = now + 0.0204
+        assert seen == want
+
+
+
 def test_gap_stays_under_G_on_a_fake_clock():
     # chunk 0.1 ms per token (12.8 ms for 128), decode 1 ms. two streams and a 700 token prompt:
     # one chunk and two decodes fit in 15 ms, so G = 15 lets one chunk in per round

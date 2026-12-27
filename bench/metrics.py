@@ -62,12 +62,12 @@ def latency_points(base, opt):
 
 def table(summ):
     f = lambda s: f"{s['median']:8.1f} [{s['min']:.1f}, {s['max']:.1f}]"
-    lines = [f"{'workload':9s} {'variant':10s} {'exact':>6s}  {'makespan ms':>24s}  {'p95 ttft ms':>24s}"
+    lines = [f"{'workload':9s} {'variant':22s} {'exact':>6s}  {'makespan ms':>24s}  {'p95 ttft ms':>24s}"
              f"  {'p95 worst gap ms':>24s}  {'peak MiB':>8s}"]
     for w, per in summ.items():
         for v, s in per.items():
             ex = f"{s['exact']:.3f}" if "exact" in s else "-"
             gap = f(s["gap_p95"]) if "gap_p95" in s else "-"
-            lines.append(f"{w:9s} {v:10s} {ex:>6s}  {f(s['makespan']):>24s}  {f(s['ttft_p95']):>24s}"
+            lines.append(f"{w:9s} {v:22s} {ex:>6s}  {f(s['makespan']):>24s}  {f(s['ttft_p95']):>24s}"
                          f"  {gap:>24s}  {s['peak_mib']['max']:8.1f}")
     return "\n".join(lines)

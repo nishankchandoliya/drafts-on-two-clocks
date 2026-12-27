@@ -40,9 +40,25 @@ What each part gives, from one round with the two dev settings on a Kaggle T4 (4
 
 - Most of the Burst gain comes from the prefix cache. The four Burst prompts that repeat or extend earlier prompts are full hits: they get their first token when they are admitted and the trace needs 22 prefill chunks instead of 30
 - The scheduler cuts the Pressure TTFT but lets every gap grow close to G, so on this trace the reference order gives a slightly lower worst gap. Our gap stays near G on both machines while the baseline gap depends on the CPU. On Kaggle, where the baseline gap is 327.9 ms (`results/runs/ablation_kaggle.json`), the Pressure ratio is only 1.60x. A lower G is definately the next thing to measure
-- The slowest optimized Burst round on Colab (4814.9 ms) had two short stalls where 3 or 4 decodes in a row took 33 to 94 ms instead of about 20 ms. the scheduler takes the slowest of the last 8 forwards as its cost guess, so after a stall it held new requests back for a while. None of the 4088 decodes in the two Kaggle runs took over 30 ms
+- The slowest optimized Burst round on Colab (4814.9 ms) shows a weak point of the scheduler. It guesses the cost of a chunk from the slowest of the last 8 chunks. In that round one chunk took 69 ms while the median chunk took 45 ms. with 7 running streams the guess said that the last stream would wait just over G = 210 ms, so the next chunk was held back. As long as no chunk runs no new time comes in, so the guess stayed at 69 ms and request b7 waited from 1.6 s to 4.5 s for its first chunk (`results/figures/timeline_burst_practice.png`). In the other two rounds it started at 1.3 s
+- On Pressure the worst gap of the optimized variant holds two prefill chunks and 6 decodes, the one of the reference order one chunk and 7 decodes (`results/figures/timeline_pressure_practice.png`). G = 210 ms leaves room for the second chunk, that is why its gap is often the larger one
 - 20 synthetic traces with shared prefixes, near matches, identical prompts and outputs of 1 to 64 tokens are exact for both variants (`results/synthetic/check_kaggle.json`)
 - The graph decode is bit equal to `model(...)` over 2030 decode steps and takes 18.8 ms per step against 36.0 ms (p50 wall, `results/graph_bitwise_kaggle.json`)
+
+### Over the whole envelope (simulated)
+
+The two public traces are only two points of what a hidden trace can look like, so 240 generated traces run on the simulated clock with the Colab costs and the noise measured there (`results/robustness/envelope_sim.json`). These are simulated numbers, on the public traces the simulator is within 5% of the measured medians. Points are the mean over 120 traces per kind, 20 is the maximum:
+
+| | Burst points | Pressure points | Pressure traces below 2x |
+| --- | --- | --- | --- |
+| optimized (G = 210 ms) | 18.10 | 17.50 | 79 of 120 |
+| ablation | 17.00 | 19.30 | 58 of 120 |
+| `no-sched`: reference order with the prefix cache | 17.83 | 19.01 | 55 of 120 |
+| gap limit 60 ms + 20 ms per stream, median cost guess | 18.13 | 18.67 | 78 of 120 |
+
+- A fixed G is too loose on small traces. With 5 or 6 requests the median worst gap is 278 ms for the baseline, 195 ms for `optimized` and 135 ms for the ablation, so a gap that may grow to 210 ms can't be 2x better there. The lowest simulated Pressure ratio of `optimized` is 0.90x
+- Every token of every engine setting was equal to the oracle of the tiny model that runs behind the simulated clock and no rule was broken
+- The slowest valid trace (24 prompts of 768 tokens, 64 outputs each, all released at 5,000 ms) ends after 46.9 s in the simulator, 1.92x inside the 90 s limit
 
 ## Setup
 
@@ -170,6 +186,36 @@ python bench/run_practice.py --variants optimized,no-prefix,no-sched,ablation --
 python bench/synthetic.py
 ```
 
+Traces over the whole envelope of the brief. The first command runs 240 of them and 3 worst cases on the simulated clock (CPU), the second runs 32 others and the worst cases on a T4 and compares every token with the oracle:
+
+```bash
+python sim/envelope_sim.py
+python bench/run_envelope.py
+```
+
+G sweep and extra ablations on both public traces (T4), then the figure from the result file (no GPU):
+
+```bash
+python bench/run_ablations.py
+python bench/run_ablations.py --plot results/ablations/public_colab.json
+```
+
+Timeline of a replay from its trace file, with the forwards inside the worst gap and thier reason codes (no GPU):
+
+```bash
+python bench/plot_timeline.py results/practice_traces.jsonl --workload pressure --round 0
+```
+
+Every switch of the engine is in `engine/config.py`. The submitted `optimized` variant is the list `V1` there: scheduler, prefix cache and graphs on, G = 210 ms, batched decode and mixed batches off. The run scripts also take names with changed values, for example `optimized+g190` is G = 190 ms and `mixed+c256` a mixed chunk of 256 prompt tokens
+
+Batched decode and mixed batches compute several requests in one forward. That changes bits (audit T6 and T7), so they are experiments only. This measures their drift, their flips and their cost and then runs them inside the engine (T4). With the measured costs the simulator can compare settings of G and of the chunk size (CPU):
+
+```bash
+python audit/batch_bits.py
+python bench/run_envelope.py --no-worst --public --variants baseline,optimized,batched,mixed --out results/partb/traces_kaggle.json
+python sim/envelope_sim.py --settings optimized,batched,batched+g120,mixed,mixed+c256 --bits results/partb/bits_colab.json --out results/partb/envelope_sim.json
+```
+
 `notebooks/gpu_runner.ipynb` runs these steps on Colab or Kaggle. CPU tests:
 
 ```bash
@@ -199,8 +245,16 @@ python -m pytest -q tests
 - `engine/policy.py`: picks the next forward. `BaselineOrderPolicy` hands out the reference engine's order one forward at a time and `TwoClockPolicy` is the two-clock scheduler
 - `engine/trace.py`: the trace log. One row per forward, admissions, releases, counters and the worst gap of every stream with the longest forward inside it
 - `engine/core.py`: the engine: queue, admission, prefix reuse, one forward per step, commit and slot release
-- `submission.py`: `make_engine(context, variant)` for the judge, plus `build()` with one switch per part
+- `submission.py`: `make_engine(context, variant)` for the judge, plus `build()` that makes an engine from the switches
 - `sim/sweep.py`: the G sweep on the simulated clock
+- `sim/envelope_sim.py`: many envelope traces on the simulated clock, with a tiny model behind it so the tokens are checked too
+- `engine/config.py`: every switch with its submitted value and what it does to the bits
+- `engine/batch.py`: batched decode and mixed batches, off in the submitted setting
+- `audit/batch_bits.py`: drift, flips and cost of the two
+- `bench/envelope.py`: the trace generator for the whole envelope and the worst cases
+- `bench/run_envelope.py`: runs those traces on a T4 and checks tokens, rules, time limit and memory
+- `bench/run_ablations.py`: the G sweep and the ablations on the public traces
+- `bench/plot_timeline.py`: timeline figure of a replay
 - `bench/synthetic.py`: quick synthetic traces and the token check against the oracle
 - `results/env/`: saved environment records
 - `results/oracle/`: oracle and baseline check on the public prompts
@@ -208,4 +262,5 @@ python -m pytest -q tests
 - `results/practice.json`: the latest full practice run, with its `_meta.json` and `_traces.jsonl`. `results/v1/` keeps the first one unchanged
 - `results/synthetic/`: the synthetic trace check
 - `results/sim/`: simulator checks and the G sweep
+- `results/robustness/`: the envelope runs
 - `tests/`: CPU tests with a tiny random Qwen2 and fake models (includes the kit's adapter canary)

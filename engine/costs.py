@@ -14,6 +14,14 @@ import numpy as np
 def interp(x, xs, ys):
     return float(np.interp(x, xs, ys))  # flat outside the measured range
 
+def between(rows, at):
+    # wall_ms at a point, straight lines between the measured rows, one key after the other
+    if not at:
+        return rows[0]["wall_ms"]
+    (k, x), *rest = at.items()
+    vals = sorted({r[k] for r in rows})
+    return interp(x, vals, [between([r for r in rows if r[k] == v], dict(rest)) for v in vals])
+
 
 def lstsq(X, y):
     X, y = np.asarray(X, dtype=float), np.asarray(y, dtype=float)
@@ -27,6 +35,7 @@ class Costs:
         # decode_use lets decodes read another column than chunks, for "graph decode only" what-ifs.
         # decode_path takes the decode points from decode_paths instead ("model", "lean" or "graph")
         self.rec, self.use, self.how = rec, use, how
+        self.memo = {}  # shared() reads the same few points again and again
         pts = rec["decode_paths"][decode_path] if decode_path else rec["decode"]
         dec = sorted(pts, key=lambda r: r["kv"])
         self.dec_kv = [r["kv"] for r in dec]
@@ -58,6 +67,15 @@ class Costs:
             if len(later) >= 2:
                 out[f"chunk_later_{mode}"] = lstsq([terms(n, p) for n, p, _ in later], [m for _, _, m in later])
         return out
+
+    def shared(self, kind, **at):
+        """A forward for several requests, from the "costs" part of audit/batch_bits.py put into the table as
+        "partb". batch: one decode for n streams, kv is their mean KV length. mixed: a chunk of `new` tokens
+        with `past` tokens before it that carries n decode rows"""
+        key = (kind, *at.values())
+        if key not in self.memo:
+            self.memo[key] = between(self.rec["partb"][kind], at)
+        return self.memo[key]
 
     def decode(self, kv):
         if self.how == "fit":

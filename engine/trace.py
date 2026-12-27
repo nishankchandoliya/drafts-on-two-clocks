@@ -13,8 +13,10 @@ Row fields:
 - start, end: the forward itself, end includes argmax and .item()
 - kind, req, new: prefill or decode, request id, new tokens in this forward. kind hit is not a
   forward: blocks copied from the prefix cache, new is the tokens copied
+  kind mixed is a prefill chunk that also carried decode rows. In a forward for several requests the
+  other requests get a row of kind with: same times, their own token, not counted as a forward
 - kv: tokens in that request's cache after the forward
-- reason: the policy's reason code (round, ttft, gap, slot)
+- reason: the policy's reason code (round, ttft, gap, slot or mixed)
 - queue, active: queue length and active count when the forward was picked
 - commit: whether the forward gave a token that was emitted
 """
@@ -49,11 +51,11 @@ class Trace:
 
     def summary(self):
         rows = [dict(zip(KEYS, x)) for x in self.rows]
-        fw = [x for x in rows if x["kind"] != "hit"]  #real forwards only
+        fw = [x for x in rows if x["kind"] not in ("hit", "with")]  #real forwards only
         ms = lambda a, b: (b - a) * 1000
         out = {"forwards": dict(Counter(x["kind"] for x in fw)),
                "reasons": dict(Counter(x["reason"] for x in fw)),
-               "hits": len(rows) - len(fw)}
+               "hits": sum(x["kind"] == "hit" for x in rows)}
         for k in ("admissions", "releases", "prefix_hit_tokens", "full_hits", "twin_hits"):
             out[k] = self.counts[k]
         out["gap_decisions"] = out["reasons"].get("gap", 0)

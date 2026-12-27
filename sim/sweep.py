@@ -49,7 +49,7 @@ def forward_noise(traces, costs):
     with open(traces) as f:
         for line in f:
             x = json.loads(line)
-            if x["type"] == "forward":
+            if x["type"] == "forward" and x["kind"] in ("prefill", "decode"):
                 out[x["workload"]].append((x["end"] - x["start"]) / costs.forward(x["new"], x["kv"] - x["new"]))
     return out
 

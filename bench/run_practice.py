@@ -59,10 +59,10 @@ def make_factories(ctx, variants):
     for v in variants:
         if v == "baseline":
             f[v] = lambda: BaselineEngine(ctx.target, ctx.device, ctx.max_active)
-        elif v in submission.DEV:  # one part switched off, only for our own checks
-            f[v] = lambda v=v: submission.build(ctx, **submission.DEV[v])
-        else:
+        elif v in submission.VARIANTS:
             f[v] = lambda v=v: submission.make_engine(ctx, v)
+        else:  # other switches (engine/config.py), only for our own checks
+            f[v] = lambda v=v, s=submission.setting(v): submission.build(ctx, **s)
     return f
 
 
@@ -98,7 +98,7 @@ def run_all(factories, data, rounds=3, vocab=None, log=print, traces=None):
     meta = []
     for rnd in range(rounds):
         for w in WORKLOADS:
-            k = rnd % len(names)
+            k = rnd * len(names) // rounds
             for v in names[k:] + names[:k]:  #rotate the order every round
                 res, peak, before, after = timed_replay(factories[v], data[w], w == "pressure", vocab)
                 results[w][v]["trials"].append(to_trial(res, peak))
@@ -120,7 +120,7 @@ def ratios(summ):
         base = summ[w]["baseline"][k]["median"]
         for v, s in summ[w].items():
             if v != "baseline":
-                lines.append(f"{w:9s} {v:10s} {k} {base / s[k]['median']:5.2f}x  points {latency_points(base, s[k]['median']):5.2f} of 20")
+                lines.append(f"{w:9s} {v:22s} {k} {base / s[k]['median']:5.2f}x  points {latency_points(base, s[k]['median']):5.2f} of 20")
     return "\n".join(lines)
 
 
@@ -132,14 +132,14 @@ def git_commit():
 
 
 
-def main():
+def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--variants", default=",".join(VARIANTS))
     ap.add_argument("--rounds", type=int, default=3)
     ap.add_argument("--out", default=str(ROOT / "results" / "practice.json"))
     ap.add_argument("--oracle", default=None, help="json with oracle tokens. by default the oracle runs here after the replays")
     ap.add_argument("--traces", default=None, help="json lines file for the engine traces, default <out>_traces.jsonl")
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
     variants = args.variants.split(",")
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)

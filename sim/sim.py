@@ -132,6 +132,23 @@ class SimExecutor:
     def decode(self, cache, token):
         return self.run(cache, 1, self.costs.decode(cache.n))
 
+    # forwards for several requests, times measured by audit/batch_bits.py
+    def shared(self, ms, caches, new):
+        ms *= self.scale
+        self.calls.append((self.clock.ms, sum(new), caches[0].n, ms))
+        self.clock.add(ms)
+        for c, k in zip(caches, new):
+            c.n += k
+        return self.row.expand(len(caches), -1)
+
+    def decode_batch(self, caches, tokens):
+        n = len(caches)
+        return self.shared(self.costs.shared("batch", kv=sum(c.n for c in caches) // n, n=n), caches, [1] * n)
+
+    def mixed(self, cache, ids, caches, tokens):
+        n = len(caches)
+        return self.shared(self.costs.shared("mixed", past=cache.n, new=len(ids), n=n), [cache, *caches], [len(ids)] + [1] * n)
+
     # prefix cache blocks: nothing is stored here, a load only moves the clock by hit_ms
     def block(self, cache, j):
         return None, None
@@ -154,11 +171,12 @@ def simulate(costs, reqs, pressure, make_engine=baseline, noise=None, seed=0):
     return trial, res, model.calls
 
 
-def simulate_engine(costs, reqs, pressure, policy, noise=None, seed=0, max_active=8, prefix=None, hit_ms=1.0):
+def simulate_engine(costs, reqs, pressure, policy, noise=None, seed=0, max_active=8, prefix=None, hit_ms=1.0,
+                    make_ex=SimExecutor, batched=False, mixed=0):
     # our engine core with the given policy (and prefix cache), on the simulated clock
     clock = SimClock()
-    ex = SimExecutor(costs, clock, hit_ms=hit_ms)
-    eng = Engine(ex, policy, max_active=max_active, clock=clock, prefix=prefix)
+    ex = make_ex(costs, clock, hit_ms=hit_ms)
+    eng = Engine(ex, policy, max_active=max_active, clock=clock, prefix=prefix, batched=batched, mixed=mixed)
     res = run_replay(Timed(eng, costs, clock, ex, noise, seed), reqs, pressure, clock=clock, sleep=clock.sleep)
     trial = {"peak_allocated_mib": 0.0, "token_ids": res["tokens"], "scheduled_arrival_ms": res["sched"],
              "commit_ms": res["commits"]}
