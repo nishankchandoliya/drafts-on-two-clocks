@@ -1,0 +1,899 @@
+{
+ "place": "kaggle",
+ "seed": 0,
+ "n": 20,
+ "variants": [
+  "optimized",
+  "ablation"
+ ],
+ "all_exact": true,
+ "run_s": 507.2,
+ "traces": [
+  {
+   "trace": 0,
+   "kind": "burst",
+   "release": "waves",
+   "requests": 13,
+   "prompt_lens": [
+    498,
+    128,
+    255,
+    704,
+    383,
+    521,
+    255,
+    512,
+    487,
+    704,
+    54,
+    702,
+    704
+   ],
+   "outputs": [
+    28,
+    1,
+    51,
+    21,
+    64,
+    16,
+    27,
+    12,
+    2,
+    8,
+    19,
+    51,
+    2
+   ],
+   "optimized": {
+    "exact": true,
+    "differ": [],
+    "steps": 326,
+    "prefix_hit_tokens": 1664,
+    "full_hits": 0
+   },
+   "ablation": {
+    "exact": true,
+    "differ": [],
+    "steps": 339,
+    "prefix_hit_tokens": 0,
+    "full_hits": 0
+   }
+  },
+  {
+   "trace": 1,
+   "kind": "pressure",
+   "release": "waves",
+   "requests": 8,
+   "prompt_lens": [
+    71,
+    366,
+    401,
+    677,
+    475,
+    456,
+    256,
+    256
+   ],
+   "outputs": [
+    22,
+    22,
+    41,
+    21,
+    2,
+    5,
+    22,
+    10
+   ],
+   "optimized": {
+    "exact": true,
+    "differ": [],
+    "steps": 158,
+    "prefix_hit_tokens": 640,
+    "full_hits": 1
+   },
+   "ablation": {
+    "exact": true,
+    "differ": [],
+    "steps": 163,
+    "prefix_hit_tokens": 0,
+    "full_hits": 0
+   }
+  },
+  {
+   "trace": 2,
+   "kind": "burst",
+   "release": "spread",
+   "requests": 11,
+   "prompt_lens": [
+    256,
+    256,
+    579,
+    478,
+    384,
+    384,
+    83,
+    225,
+    511,
+    256,
+    370
+   ],
+   "outputs": [
+    62,
+    15,
+    41,
+    17,
+    24,
+    17,
+    6,
+    10,
+    64,
+    11,
+    64
+   ],
+   "optimized": {
+    "exact": true,
+    "differ": [],
+    "steps": 347,
+    "prefix_hit_tokens": 512,
+    "full_hits": 2
+   },
+   "ablation": {
+    "exact": true,
+    "differ": [],
+    "steps": 351,
+    "prefix_hit_tokens": 0,
+    "full_hits": 0
+   }
+  },
+  {
+   "trace": 3,
+   "kind": "pressure",
+   "release": "zero",
+   "requests": 15,
+   "prompt_lens": [
+    267,
+    3,
+    18,
+    108,
+    368,
+    652,
+    471,
+    652,
+    471,
+    581,
+    383,
+    536,
+    652,
+    127,
+    471
+   ],
+   "outputs": [
+    59,
+    50,
+    19,
+    52,
+    2,
+    15,
+    6,
+    1,
+    3,
+    10,
+    24,
+    56,
+    24,
+    13,
+    7
+   ],
+   "optimized": {
+    "exact": true,
+    "differ": [],
+    "steps": 363,
+    "prefix_hit_tokens": 2048,
+    "full_hits": 0
+   },
+   "ablation": {
+    "exact": true,
+    "differ": [],
+    "steps": 379,
+    "prefix_hit_tokens": 0,
+    "full_hits": 0
+   }
+  },
+  {
+   "trace": 4,
+   "kind": "burst",
+   "release": "spread",
+   "requests": 8,
+   "prompt_lens": [
+    589,
+    384,
+    255,
+    195,
+    176,
+    383,
+    589,
+    231
+   ],
+   "outputs": [
+    24,
+    24,
+    1,
+    42,
+    62,
+    24,
+    63,
+    40
+   ],
+   "optimized": {
+    "exact": true,
+    "differ": [],
+    "steps": 290,
+    "prefix_hit_tokens": 768,
+    "full_hits": 0
+   },
+   "ablation": {
+    "exact": true,
+    "differ": [],
+    "steps": 296,
+    "prefix_hit_tokens": 0,
+    "full_hits": 0
+   }
+  },
+  {
+   "trace": 5,
+   "kind": "pressure",
+   "release": "zero",
+   "requests": 5,
+   "prompt_lens": [
+    59,
+    20,
+    230,
+    53,
+    580
+   ],
+   "outputs": [
+    58,
+    52,
+    43,
+    23,
+    9
+   ],
+   "optimized": {
+    "exact": true,
+    "differ": [],
+    "steps": 190,
+    "prefix_hit_tokens": 0,
+    "full_hits": 0
+   },
+   "ablation": {
+    "exact": true,
+    "differ": [],
+    "steps": 190,
+    "prefix_hit_tokens": 0,
+    "full_hits": 0
+   }
+  },
+  {
+   "trace": 6,
+   "kind": "burst",
+   "release": "zero",
+   "requests": 15,
+   "prompt_lens": [
+    611,
+    228,
+    307,
+    402,
+    640,
+    512,
+    499,
+    402,
+    402,
+    696,
+    443,
+    443,
+    67,
+    127,
+    611
+   ],
+   "outputs": [
+    59,
+    35,
+    24,
+    32,
+    62,
+    39,
+    55,
+    49,
+    4,
+    2,
+    2,
+    40,
+    28,
+    39,
+    47
+   ],
+   "optimized": {
+    "exact": true,
+    "differ": [],
+    "steps": 545,
+    "prefix_hit_tokens": 1664,
+    "full_hits": 0
+   },
+   "ablation": {
+    "exact": true,
+    "differ": [],
+    "steps": 558,
+    "prefix_hit_tokens": 0,
+    "full_hits": 0
+   }
+  },
+  {
+   "trace": 7,
+   "kind": "pressure",
+   "release": "waves",
+   "requests": 16,
+   "prompt_lens": [
+    17,
+    47,
+    514,
+    32,
+    85,
+    85,
+    514,
+    696,
+    227,
+    768,
+    129,
+    767,
+    562,
+    716,
+    450,
+    661
+   ],
+   "outputs": [
+    55,
+    13,
+    45,
+    60,
+    15,
+    2,
+    39,
+    57,
+    23,
+    2,
+    49,
+    14,
+    2,
+    2,
+    2,
+    24
+   ],
+   "optimized": {
+    "exact": true,
+    "differ": [],
+    "steps": 444,
+    "prefix_hit_tokens": 256,
+    "full_hits": 0
+   },
+   "ablation": {
+    "exact": true,
+    "differ": [],
+    "steps": 446,
+    "prefix_hit_tokens": 0,
+    "full_hits": 0
+   }
+  },
+  {
+   "trace": 8,
+   "kind": "burst",
+   "release": "waves",
+   "requests": 11,
+   "prompt_lens": [
+    257,
+    257,
+    752,
+    576,
+    9,
+    372,
+    626,
+    431,
+    752,
+    306,
+    576
+   ],
+   "outputs": [
+    2,
+    40,
+    1,
+    25,
+    49,
+    45,
+    16,
+    2,
+    50,
+    2,
+    1
+   ],
+   "optimized": {
+    "exact": true,
+    "differ": [],
+    "steps": 252,
+    "prefix_hit_tokens": 1792,
+    "full_hits": 0
+   },
+   "ablation": {
+    "exact": true,
+    "differ": [],
+    "steps": 266,
+    "prefix_hit_tokens": 0,
+    "full_hits": 0
+   }
+  },
+  {
+   "trace": 9,
+   "kind": "pressure",
+   "release": "zero",
+   "requests": 6,
+   "prompt_lens": [
+    347,
+    760,
+    238,
+    349,
+    127,
+    127
+   ],
+   "outputs": [
+    21,
+    27,
+    47,
+    21,
+    2,
+    5
+   ],
+   "optimized": {
+    "exact": true,
+    "differ": [],
+    "steps": 133,
+    "prefix_hit_tokens": 0,
+    "full_hits": 0
+   },
+   "ablation": {
+    "exact": true,
+    "differ": [],
+    "steps": 133,
+    "prefix_hit_tokens": 0,
+    "full_hits": 0
+   }
+  },
+  {
+   "trace": 10,
+   "kind": "burst",
+   "release": "waves",
+   "requests": 9,
+   "prompt_lens": [
+    385,
+    401,
+    724,
+    385,
+    261,
+    335,
+    680,
+    429,
+    29
+   ],
+   "outputs": [
+    24,
+    34,
+    55,
+    33,
+    1,
+    20,
+    30,
+    24,
+    5
+   ],
+   "optimized": {
+    "exact": true,
+    "differ": [],
+    "steps": 246,
+    "prefix_hit_tokens": 768,
+    "full_hits": 0
+   },
+   "ablation": {
+    "exact": true,
+    "differ": [],
+    "steps": 252,
+    "prefix_hit_tokens": 0,
+    "full_hits": 0
+   }
+  },
+  {
+   "trace": 11,
+   "kind": "pressure",
+   "release": "zero",
+   "requests": 11,
+   "prompt_lens": [
+    256,
+    128,
+    355,
+    742,
+    256,
+    1,
+    256,
+    491,
+    256,
+    255,
+    491
+   ],
+   "outputs": [
+    19,
+    23,
+    53,
+    29,
+    40,
+    37,
+    39,
+    29,
+    42,
+    64,
+    13
+   ],
+   "optimized": {
+    "exact": true,
+    "differ": [],
+    "steps": 402,
+    "prefix_hit_tokens": 512,
+    "full_hits": 1
+   },
+   "ablation": {
+    "exact": true,
+    "differ": [],
+    "steps": 406,
+    "prefix_hit_tokens": 0,
+    "full_hits": 0
+   }
+  },
+  {
+   "trace": 12,
+   "kind": "burst",
+   "release": "waves",
+   "requests": 13,
+   "prompt_lens": [
+    127,
+    768,
+    107,
+    635,
+    749,
+    711,
+    255,
+    255,
+    711,
+    362,
+    1,
+    536,
+    711
+   ],
+   "outputs": [
+    13,
+    17,
+    32,
+    63,
+    34,
+    1,
+    45,
+    38,
+    45,
+    13,
+    58,
+    24,
+    24
+   ],
+   "optimized": {
+    "exact": true,
+    "differ": [],
+    "steps": 433,
+    "prefix_hit_tokens": 1408,
+    "full_hits": 0
+   },
+   "ablation": {
+    "exact": true,
+    "differ": [],
+    "steps": 444,
+    "prefix_hit_tokens": 0,
+    "full_hits": 0
+   }
+  },
+  {
+   "trace": 13,
+   "kind": "pressure",
+   "release": "zero",
+   "requests": 7,
+   "prompt_lens": [
+    152,
+    511,
+    121,
+    169,
+    256,
+    493,
+    256
+   ],
+   "outputs": [
+    48,
+    42,
+    22,
+    62,
+    1,
+    2,
+    1
+   ],
+   "optimized": {
+    "exact": true,
+    "differ": [],
+    "steps": 185,
+    "prefix_hit_tokens": 384,
+    "full_hits": 1
+   },
+   "ablation": {
+    "exact": true,
+    "differ": [],
+    "steps": 188,
+    "prefix_hit_tokens": 0,
+    "full_hits": 0
+   }
+  },
+  {
+   "trace": 14,
+   "kind": "burst",
+   "release": "spread",
+   "requests": 15,
+   "prompt_lens": [
+    544,
+    380,
+    507,
+    487,
+    487,
+    487,
+    468,
+    557,
+    476,
+    375,
+    487,
+    384,
+    557,
+    487,
+    747
+   ],
+   "outputs": [
+    9,
+    24,
+    47,
+    41,
+    6,
+    29,
+    52,
+    8,
+    1,
+    2,
+    47,
+    2,
+    50,
+    54,
+    47
+   ],
+   "optimized": {
+    "exact": true,
+    "differ": [],
+    "steps": 442,
+    "prefix_hit_tokens": 3072,
+    "full_hits": 0
+   },
+   "ablation": {
+    "exact": true,
+    "differ": [],
+    "steps": 466,
+    "prefix_hit_tokens": 0,
+    "full_hits": 0
+   }
+  },
+  {
+   "trace": 15,
+   "kind": "pressure",
+   "release": "spread",
+   "requests": 6,
+   "prompt_lens": [
+    252,
+    105,
+    350,
+    730,
+    385,
+    271
+   ],
+   "outputs": [
+    26,
+    16,
+    13,
+    36,
+    53,
+    22
+   ],
+   "optimized": {
+    "exact": true,
+    "differ": [],
+    "steps": 178,
+    "prefix_hit_tokens": 128,
+    "full_hits": 0
+   },
+   "ablation": {
+    "exact": true,
+    "differ": [],
+    "steps": 179,
+    "prefix_hit_tokens": 0,
+    "full_hits": 0
+   }
+  },
+  {
+   "trace": 16,
+   "kind": "burst",
+   "release": "zero",
+   "requests": 3,
+   "prompt_lens": [
+    647,
+    94,
+    53
+   ],
+   "outputs": [
+    37,
+    64,
+    39
+   ],
+   "optimized": {
+    "exact": true,
+    "differ": [],
+    "steps": 145,
+    "prefix_hit_tokens": 0,
+    "full_hits": 0
+   },
+   "ablation": {
+    "exact": true,
+    "differ": [],
+    "steps": 145,
+    "prefix_hit_tokens": 0,
+    "full_hits": 0
+   }
+  },
+  {
+   "trace": 17,
+   "kind": "pressure",
+   "release": "spread",
+   "requests": 6,
+   "prompt_lens": [
+    398,
+    84,
+    234,
+    79,
+    234,
+    384
+   ],
+   "outputs": [
+    15,
+    56,
+    21,
+    38,
+    55,
+    19
+   ],
+   "optimized": {
+    "exact": true,
+    "differ": [],
+    "steps": 210,
+    "prefix_hit_tokens": 128,
+    "full_hits": 0
+   },
+   "ablation": {
+    "exact": true,
+    "differ": [],
+    "steps": 211,
+    "prefix_hit_tokens": 0,
+    "full_hits": 0
+   }
+  },
+  {
+   "trace": 18,
+   "kind": "burst",
+   "release": "spread",
+   "requests": 11,
+   "prompt_lens": [
+    251,
+    768,
+    251,
+    628,
+    155,
+    511,
+    127,
+    376,
+    251,
+    251,
+    710
+   ],
+   "outputs": [
+    2,
+    64,
+    33,
+    54,
+    19,
+    20,
+    24,
+    24,
+    26,
+    19,
+    4
+   ],
+   "optimized": {
+    "exact": true,
+    "differ": [],
+    "steps": 305,
+    "prefix_hit_tokens": 1024,
+    "full_hits": 0
+   },
+   "ablation": {
+    "exact": true,
+    "differ": [],
+    "steps": 313,
+    "prefix_hit_tokens": 0,
+    "full_hits": 0
+   }
+  },
+  {
+   "trace": 19,
+   "kind": "pressure",
+   "release": "spread",
+   "requests": 14,
+   "prompt_lens": [
+    2,
+    244,
+    62,
+    768,
+    767,
+    649,
+    767,
+    2,
+    767,
+    128,
+    232,
+    767,
+    30,
+    607
+   ],
+   "outputs": [
+    56,
+    31,
+    21,
+    51,
+    30,
+    23,
+    1,
+    41,
+    58,
+    17,
+    57,
+    12,
+    57,
+    30
+   ],
+   "optimized": {
+    "exact": true,
+    "differ": [],
+    "steps": 502,
+    "prefix_hit_tokens": 2432,
+    "full_hits": 0
+   },
+   "ablation": {
+    "exact": true,
+    "differ": [],
+    "steps": 521,
+    "prefix_hit_tokens": 0,
+    "full_hits": 0
+   }
+  }
+ ]
+}

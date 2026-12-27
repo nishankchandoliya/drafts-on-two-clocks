@@ -11,14 +11,14 @@
   "attn_implementation": "sdpa",
   "fp16_reduced_precision_reduction": true
  },
- "time": "2026-12-26 16:21:18",
- "git_commit": "4a337eec048a19f22eaddbc94932907fa35ec2b5",
+ "time": "2026-12-27 03:14:20",
+ "git_commit": "c2388e8b0680eadf8d18b882d8d139be0cae9baa",
  "attention_function": "transformers.integrations.sdpa_attention.sdpa_attention_forward",
  "gpu_start": {
   "sm_mhz": "585",
   "mem_mhz": "5000",
-  "temp_c": "43",
-  "power_w": "26.93",
+  "temp_c": "46",
+  "power_w": "26.86",
   "pci_bus": "00000000:00:04.0"
  },
  "decode_steps": 2030,
@@ -222,35 +222,36 @@
  },
  "wall_ms": {
   "model": {
-   "p50": 39.546,
-   "p90": 41.214,
-   "min": 36.615,
+   "p50": 35.987,
+   "p90": 37.542,
+   "min": 34.385,
    "n": 2030
   },
   "graph": {
-   "p50": 18.894,
-   "p90": 21.922,
-   "min": 17.586,
+   "p50": 18.804,
+   "p90": 21.888,
+   "min": 17.431,
    "n": 2030
   },
   "model_minus_graph": {
-   "p50": 20.318,
-   "p90": 22.415,
-   "min": 14.144,
+   "p50": 16.93,
+   "p90": 18.702,
+   "min": 12.386,
    "n": 2030
   }
  },
  "graphs": true,
- "build_s": 0.58,
+ "build_s": 0.55,
+ "build_mib": 25.42,
  "diagnosis": null,
  "gpu_end": {
-  "sm_mhz": "1590",
+  "sm_mhz": "1545",
   "mem_mhz": "5000",
-  "temp_c": "77",
-  "power_w": "44.91",
+  "temp_c": "79",
+  "power_w": "43.62",
   "pci_bus": "00000000:00:04.0"
  },
- "seconds": 126.8,
+ "seconds": 119.0,
  "pass": true,
- "summary": "2030 decode steps, logits rows differ 0, kv tensors differ 0, tokens differ 0, rope rows differ 0; wall p50 model 39.546 ms, graph 18.894 ms"
+ "summary": "2030 decode steps, logits rows differ 0, kv tensors differ 0, tokens differ 0, rope rows differ 0; wall p50 model 35.987 ms, graph 18.804 ms; the graph build keeps 25.42 MiB"
 }

@@ -17,18 +17,32 @@ The judge calls `make_engine(context, variant)` from `submission.py` with `optim
 python bench/run_practice.py
 ```
 
-## Results so far
+## Results
 
-Measured on a Kaggle T4, median of 3 rounds, every token equal to the oracle (`results/runs/ablation_kaggle.json`):
+Measured on a free Colab T4 (2 CPUs) with `python bench/run_practice.py`: median of 3 rounds in a rotating order, min and max in brackets. Every token of every variant is equal to the oracle (`results/practice.json`, the same run is kept unchanged in `results/v1/`):
 
 | | Burst p95 TTFT | Pressure p95 worst gap |
 | --- | --- | --- |
-| baseline | 8225.0 ms | 327.9 ms |
-| ablation (graph decode, reference order) | 4926.2 ms (1.67x) | 192.7 ms (1.70x) |
+| baseline | 9379.2 ms [8793.4, 9672.2] | 465.5 ms [456.2, 489.8] |
+| optimized | 4060.2 ms [4039.0, 4814.9] (2.31x) | 206.0 ms [200.5, 206.3] (2.26x) |
+| ablation | 4910.7 ms [4774.4, 4975.8] (1.91x) | 216.7 ms [190.8, 243.1] (2.15x) |
 
-The baseline on a Colab T4 gives 9143.5 ms and 459.0 ms (`results/runs/baseline_colab.json`). Colab is the reported platform: same GPU, slower CPU, so the eager baseline is noticably slower there
+The optimized makespan is 50% of the baseline's on Burst and 56% on Pressure and its Pressure p95 TTFT is 54%, so both guards (at most 125%) pass easily. Peak memory goes from 3088 to 3170 MiB on Burst and from 3102 to 3276 MiB on Pressure because of the stored prefix blocks. Colab is the reported platform: same GPU as Kaggle but a slower CPU, so the eager baseline is slower there. An earlier Colab session gave 9143.5 ms and 459.0 ms for the baseline (`results/runs/baseline_colab.json`)
 
-Not measured yet: the simulator (`sim/sweep.py`, our engine code on a simulated clock) puts the optimized variant at 2.14x on Burst and 2.32x on Pressure on the Colab cost table, with the graph decode time borrowed from Kaggle (`results/sim/sweep_colab.json`). On the Kaggle table no single G gets both traces to 2x. The first full `results/practice.json` replaces these numbers
+What each part gives, from one round with the two dev settings on a Kaggle T4 (4 CPUs, `results/runs/switches_kaggle.json`, all exact):
+
+| | Burst p95 TTFT | Pressure p95 worst gap | Pressure p95 TTFT |
+| --- | --- | --- | --- |
+| optimized: scheduler and prefix cache | 3997.1 ms | 204.4 ms | 6340.8 ms |
+| `no-prefix`: scheduler only | 4810.5 ms | 206.2 ms | 6537.4 ms |
+| `no-sched`: prefix cache only | 4137.5 ms | 192.7 ms | 7147.1 ms |
+| ablation: neither | 4858.0 ms | 193.4 ms | 7400.5 ms |
+
+- Most of the Burst gain comes from the prefix cache. The four Burst prompts that repeat or extend earlier prompts are full hits: they get their first token when they are admitted and the trace needs 22 prefill chunks instead of 30
+- The scheduler cuts the Pressure TTFT but lets every gap grow close to G, so on this trace the reference order gives a slightly lower worst gap. Our gap stays near G on both machines while the baseline gap depends on the CPU. On Kaggle, where the baseline gap is 327.9 ms (`results/runs/ablation_kaggle.json`), the Pressure ratio is only 1.60x. A lower G is definately the next thing to measure
+- The slowest optimized Burst round on Colab (4814.9 ms) had two short stalls where 3 or 4 decodes in a row took 33 to 94 ms instead of about 20 ms. the scheduler takes the slowest of the last 8 forwards as its cost guess, so after a stall it held new requests back for a while. None of the 4088 decodes in the two Kaggle runs took over 30 ms
+- 20 synthetic traces with shared prefixes, near matches, identical prompts and outputs of 1 to 64 tokens are exact for both variants (`results/synthetic/check_kaggle.json`)
+- The graph decode is bit equal to `model(...)` over 2030 decode steps and takes 18.8 ms per step against 36.0 ms (p50 wall, `results/graph_bitwise_kaggle.json`)
 
 ## Setup
 
@@ -191,5 +205,7 @@ python -m pytest -q tests
 - `results/env/`: saved environment records
 - `results/oracle/`: oracle and baseline check on the public prompts
 - `results/runs/`: timed runs (raw results, meta files and engine traces)
+- `results/practice.json`: the latest full practice run, with its `_meta.json` and `_traces.jsonl`. `results/v1/` keeps the first one unchanged
+- `results/synthetic/`: the synthetic trace check
 - `results/sim/`: simulator checks and the G sweep
 - `tests/`: CPU tests with a tiny random Qwen2 and fake models (includes the kit's adapter canary)

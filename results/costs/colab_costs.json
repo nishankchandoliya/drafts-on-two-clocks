@@ -1459,5 +1459,372 @@
    }
   }
  },
- "run_s": 123.8
+ "run_s": 123.8,
+ "decode_paths": {
+  "time_utc": "2026-12-27 03:29:15",
+  "git_commit": "c2388e8b0680eadf8d18b882d8d139be0cae9baa",
+  "libs": {
+   "python": "3.13.18",
+   "torch": "2.12.0+cu126",
+   "transformers": "5.15.1",
+   "numpy": "2.4.6",
+   "matplotlib": "3.10.0",
+   "pytest": "9.2.0",
+   "torchvision": "0.27.0+cu126",
+   "accelerate": "1.16.0"
+  },
+  "repeat": 10,
+  "gpu_state_start": {
+   "sm_mhz": "960",
+   "mem_mhz": "5000",
+   "temp_c": "68",
+   "power_w": "30.10",
+   "pci_bus": "00000000:00:04.0"
+  },
+  "graphs": true,
+  "build_s": 0.67,
+  "model": [
+   {
+    "kv": 1,
+    "host_ms": 55.1819,
+    "wall_ms": 58.4313,
+    "wall_min_ms": 41.547,
+    "gpu_ms": 18.729,
+    "queue_ms_under_sleep": 161.5529,
+    "sleep_ms": 139.0848
+   },
+   {
+    "kv": 32,
+    "host_ms": 38.1424,
+    "wall_ms": 40.3362,
+    "wall_min_ms": 38.5069,
+    "gpu_ms": 16.9251,
+    "queue_ms_under_sleep": 140.0819,
+    "sleep_ms": 126.3059
+   },
+   {
+    "kv": 128,
+    "host_ms": 36.2844,
+    "wall_ms": 38.4855,
+    "wall_min_ms": 37.1067,
+    "gpu_ms": 17.2136,
+    "queue_ms_under_sleep": 142.1159,
+    "sleep_ms": 128.8109
+   },
+   {
+    "kv": 256,
+    "host_ms": 36.1119,
+    "wall_ms": 38.3083,
+    "wall_min_ms": 36.9439,
+    "gpu_ms": 17.5696,
+    "queue_ms_under_sleep": 139.3187,
+    "sleep_ms": 125.8004
+   },
+   {
+    "kv": 384,
+    "host_ms": 63.587,
+    "wall_ms": 65.7673,
+    "wall_min_ms": 50.8836,
+    "gpu_ms": 19.0054,
+    "queue_ms_under_sleep": 145.2408,
+    "sleep_ms": 127.6587
+   },
+   {
+    "kv": 512,
+    "host_ms": 54.6661,
+    "wall_ms": 56.8416,
+    "wall_min_ms": 39.5811,
+    "gpu_ms": 19.1573,
+    "queue_ms_under_sleep": 140.9549,
+    "sleep_ms": 127.6617
+   },
+   {
+    "kv": 640,
+    "host_ms": 37.3494,
+    "wall_ms": 39.5443,
+    "wall_min_ms": 38.6022,
+    "gpu_ms": 19.8718,
+    "queue_ms_under_sleep": 139.6834,
+    "sleep_ms": 125.8024
+   },
+   {
+    "kv": 768,
+    "host_ms": 37.3648,
+    "wall_ms": 39.56,
+    "wall_min_ms": 38.5529,
+    "gpu_ms": 20.6671,
+    "queue_ms_under_sleep": 145.3346,
+    "sleep_ms": 131.1346
+   },
+   {
+    "kv": 831,
+    "host_ms": 38.3404,
+    "wall_ms": 40.5354,
+    "wall_min_ms": 38.0101,
+    "gpu_ms": 21.0162,
+    "queue_ms_under_sleep": 143.3488,
+    "sleep_ms": 130.0421
+   }
+  ],
+  "lean": [
+   {
+    "kv": 1,
+    "host_ms": 35.8681,
+    "wall_ms": 38.1265,
+    "wall_min_ms": 37.51,
+    "gpu_ms": 39.4337,
+    "queue_ms_under_sleep": 162.945,
+    "sleep_ms": 125.8018
+   },
+   {
+    "kv": 32,
+    "host_ms": 35.6606,
+    "wall_ms": 37.902,
+    "wall_min_ms": 36.1936,
+    "gpu_ms": 39.8264,
+    "queue_ms_under_sleep": 163.3404,
+    "sleep_ms": 125.8016
+   },
+   {
+    "kv": 128,
+    "host_ms": 35.3341,
+    "wall_ms": 37.575,
+    "wall_min_ms": 36.3531,
+    "gpu_ms": 38.713,
+    "queue_ms_under_sleep": 162.2705,
+    "sleep_ms": 125.8012
+   },
+   {
+    "kv": 256,
+    "host_ms": 34.483,
+    "wall_ms": 36.7792,
+    "wall_min_ms": 35.91,
+    "gpu_ms": 41.9598,
+    "queue_ms_under_sleep": 165.5125,
+    "sleep_ms": 125.8016
+   },
+   {
+    "kv": 384,
+    "host_ms": 47.4582,
+    "wall_ms": 49.6635,
+    "wall_min_ms": 46.5896,
+    "gpu_ms": 53.8849,
+    "queue_ms_under_sleep": 177.45,
+    "sleep_ms": 125.8066
+   },
+   {
+    "kv": 512,
+    "host_ms": 36.0409,
+    "wall_ms": 38.3097,
+    "wall_min_ms": 36.3623,
+    "gpu_ms": 38.6297,
+    "queue_ms_under_sleep": 163.3595,
+    "sleep_ms": 125.8025
+   },
+   {
+    "kv": 640,
+    "host_ms": 34.0578,
+    "wall_ms": 36.3151,
+    "wall_min_ms": 35.7197,
+    "gpu_ms": 38.0621,
+    "queue_ms_under_sleep": 161.6104,
+    "sleep_ms": 125.8015
+   },
+   {
+    "kv": 768,
+    "host_ms": 35.0479,
+    "wall_ms": 37.3138,
+    "wall_min_ms": 36.7922,
+    "gpu_ms": 37.9909,
+    "queue_ms_under_sleep": 163.2834,
+    "sleep_ms": 127.6557
+   },
+   {
+    "kv": 831,
+    "host_ms": 35.3629,
+    "wall_ms": 37.6218,
+    "wall_min_ms": 36.7508,
+    "gpu_ms": 38.3071,
+    "queue_ms_under_sleep": 165.4957,
+    "sleep_ms": 126.4575
+   }
+  ],
+  "graph": [
+   {
+    "kv": 1,
+    "host_ms": 11.7966,
+    "wall_ms": 18.4166,
+    "wall_min_ms": 17.7903,
+    "gpu_ms": 16.997,
+    "queue_ms_under_sleep": 12.2994,
+    "sleep_ms": 128.7223
+   },
+   {
+    "kv": 32,
+    "host_ms": 12.8745,
+    "wall_ms": 18.7295,
+    "wall_min_ms": 18.0909,
+    "gpu_ms": 17.256,
+    "queue_ms_under_sleep": 12.9325,
+    "sleep_ms": 130.3333
+   },
+   {
+    "kv": 128,
+    "host_ms": 11.6304,
+    "wall_ms": 18.9108,
+    "wall_min_ms": 18.2351,
+    "gpu_ms": 17.5526,
+    "queue_ms_under_sleep": 12.8952,
+    "sleep_ms": 131.2737
+   },
+   {
+    "kv": 256,
+    "host_ms": 12.0147,
+    "wall_ms": 19.5138,
+    "wall_min_ms": 18.8594,
+    "gpu_ms": 17.9241,
+    "queue_ms_under_sleep": 12.7743,
+    "sleep_ms": 129.7437
+   },
+   {
+    "kv": 384,
+    "host_ms": 15.226,
+    "wall_ms": 20.3965,
+    "wall_min_ms": 19.5777,
+    "gpu_ms": 18.7462,
+    "queue_ms_under_sleep": 15.4565,
+    "sleep_ms": 131.7348
+   },
+   {
+    "kv": 512,
+    "host_ms": 12.3117,
+    "wall_ms": 21.0999,
+    "wall_min_ms": 20.6138,
+    "gpu_ms": 19.4682,
+    "queue_ms_under_sleep": 12.3569,
+    "sleep_ms": 130.2549
+   },
+   {
+    "kv": 640,
+    "host_ms": 12.2217,
+    "wall_ms": 21.8988,
+    "wall_min_ms": 21.2834,
+    "gpu_ms": 20.2035,
+    "queue_ms_under_sleep": 12.4846,
+    "sleep_ms": 131.0554
+   },
+   {
+    "kv": 768,
+    "host_ms": 11.9263,
+    "wall_ms": 22.6339,
+    "wall_min_ms": 21.9115,
+    "gpu_ms": 20.9307,
+    "queue_ms_under_sleep": 12.4485,
+    "sleep_ms": 132.3847
+   },
+   {
+    "kv": 831,
+    "host_ms": 11.9937,
+    "wall_ms": 23.0173,
+    "wall_min_ms": 22.5274,
+    "gpu_ms": 21.2972,
+    "queue_ms_under_sleep": 16.3789,
+    "sleep_ms": 132.8886
+   }
+  ],
+  "profile_graph_kv384": {
+   "no_profiler": {
+    "host_ms": 15.4129,
+    "wall_ms": 20.8469,
+    "wall_min_ms": 20.5309,
+    "gpu_ms": 18.7548,
+    "queue_ms_under_sleep": 18.5666,
+    "sleep_ms": 133.0319
+   },
+   "spread": {
+    "kernels_per_forward": 1581.0,
+    "kernel_ms_per_forward": 18.4557,
+    "top_kernels_ms": [
+     [
+      "void gemv2T_kernel_val<int, int, __half, __half, __half, float, 128, 16, 4, 4, f",
+      7.9329
+     ],
+     [
+      "std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, __half, _",
+      3.4667
+     ],
+     [
+      "std::enable_if<true, void>::type internal::gemvx::kernel<int, int, __half, __hal",
+      2.2404
+     ],
+     [
+      "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<a",
+      0.6897
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::AUnaryFunctor<floa",
+      0.6063
+     ],
+     [
+      "void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_nocast<a",
+      0.5098
+     ],
+     [
+      "std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, float, fl",
+      0.476
+     ],
+     [
+      "void at::native::(anonymous namespace)::CatArrayBatchedCopy<at::native::(anonymo",
+      0.4753
+     ]
+    ]
+   },
+   "packed": {
+    "kernels_per_forward": 1581.0,
+    "kernel_ms_per_forward": 18.564,
+    "top_kernels_ms": [
+     [
+      "void gemv2T_kernel_val<int, int, __half, __half, __half, float, 128, 16, 4, 4, f",
+      7.9462
+     ],
+     [
+      "std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, __half, _",
+      3.4781
+     ],
+     [
+      "std::enable_if<true, void>::type internal::gemvx::kernel<int, int, __half, __hal",
+      2.2414
+     ],
+     [
+      "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<a",
+      0.704
+     ],
+     [
+      "void at::native::vectorized_elementwise_kernel<4, at::native::AUnaryFunctor<floa",
+      0.6035
+     ],
+     [
+      "void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_nocast<a",
+      0.5202
+     ],
+     [
+      "void at::native::(anonymous namespace)::CatArrayBatchedCopy<at::native::(anonymo",
+      0.4857
+     ],
+     [
+      "std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, float, fl",
+      0.4842
+     ]
+    ]
+   }
+  },
+  "gpu_state_end": {
+   "sm_mhz": "1590",
+   "mem_mhz": "5000",
+   "temp_c": "78",
+   "power_w": "41.97",
+   "pci_bus": "00000000:00:04.0"
+  },
+  "run_s": 30.5
+ }
 }
