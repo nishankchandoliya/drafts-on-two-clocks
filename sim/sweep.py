@@ -4,12 +4,12 @@
   python sim/sweep.py --costs results/costs/colab_costs.json --decode-from results/costs/kaggle_costs.json --baseline results/runs/baseline_colab.json
 
 Every point runs our engine (simulate_engine in sim/sim.py) on both public traces: TwoClockPolicy at
-each G of the grid and the baseline order (the ablation), each with and without the prefix cache.
+each G of the grid and the baseline order (`v1-ablation`), each with and without the prefix cache.
 A point runs --seeds times with forward noise, the measured / table time of every forward in the
 ablation traces from the T4. each trace gets the noise of the other trace, so it stays out of sample
 
 ratio = measured baseline median / simulated median, the same ratio the score uses (full points at 2x).
-G is picked on the optimized setup (prefix cache on) by the worst seed: the G whose lower worst ratio of
+G is picked with the prefix cache on by the worst seed: the G whose lower worst ratio of
 the two traces is highest, the lower median ratio breaks ties
 
 With --chunks (the result file of audit/lean_bitwise.py --chunks) full chunks cost what they take as graphs
@@ -114,7 +114,7 @@ def main():
                   f"(worst {p['burst']['worst_ratio']:.2f})  pressure {p['pressure']['ratio']:.2f}x "
                   f"(worst {p['pressure']['worst_ratio']:.2f})", flush=True)
 
-    # the pick: optimized setup only, worst seed first
+    # the pick: only with the prefix cache, worst seed first
     opt = [p for p in points if p["policy"] == "two-clock" and p["prefix"]]
     best = max(opt, key=lambda p: (min(p[w]["worst_ratio"] for w in WORKLOADS), min(p[w]["ratio"] for w in WORKLOADS)))
     res = {"costs": Path(args.costs).name, "decode_from": Path(args.decode_from or args.costs).name,

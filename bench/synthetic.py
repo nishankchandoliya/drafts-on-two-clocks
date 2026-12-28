@@ -1,7 +1,7 @@
 """Quick synthetic traces: our variants against the oracle on traces we make up
 
   python bench/synthetic.py                  # 20 traces, both variants, writes results/synthetic/check_<place>.json
-  python bench/synthetic.py --n 5 --variants optimized,no-prefix,no-sched,ablation
+  python bench/synthetic.py --n 5 --variants optimized,v1,no-prefix,ablation
 
 The traces stay inside the envelope of the brief (a bigger generator with every edge case comes
 later): burst traces with 1 to 16 requests, pressure traces with exactly 4 steady streams and 1 to 12

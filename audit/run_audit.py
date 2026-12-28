@@ -25,7 +25,7 @@ from bench.run_practice import git_commit
 TESTS = {"T1": "t1_determinism", "T2": "t2_lm_head", "T3": "t3_forward_args", "T4": "t4_graphs", "T5": "t5_kv_layout",
          "T6": "t6_batch_rows", "T7": "t7_mixed_rows", "T8": "t8_chunk_size", "T9": "t9_verify", "T10": "t10_margins",
          "T11": "t11_padded_rows"}
-FINDING = {"T2", "T3", "T6", "T7", "T8", "T9", "T11"}  # here a difference is a finding to act on, not a bug
+FINDING = {"T2", "T3", "T6", "T7", "T8", "T9"}  # here a difference is a finding to act on, not a bug
 
 
 def main():
@@ -47,6 +47,7 @@ def main():
                                        "git_commit": git_commit()})
     rec["prompts"] = {r["request_id"]: [len(r["prompt_ids"]), r["output_tokens"]] for r in reqs}
 
+    failed = []
     for name in args.tests.split(","):
         mod = importlib.import_module(f"audit.{TESTS[name]}")
         t0 = time.perf_counter()
@@ -64,8 +65,10 @@ def main():
             flag = {True: "SAME", False: "DIFF", None: "PART"}[res.get("pass")]
         else:
             flag = {True: "PASS", False: "FAIL", None: "PART"}[res.get("pass")]
+        failed += [name] * (flag == "FAIL")
         print(f"{name} {flag:4s} {res['seconds']:6.1f} s  {res['summary']}", flush=True)
     print("wrote", out)
+    sys.exit(1 if failed else 0)
 
 
 if __name__ == "__main__":

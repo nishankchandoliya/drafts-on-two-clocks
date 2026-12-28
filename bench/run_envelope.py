@@ -4,8 +4,9 @@
   python bench/run_envelope.py --n 0 --variants optimized,ablation --out results/robustness/worst_kaggle.json
   python bench/run_envelope.py --no-worst --public --variants baseline,optimized,batched,mixed --out results/partb/traces_kaggle.json
 
---variants takes every name engine/config.py knows. batched and mixed change bits (class G), so their wrong
-tokens are counted and cost points in the summary but do not fail the run. Everything else still does
+--variants takes every name engine/config.py knows. batched, mixed, lookup and draft change bits (class G), also
+under the guard, so their wrong tokens are counted and cost points in the summary but do not fail the
+run. Everything else still does
 
 Every trace goes through the practice driver once per variant (the order rotates). After each replay
 problems() looks at the recorded times and tokens again, on its own, so it does not trust the driver's
@@ -36,11 +37,12 @@ from bench.env_check import load_inputs, where
 from bench.envelope import EOS, coverage, make_traces, worst_traces
 from bench.metrics import latency_points, trial_metrics
 from bench.run_practice import git_commit, make_factories, timed_replay, to_trial
-from engine.config import setting
+from engine.config import same_bits, setting
 from reference.oracle import oracle_tokens
 
 KEY = {"burst": "ttft_p95", "pressure": "gap_p95"}  # the scored metric of each kind
 HELD_MIB = 1.0  # how much the memory held between two replays may move
+COUNTS = ("guard_events", "replay_forwards", "guard_checked", "guard_slips", "drafted", "accepted", "twin_hits")
 
 
 def wrong_tokens(res, want):
@@ -81,7 +83,7 @@ def digest(reqs):
     return hashlib.sha1(json.dumps(reqs, sort_keys=True).encode()).hexdigest()[:12]
 
 def changes_bits(v):
-    return v != "baseline" and bool(setting(v)["batched"] or setting(v)["mixed"])
+    return v != "baseline" and not same_bits(setting(v))
 
 
 def run_trace(model, tr, factories, device, vocab, shift=0, eos=EOS):
@@ -110,7 +112,11 @@ def run_trace(model, tr, factories, device, vocab, shift=0, eos=EOS):
         x.update({a: round(b, 2) for a, b in trial_metrics(to_trial(res, peak), steady).items()})
         x["max_step_ms"] = round(max(b - a for a, b, _, _ in res["steps"]), 2)
         if res["trace"] is not None:
-            x.update({a: res["trace"].counts[a] for a in ("prefix_hit_tokens", "full_hits")})
+            c = res["trace"].counts
+            x.update({a: c[a] for a in ("prefix_hit_tokens", "full_hits")})
+            x.update({a: c[a] for a in COUNTS if a in c}, forwards=res["trace"].summary()["forwards"])
+            if res["trace"].events:
+                x["guard"] = res["trace"].events
         x["gpu"] = [before, after]
         del res
         x["held_mib"] = round(held_mib(), 2)
@@ -153,6 +159,7 @@ def finish(rows, variants):
         if done:
             s.update(slowest_ms=max(x["end_ms"] for x in done), least_headroom=min(x["headroom"] for x in done),
                      peak_mib=max(x["peak_mib"] for x in done))
+            s.update({a: sum(x.get(a, 0) for x in done) for a in COUNTS if any(a in x for x in done)})
         if v != "baseline" and "baseline" in variants:
             s["points"] = points(rows, v)
             for kind, key in KEY.items():

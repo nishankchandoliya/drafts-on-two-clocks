@@ -2,7 +2,7 @@
 
   python bench/run_practice.py                      # all variants, writes results/practice.json
   python bench/run_practice.py --variants baseline --out results/runs/baseline_kaggle.json
-  python bench/run_practice.py --variants optimized,no-prefix,no-sched,ablation --rounds 1 --out results/runs/switches_kaggle.json
+  python bench/run_practice.py --variants v1,no-prefix,no-sched,v1-ablation --rounds 1 --out results/runs/switches_kaggle.json
 
 - the model is loaded once. in each of the 3 rounds the variants run in a rotating
   order on each workload, so heat and clock drops do not favour one of them

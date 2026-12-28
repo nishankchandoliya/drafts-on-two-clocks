@@ -2,7 +2,7 @@
 
   python audit/lean_bitwise.py                 # T4, writes results/lean_bitwise_<place>.json
   python audit/lean_bitwise.py --graphs        # the same with CUDA graphs, results/graph_bitwise_<place>.json
-  python audit/lean_bitwise.py --chunks        # full prefill chunks as CUDA graphs, results/chunk_bitwise_<place>.json
+  python audit/lean_bitwise.py --chunks        # prefill chunks as CUDA graphs, results/chunk_bitwise_<place>.json
   python audit/lean_bitwise.py --device cpu --dtype float32 --quick --steps 4   # dry run
 
 Each prompt (the public ones without exact repeats plus the synthetic ones from
@@ -21,11 +21,12 @@ graphs). If a row differs, the step is done again eagerly from the same cache an
 compared with the graph buffers layer by layer, so the result file names the first
 part that differs
 
---chunks tests the graph prefill of engine/executor.py. Every full 128-token chunk of the prompts runs
-through model(...) on one cache and through the graphs on another one. All 128 logits rows and the keys
-and values of every layer must have the same bits. 20 more random prompts of 768 tokens give every past
-length from 0 to 640 often enough. After each prompt a few decode steps follow on both caches, with the
-graph decode on the second one, because both kinds of graphs share one memory pool
+--chunks tests the graph prefill of engine/executor.py. Every chunk of the prompts runs through model(...)
+on one cache and through the graphs on another one. All 128 logits rows of a full chunk, the last row of a
+shorter one and the keys and values of every layer must have the same bits. 20 more random prompts of 768
+tokens give every past length from 0 to 640 often enough and 40 of random length give the short chunks. After each
+prompt a few decode steps follow on both caches, with the graph decode on the second one, because
+all graphs share one memory pool
 """
 import argparse
 import copy
@@ -46,7 +47,7 @@ from transformers.models.qwen2.modeling_qwen2 import eager_attention_forward
 from audit.common import add, add_args, compare, env_record, load_model, prompts, tally
 from bench.env_check import where
 from bench.run_practice import git_commit, gpu_state
-from engine.executor import GraphExecutor, chunk_mask
+from engine.executor import GraphExecutor, chunk_mask, rows_for
 from engine.lean import Lean, hf_attention, part_a, part_b
 from reference.oracle import CHUNK, decode_one, new_cache, pick, prefill_chunk
 
@@ -165,27 +166,26 @@ def run_chunks(model, reqs, device, steps=5, extra=20):
     on_gpu = torch.cuda.is_available()
     sync(device)
     mem0, t0 = torch.cuda.memory_allocated() if on_gpu else 0, time.perf_counter()
-    chain = ex.build_chunk()
+    bad = sorted(ex.build_chunks())  # includes its own quick check of every chain
     sync(device)
     build_s = time.perf_counter() - t0
     build_mib = round((torch.cuda.memory_allocated() - mem0) / 2**20, 2) if on_gpu else None
 
     rng = random.Random(7)
     top = min(model.config.vocab_size, 151643)
-    reqs = reqs + [{"request_id": f"r{i}", "prompt_ids": [rng.randrange(top) for _ in range(768)]} for i in range(extra)]
-    chunks, after, kv = tally(), tally(), tally()
-    wall, diag, tokens_differ = {}, None, 0
+    sizes = [768] * extra + [rng.randrange(1, 768) for _ in range(2 * extra)]
+    reqs = reqs + [{"request_id": f"r{i}", "prompt_ids": [rng.randrange(top) for _ in range(n)]} for i, n in enumerate(sizes)]
+    chunks, short, after, kv = tally(), tally(), tally(), tally()
+    wall, small, diag, tokens_differ = {}, {}, None, 0
     for r in reqs:
         rid = r["request_id"]
         ids = torch.tensor(r["prompt_ids"], dtype=torch.long, device=device)
         c1, c2 = new_cache(model), new_cache(model)
         for s in range(0, len(ids), CHUNK):
             piece = ids[s:s + CHUNK]
-            if len(piece) < CHUNK:  # both through the model, but the second one on the KV of the graphs
-                row, row2 = prefill_chunk(model, c1, piece), prefill_chunk(model, c2, piece)
-                add(after, compare(row, row2), f"{rid} last chunk")
-                continue
-            t = wall.setdefault(s, {"model": [], "graph": []})
+            full = len(piece) == CHUNK
+            t = (wall.setdefault(s, {"model": [], "graph": []}) if full
+                 else small.setdefault(rows_for(len(piece)), {"model": [], "graph": []}))
             for name in (("model", "graph") if chunks["compared"] % 2 == 0 else ("graph", "model")):
                 sync(device)
                 t0 = time.perf_counter()
@@ -197,8 +197,12 @@ def run_chunks(model, reqs, device, steps=5, extra=20):
                 t[name].append((time.perf_counter() - t0) * 1e3)
             row = want[0, -1]
             tokens_differ += pick(row) != pick(row2)
-            if not add(chunks, compare(want, chain.logits), f"{rid} chunk {s // CHUNK}") and diag is None:
-                diag = {"where": f"{rid} chunk {s // CHUNK}", "differs": diagnose(model, chain, c2, piece)}
+            if not full:
+                add(short, compare(row, row2), f"{rid} chunk {s // CHUNK} with {len(piece)} tokens")
+                continue
+            same = add(chunks, compare(want, ex.chunks[CHUNK].logits), f"{rid} chunk {s // CHUNK}")
+            if not same and diag is None and CHUNK not in ex.bad:
+                diag = {"where": f"{rid} chunk {s // CHUNK}", "differs": diagnose(model, ex.chunks[CHUNK], c2, piece)}
         tok = pick(row)
         for i in range(steps):  #decode graphs right after the chunk graphs
             row = decode_one(model, c1, tok, device)
@@ -208,10 +212,11 @@ def run_chunks(model, reqs, device, steps=5, extra=20):
             add(kv, compare(a.keys, b.keys), f"{rid} layer {li} keys")
             add(kv, compare(a.values, b.values), f"{rid} layer {li} values")
     # what the simulator reads for a chunk through the graphs (engine/costs.py)
-    costs = [{"past": p, "wall_ms": ms(t["graph"])["p50"]} for p, t in sorted(wall.items())]
-    return {"chunks": chunks, "rows": chunks["compared"] * CHUNK, "after": after, "kv_cache": kv, "tokens_differ": tokens_differ,
-            "wall_ms": {p: {k: ms(v) for k, v in t.items()} for p, t in sorted(wall.items())}, "costs": costs,
-            "graphs": ex.graphs, "build_s": round(build_s, 2), "build_mib": build_mib, "diagnosis": diag}
+    p50 = lambda key, d: [{key: k, "wall_ms": ms(t["graph"])["p50"]} for k, t in sorted(d.items())]
+    table = lambda d: {k: {a: ms(v) for a, v in t.items()} for k, t in sorted(d.items())}
+    return {"chunks": chunks, "short_chunks": short, "rows": chunks["compared"] * CHUNK, "after": after, "kv_cache": kv,
+            "tokens_differ": tokens_differ, "bad_chains": bad, "wall_ms": table(wall), "short_wall_ms": table(small),
+            "costs": p50("past", wall), "short_costs": p50("rows", small), "graphs": ex.graphs, "build_s": round(build_s, 2), "build_mib": build_mib, "diagnosis": diag}
 
 
 def main():
@@ -236,13 +241,18 @@ def main():
     if args.chunks:
         rec.update(run_chunks(model, reqs, args.device, extra=2 if args.quick else 20))
         rec["gpu_end"], rec["seconds"] = gpu_state(), round(time.perf_counter() - t0, 1)
-        rec["pass"] = not any(rec[k]["unequal"] for k in ("chunks", "after", "kv_cache")) and rec["tokens_differ"] == 0
+        rec["pass"] = (not any(rec[k]["unequal"] for k in ("chunks", "short_chunks", "after", "kv_cache"))
+                       and rec["tokens_differ"] == 0 and not rec["bad_chains"])
         out.write_text(json.dumps(rec, indent=1) + "\n", encoding="utf-8")
         print("PASS" if rec["pass"] else "FAIL", f"{rec['chunks']['compared']} full chunks ({rec['rows']} logits rows), chunks that differ "
-              f"{rec['chunks']['unequal']}, rows after them {rec['after']['unequal']} of {rec['after']['compared']}, kv tensors "
+              f"{rec['chunks']['unequal']}, short chunks {rec['short_chunks']['unequal']} of {rec['short_chunks']['compared']}, rows after them {rec['after']['unequal']} of {rec['after']['compared']}, kv tensors "
               f"{rec['kv_cache']['unequal']} of {rec['kv_cache']['compared']}; the chunk graphs keep {rec['build_mib']} MiB, built in {rec['build_s']} s")
         for past, t in rec["wall_ms"].items():
             print(f"  past {past:3d}: wall p50 model {t['model']['p50']:.2f} ms, graph {t['graph']['p50']:.2f} ms ({t['graph']['n']} chunks)")
+        for R, t in rec["short_wall_ms"].items():
+            print(f"  {R:3d} rows: wall p50 model {t['model']['p50']:.2f} ms, graph {t['graph']['p50']:.2f} ms ({t['graph']['n']} chunks)")
+        if rec["bad_chains"]:
+            print("chains that failed the check at the start:", rec["bad_chains"])
         if rec["diagnosis"]:
             print("first difference at", rec["diagnosis"]["where"], rec["diagnosis"]["differs"][:3])
         print("wrote", out)

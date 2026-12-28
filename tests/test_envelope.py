@@ -120,7 +120,7 @@ def test_failed_replay_is_reported():
     assert not s["ok"] and s["optimized"]["points"]["total"] == 0
 
 def test_simulated_envelope():
-    names = ["optimized", "ablation", "optimized+g60+n20+med"]
+    names = ["v1", "v1-ablation", "v1+g60+n20+med"]
     envelope_sim.setup(names, None)
     traces = make_traces(12, 8, envelope_sim.VOCAB, eos=0)
     small = sorted(traces, key=lambda t: sum(len(r["prompt_ids"]) + 128 * r["output_tokens"] for r in t["requests"]))[:4]
@@ -131,31 +131,33 @@ def test_simulated_envelope():
         assert row["times"]["baseline"]["end_ms"] < 90000 and sum(row["reasons"].values()) > 0
 
 def test_simulated_chunk_graphs(tmp_path):
-    # the simulator reads the chunk times from the bit test file: only full chunks get cheaper
+    # the simulator reads the chunk times from the bit test file. +chunks: only full chunks get cheaper
     f = tmp_path / "chunks.json"
-    f.write_text(json.dumps({"costs": [{"past": p, "wall_ms": 20 + p / 128} for p in range(0, 768, 128)]}))
+    f.write_text(json.dumps({"costs": [{"past": p, "wall_ms": 20 + p / 128} for p in range(0, 768, 128)],
+                             "short_costs": [{"rows": R, "wall_ms": 15 + R / 100} for R in (1, 50, 100)]}))
     envelope_sim.setup(["no-sched+chunks"], None, f)
     c = envelope_sim.W["graph"]
     assert c.full_chunk(256) == 22 and c.full_chunk(900) == 25 and c.chunk(128, 256) > 35
     ids = [[(7 * i + j) % 256 for i in range(n)] for j, n in enumerate((300, 256))]
     reqs = [dict(request_id=f"r{j}", arrival_ms=0, prompt_ids=p, output_tokens=2, steady=False) for j, p in enumerate(ids)]
     t = {}
-    for v in ("no-sched", "no-sched+chunks"):
+    for v in ("no-sched", "no-sched+chunks", "optimized"):
         kw = dict(envelope_sim.engine_args(v), noise=None)
         _, res, eng = envelope_sim.simulate_engine(c, reqs, False, make_ex=envelope_sim.TinyExecutor, **kw)
         assert res["tokens"] == oracle_tokens(envelope_sim.TinyExecutor.model, reqs, "cpu")
         t[v] = [x[3] for x in eng.ex.calls if x[1] == 128], [x[3] for x in eng.ex.calls if x[1] == 44]
     assert t["no-sched+chunks"][0] == [20, 21, 20, 21] and min(t["no-sched"][0]) > 35
     assert t["no-sched"][1] == t["no-sched+chunks"][1] == [c.chunk(44, 256)]
+    assert t["optimized"] == (t["no-sched+chunks"][0], [15.5])  # 44 tokens in the graphs with 50 rows
     row = envelope_sim.one(make_traces(1, 8, envelope_sim.VOCAB, eos=0)[0])
     assert row["problems"] == [] and set(row["score"]) == {"no-sched+chunks"}
 
 
 def test_ablation_settings():
     assert all(setting(v)["gap_ms"] == g for g, v in run_ablations.SWEEP.items())
-    for names in (run_ablations.SETTINGS, run_ablations.CHUNKS):
+    for names in (run_ablations.SETTINGS, run_ablations.CHUNKS, run_ablations.ENGINE):
         assert names[0] == "baseline" and len(set(names)) == len(names) and all(setting(v) for v in names[1:])
-    assert [setting(v)["chunk_graphs"] for v in run_ablations.CHUNKS[1:]] == [False] * 2 + [True] * 7
+    assert [setting(v)["chunk_graphs"] for v in run_ablations.CHUNKS[1:]] == [False] * 2 + ["full"] * 7
 
 
 def test_timeline_finds_the_scored_gap():

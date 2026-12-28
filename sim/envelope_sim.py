@@ -1,12 +1,12 @@
 """Many traces over the whole envelope on the simulated clock (CPU)
 
   python sim/envelope_sim.py                  # 240 traces and the 3 worst cases
-  python sim/envelope_sim.py --settings optimized,no-sched,optimized+g180   # names from engine/config.py
+  python sim/envelope_sim.py --settings v1,no-sched,v1+g180   # names from engine/config.py
   python sim/envelope_sim.py --settings batched,batched+g100,mixed --out results/partb/envelope_sim.json
-  python sim/envelope_sim.py --settings optimized+chunks,no-sched+chunks --out results/robustness/chunks_sim.json
+  python sim/envelope_sim.py --settings v1+chunks,no-sched+chunks --out results/robustness/chunks_sim.json
 
 The third reads the measured cost of batched and mixed forwards from --bits (audit/batch_bits.py), the last
-one the time of a full chunk through the graphs from --chunks (audit/lean_bitwise.py --chunks)
+one the time of the chunks through the graphs from --chunks (audit/lean_bitwise.py --chunks)
 
 Two checks per trace:
 - logic: the engine runs a tiny random Qwen2 while the clock moves by the T4 cost table. So the order of
@@ -36,7 +36,7 @@ from bench.env_check import load_inputs
 from bench.envelope import coverage, make_traces, worst_traces
 from bench.metrics import WORKLOADS, latency_points, summary, trial_metrics
 from bench.run_envelope import KEY, problems
-from engine.config import setting
+from engine.config import same_bits, setting
 from engine.costs import Costs
 from engine.executor import EagerExecutor
 from engine.kvcache import PrefixCache
@@ -49,7 +49,7 @@ COSTS = ROOT / "results" / "costs" / "colab_costs.json"
 RUNS = ROOT / "results" / "runs"
 HIT_MS = 1.5  # one block copied from the prefix cache, median of the Colab practice traces
 VOCAB = 256
-SETTINGS = "optimized,ablation,no-sched,optimized+g60+n20+med"
+SETTINGS = "v1,v1-ablation,no-sched,v1+g60+n20+med"
 
 
 class TinyExecutor(SimExecutor):
@@ -96,7 +96,8 @@ def setup(names, bits, chunks=None):
     if any(setting(v)["batched"] or setting(v)["mixed"] for v in names):
         graph.rec["partb"] = json.loads(Path(bits).read_text())["costs"]
     if any(setting(v)["chunk_graphs"] for v in names):
-        graph.rec["chunk_graphs"] = json.loads(Path(chunks).read_text())["costs"]
+        rec = json.loads(Path(chunks).read_text())
+        graph.rec["chunk_graphs"], graph.rec["short_chunks"] = rec["costs"], rec.get("short_costs")
     eager = Costs(json.loads(COSTS.read_text()))  # the baseline decodes with the plain model call
     inputs = load_inputs()
     meta = json.loads((RUNS / "baseline_colab_meta.json").read_text())
@@ -108,8 +109,8 @@ def setup(names, bits, chunks=None):
 def engine_args(v):
     # policy, prefix cache and noise for a setting, like submission.build() does it
     s = setting(v)
-    if not s["graphs"]:
-        raise ValueError(f"{v}: the simulator only knows the graph decode")
+    if not s["graphs"] or s["pipeline"] or s["lookup"] or s["draft"]:
+        raise ValueError(f"{v}: the simulator has no times for this setting")
     policy = BaselineOrderPolicy()
     if s["scheduler"]:
         policy = TwoClockPolicy(s["gap_ms"], per_stream_ms=s["per_stream_ms"], guess=s["guess"],
@@ -153,7 +154,7 @@ def one(tr):
     row = {"name": tr["name"], "kind": tr["kind"], "release": tr["release"], "requests": len(reqs), "problems": []}
     want = oracle_tokens(TinyExecutor.model, reqs, "cpu")
     for v in NAMES:
-        if setting(v)["batched"] or setting(v)["mixed"]:
+        if not same_bits(setting(v)):
             continue  # other bits by design, only their timing is simulated
         try:
             _, res, eng = simulate_engine(W["graph"], reqs, pressure, make_ex=TinyExecutor, **engine_args(v))
@@ -161,7 +162,7 @@ def one(tr):
             row["problems"].append(f"{v}: driver: {e}")
             continue
         row["problems"] += [f"{v}: {p}" for p in problems(reqs, res, want)]
-        if v == "optimized":
+        if v == NAMES[0]:
             c = eng.trace.counts
             row.update(hit_tokens=c["prefix_hit_tokens"], full_hits=c["full_hits"],
                        reasons=eng.trace.summary()["reasons"])

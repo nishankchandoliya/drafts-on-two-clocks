@@ -131,9 +131,11 @@ def test_audit_with_chunks(model, monkeypatch):
     reqs = [{"request_id": "a", "prompt_ids": list(range(200)), "output_tokens": 2},
             {"request_id": "b", "prompt_ids": [5] * 60, "output_tokens": 2}]
     res = lean_bitwise.run_chunks(model, reqs, "cpu", steps=3, extra=1)
-    assert res["chunks"]["compared"] == 7 and res["rows"] == 7 * 128
-    assert res["after"]["compared"] == 2 + 3 * 3  #two short last chunks and three decodes per prompt
-    assert not any(res[k]["unequal"] for k in ("chunks", "after", "kv_cache")) and res["tokens_differ"] == 0
+    n, short = res["chunks"]["compared"], res["short_chunks"]["compared"]
+    assert n >= 7 and res["rows"] == n * 128 and short >= 2
+    assert res["after"]["compared"] == 5 * 3  #three decodes per prompt: a, b, one of 768 tokens and two random lengths
+    assert not any(res[k]["unequal"] for k in ("chunks", "short_chunks", "after", "kv_cache")) and res["tokens_differ"] == 0
+    assert sum(t["graph"]["n"] for t in res["short_wall_ms"].values()) == short and len(res["short_costs"]) == len(res["short_wall_ms"])
     assert [x["past"] for x in res["costs"]] == [0, 128, 256, 384, 512, 640] and res["diagnosis"] is None
 
     # break one projection for 128 rows only: the audit has to see it and to name the part
@@ -143,9 +145,35 @@ def test_audit_with_chunks(model, monkeypatch):
         q, k, v = real(layer, h, cos, sin)
         return q, k * 1.01 if h.shape[1] == 128 and layer.self_attn.layer_idx == 1 else k, v
     monkeypatch.setattr(executor, "part_a", bad)
+    monkeypatch.setattr(GraphExecutor, "same_bits", lambda self, n: True)  # without it that chain is not used at all
     res = lean_bitwise.run_chunks(model, reqs, "cpu", steps=3, extra=0)
     assert res["chunks"]["unequal"] == 1 and res["kv_cache"]["unequal"] and res["after"]["unequal"]
     assert res["diagnosis"] == {"where": "a chunk 0", "differs": ["layer 1 part A k", "layer 1 part B", "head"]}
+
+
+def test_short_chunks_and_the_check(model, monkeypatch):
+    # every length goes through the chain rows_for() names. a chain that fails the check at the start is not used
+    ex = GraphExecutor(model)
+    failed = set(ex.build_chunks())  #some cpus have other kernels for some sizes, then it does its job here
+    assert set(ex.chunks) == set(executor.ROWS) and ex.build_chunks() == failed
+    ids = torch.arange(200) % model.config.vocab_size
+    for n in (1, 3, 40, 51, 100, 127):
+        c1, c2 = new_cache(model), new_cache(model)
+        for c in (c1, c2):
+            prefill_chunk(model, c, ids[:9])
+        want, row = prefill_chunk(model, c1, ids[9:9 + n]), ex.prefill_graph(c2, ids[9:9 + n])
+        chain = ex.chunks[executor.rows_for(n)]
+        inside = row.data_ptr() == chain.logits[0, n - 1].data_ptr()
+        assert inside == (executor.rows_for(n) not in failed)
+        assert torch.allclose(want, row, atol=1e-2) and c2.get_seq_length() == 9 + n
+
+    real = executor.part_b
+    monkeypatch.setattr(executor, "part_b", lambda layer, h, a: real(layer, h, a) * (1.01 if h.shape[1] in (32, 104) else 1))
+    ex = GraphExecutor(model)
+    assert ex.build_chunks() == failed | {32, 104}
+    c = new_cache(model)
+    row = ex.prefill_graph(c, ids[:30])  # falls back to the model
+    assert compare(row, prefill_chunk(model, new_cache(model), ids[:30]))["equal"]
 
 
 @pytest.mark.skipif(not torch.cuda.is_available(), reason="needs cuda")

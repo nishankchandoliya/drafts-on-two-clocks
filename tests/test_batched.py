@@ -12,9 +12,10 @@ from tiny_model import run_all, tiny_qwen2
 import submission
 from audit import batch_bits
 from engine.batch import self_test
-from engine.config import CLASS, NAMED, V1, setting
+from engine.config import CLASS, NAMED, V1, same_bits, setting
 from engine.costs import Costs
-from engine.executor import GraphExecutor, LeanExecutor
+from engine.executor import ROWS, GraphExecutor, LeanExecutor
+from engine.policy import BaselineOrderPolicy
 from engine.trace import KEYS
 from reference.oracle import oracle_tokens
 from sim.sim import SimClock, SimExecutor
@@ -32,31 +33,42 @@ def rows(eng):
 
 
 def test_settings():
-    assert setting("optimized") == V1 and set(CLASS) == set(V1)
+    assert setting("v1") == V1 and set(CLASS) == set(V1)
     assert not V1["batched"] and not V1["mixed"] and V1["guess"] == "max" and V1["per_stream_ms"] == 0
-    assert not V1["chunk_graphs"] and setting("no-sched+chunks") == {**V1, "scheduler": False, "chunk_graphs": True}
-    s = setting("optimized+g75+n20+med")
+    assert not V1["chunk_graphs"] and setting("no-sched+chunks") == {**V1, "scheduler": False, "chunk_graphs": "full"}
+    # what the judge calls: the same engine with every forward as graphs and with none
+    a, b = setting("optimized"), setting("ablation")
+    assert a == {**V1, "scheduler": False, "chunk_graphs": "all"} and {k for k in a if a[k] != b[k]} == {"graphs", "chunk_graphs"}
+    assert same_bits(a) and same_bits(b) and not same_bits(setting("optimized+lookup+guard")) and not same_bits(setting("mixed"))
+    s = setting("optimized+lookup5+guard+twins")
+    assert (s["lookup"], s["guard"], s["twins"], s["draft"]) == (5, 6, True, 0)
+    assert setting("v1+sched+noprefix") == {**V1, "prefix": False} and setting("optimized+guard12+draft")["guard"] == 12
+    s = setting("v1+g75+n20+med")
     assert (s["gap_ms"], s["per_stream_ms"], s["guess"]) == (75, 20, "median")
     assert setting("batched+g120") == {**V1, "batched": "force", "gap_ms": 120}
     assert setting("mixed")["mixed"] == 128 and setting("mixed+c256+g90") == {**V1, "batched": "force", "mixed": 256, "gap_ms": 90}
-    for bad in ("fast", "optimized+x3", "optimized+g"):
+    for bad in ("fast", "optimized+x3", "optimized+g", "optimized+", "optimized+med3", "optimized+G9"):
         with pytest.raises(ValueError):
             setting(bad)
-    assert "optimized" in NAMED and V1["gap_ms"] == 210  #setting() hands out copies
+    assert NAMED["v1"] == {} and V1["gap_ms"] == 210  #setting() hands out copies
 
 def test_build_takes_the_switches(ctx):
     assert isinstance(submission.build(ctx, graphs=False).ex, LeanExecutor)
-    pol = submission.build(ctx, **setting("optimized+g75+n20+med")).policy
+    pol = submission.build(ctx, **setting("v1+g75+n20+med")).policy
     assert pol.G == 0.075 and pol.per_stream == 0.020 and pol.guess == "median"
-    e = submission.make_engine(ctx, "optimized")
-    assert not e.batched and not e.mixed and not e.policy.batched and not e.policy.mixed
+    e = submission.build(ctx)
+    assert not e.batched and not e.mixed and not e.policy.batched and not e.policy.mixed and not e.chunk_graphs
+    assert e.guard is None and e.drafts is None and e.twins is None
     with pytest.raises(ValueError):
         submission.build(ctx, batch=True)
-    e = submission.build(ctx, chunk_graphs=True)
-    assert e.chunk_graphs and list(submission.build(ctx, chunk_graphs=True).ex.chunks) == [128]  # captured once
-    assert not submission.make_engine(ctx, "optimized").chunk_graphs
+    m = SimpleNamespace(target=tiny_qwen2(seed=2), device="cpu", eos_id=0, max_active=8)
+    e = submission.build(m, chunk_graphs="full")
+    assert e.chunk_graphs and list(submission.build(m, chunk_graphs="full").ex.chunks) == [128]  # captured once
+    e = submission.make_engine(m, "optimized")
+    assert set(e.ex.chunks) == set(ROWS) and isinstance(e.policy, BaselineOrderPolicy)
     for bad in (dict(batched="force", scheduler=False), dict(mixed=128, graphs=False), dict(mixed=100),
-                dict(chunk_graphs=True, graphs=False)):
+                dict(chunk_graphs="all", graphs=False), dict(lookup=8), dict(lookup=3, draft=3), dict(lookup=2, batched="force"),
+                dict(pipeline=True), dict(pipeline=True, scheduler=False, lookup=3)):
         with pytest.raises(ValueError):
             submission.build(ctx, **bad)
 
@@ -104,7 +116,7 @@ def test_engine_with_shared_forwards(ctx, name):
     assert any(x["kind"] == "mixed" for x in got) == name.startswith("mixed")
     # one commit row per token and every forward counted once
     assert sum(x["commit"] for x in got) == sum(n for _, n in SPEC)
-    plain = submission.make_engine(ctx, "optimized")
+    plain = submission.build(ctx)
     run_all(plain, reqs)
     f = eng.trace.summary()["forwards"]
     assert sum(f.values()) < sum(plain.trace.summary()["forwards"].values())
@@ -129,7 +141,7 @@ def test_auto_follows_the_self_test(ctx, monkeypatch):
         eng = submission.build(ctx, batched="auto")
         assert eng.batched == ok and eng.policy.batched == ok
     reqs = make_reqs(SPEC)
-    v1 = submission.make_engine(ctx, "optimized")
+    v1 = submission.build(ctx)
     run_all(eng, reqs), run_all(v1, reqs)
     assert {x["kind"] for x in rows(eng)} <= {"prefill", "decode", "hit"}  #switched off means no shared forward
 

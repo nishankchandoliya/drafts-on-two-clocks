@@ -16,7 +16,7 @@ from bench.run_practice import make_factories
 from bench.run_practice import run_all as practice_run_all
 from bench.validate import validate
 from engine.core import Engine
-from engine.executor import EagerExecutor, GraphExecutor
+from engine.executor import EagerExecutor, GraphExecutor, LeanExecutor
 from engine.policy import BaselineOrderPolicy, TwoClockPolicy
 from engine.trace import KEYS
 from reference.baseline import BaselineEngine
@@ -114,6 +114,7 @@ def test_eos_is_ordinary():
 
 
 class R:
+    replay = False
     def __init__(self, rid, state):
         self.rid, self.state = rid, state  # p: prefill, d: decode, x: finished
 
@@ -235,7 +236,7 @@ def test_chunk_graphs_in_the_engine(model):
     reqs = make_reqs([(130, 6), (7, 9), (300, 4), (128, 3), (256, 1), (768, 2), (300, 5)])
     reqs[-1]["prompt_ids"] = reqs[2]["prompt_ids"][:256] + reqs[-1]["prompt_ids"][256:]  #shares two blocks
     got = {}
-    for on in (False, True):
+    for on in (False, "full"):
         eng = submission.build(ctx, scheduler=False, chunk_graphs=on)
         calls, ex = [], eng.ex
         log = lambda name, f: lambda cache, ids: calls.append((name, len(ids))) or f(cache, ids)
@@ -244,10 +245,10 @@ def test_chunk_graphs_in_the_engine(model):
         toks, _ = run_all(eng, reqs)
         assert toks == oracle_tokens(model, reqs, "cpu")
         got[on] = [(x["kind"], x["req"], x["new"]) for x in rows(eng)], calls, eng.prefix.blocks
-    assert got[False][0] == got[True][0] and {n for n, _ in got[False][1]} == {"model"}
-    assert all((name == "graph") == (n == CHUNK) for name, n in got[True][1])
-    assert [n for _, n in got[False][1]] == [n for _, n in got[True][1]]
-    a, b = got[False][2], got[True][2]
+    assert got[False][0] == got["full"][0] and {n for n, _ in got[False][1]} == {"model"}
+    assert all((name == "graph") == (n == CHUNK) for name, n in got["full"][1])
+    assert [n for _, n in got[False][1]] == [n for _, n in got["full"][1]]
+    a, b = got[False][2], got["full"][2]
     assert list(a) == list(b) and len(a) >= 10
     for (kv1, row1), (kv2, row2) in zip(a.values(), b.values()):
         assert all(torch.equal(p, q) for p, q in zip((*kv1, row1), (*kv2, row2)))
@@ -278,11 +279,13 @@ def test_optimized_and_switches():
     m = tiny_qwen2()
     ctx = SimpleNamespace(target=m, device="cpu", eos_id=0, max_active=8)
     e1, e2 = submission.make_engine(ctx, "optimized"), submission.make_engine(ctx, "optimized")
-    assert isinstance(e1.policy, TwoClockPolicy) and e1.policy.G == submission.GAP_MS / 1000
+    pol = submission.build(ctx).policy
+    assert isinstance(e1.policy, BaselineOrderPolicy) and isinstance(pol, TwoClockPolicy) and pol.G == 0.210
     assert e1.prefix is not None and e1.prefix is not e2.prefix  # a new empty prefix cache every call
     assert e1.ex is e2.ex and not e1.prefix.blocks
-    assert submission.make_engine(ctx, "ablation").prefix is None
-    assert submission.build(ctx, scheduler=False).prefix is not None
+    e = submission.make_engine(ctx, "ablation")
+    assert isinstance(e.ex, LeanExecutor) and e.prefix is not None and not e.chunk_graphs
+    assert submission.build(ctx, prefix=False).prefix is None
 
     # every setting on both small traces, plus two burst requests that share blocks with earlier ones
     data = two_traces()
@@ -290,7 +293,8 @@ def test_optimized_and_switches():
     b.append(dict(request_id="b5", arrival_ms=30, prompt_ids=b[1]["prompt_ids"][:128] + [1, 2, 3],
                   output_tokens=2, steady=False))
     b.append(dict(request_id="b6", arrival_ms=40, prompt_ids=list(b[4]["prompt_ids"]), output_tokens=3, steady=False))
-    names = ["baseline", "optimized", "ablation", *submission.DEV, "optimized+chunks", "no-sched+chunks"]
+    names = ["baseline", "optimized", "ablation", *submission.DEV, "v1+chunks", "no-sched+chunks", "v1+allchunks",
+             "optimized+lookup+guard", "optimized+twins", "optimized+pipe", "optimized+pipe+twins"]
     results, _ = practice_run_all(make_factories(ctx, names), data, rounds=1, vocab=256, log=lambda s: None)
     oracle = oracle_tokens(m, data["burst"] + data["pressure"], "cpu")
     rec = {"environment": {"gpu": "cpu test", "torch": "x", "transformers": "y",

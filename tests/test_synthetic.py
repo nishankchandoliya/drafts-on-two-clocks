@@ -36,4 +36,4 @@ def test_check_on_cpu():
     rows = check(m, traces, make_factories(ctx, ["optimized", "ablation"]), "cpu", 256, log=lambda s: None)
     assert all(row[v]["exact"] for row in rows for v in ("optimized", "ablation"))
     assert sum(row["optimized"]["prefix_hit_tokens"] for row in rows) > 0
-    assert all(row["ablation"]["prefix_hit_tokens"] == 0 for row in rows)
+    assert all(row["ablation"]["prefix_hit_tokens"] == row["optimized"]["prefix_hit_tokens"] for row in rows)

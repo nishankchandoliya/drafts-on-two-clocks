@@ -55,6 +55,19 @@ def add_kv(cache, kv):
 
 
 
+def copy_kv(cache, new):
+    # the same K and V in another cache, through the cache's own update like a loaded block
+    for i, l in enumerate(cache.layers):
+        new.update(l.keys, l.values, i)
+    return new
+
+def cut_kv(cache, n):
+    # keeps the first n positions. a view is enough, the next forward copies it in its cat
+    for l in cache.layers:
+        l.keys, l.values = l.keys[:, :, :n], l.values[:, :, :n]
+
+
+
 class PrefixCache:
     """Exact prefix cache: full 128-token blocks seen earlier in the same replay
 

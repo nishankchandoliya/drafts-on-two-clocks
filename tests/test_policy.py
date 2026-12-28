@@ -18,6 +18,7 @@ from reference.oracle import oracle_tokens
 
 
 class R:
+    replay = False
     # fake request: p prefill, d decode. last is the time of its last commit in seconds
     def __init__(self, rid, state, last=None, left=5):
         self.rid, self.state, self.last = rid, state, last
@@ -31,7 +32,7 @@ class R:
 
 def fake(active, queue=(), max_active=8):
     return SimpleNamespace(active=list(active), queue=list(queue), max_active=max_active,
-                           trace=SimpleNamespace(rows=[]))
+                           trace=SimpleNamespace(rows=[]), chunk_graphs=False)
 
 def pick(pol, eng, now=1.0):
     got = pol.pick(eng, now)

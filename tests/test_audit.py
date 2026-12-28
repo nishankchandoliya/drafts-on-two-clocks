@@ -8,6 +8,7 @@ from tiny_model import FakeRows, tiny_qwen2
 from audit import (plots, t1_determinism, t2_lm_head, t3_forward_args, t4_graphs, t5_kv_layout, t6_batch_rows,
                    t7_mixed_rows, t8_chunk_size, t9_verify, t10_margins, t11_padded_rows)
 from audit.common import add, compare, tally, ulp_gap
+from engine.executor import ROWS, rows_for
 
 
 def test_compare_bits():
@@ -138,13 +139,17 @@ def test_t11_padded_rows(model):
     good = t11_padded_rows.equal_rows(kernel, x)
     assert good[64] == [64] and good[1] == list(range(1, 65)) and good[65] == list(range(65, 129))
     assert t11_padded_rows.equal_rows(kernel, x, last_row=True) == good
-    assert t11_padded_rows.choose(good) == {64: list(range(1, 65)), 128: list(range(65, 128))}
+    # the rows of the engine: every length has some, a shorter chunk never gets a graph that is too small
+    assert [rows_for(n) for n in (1, 2, 5, 6, 50, 51, 52, 53, 100, 101, 105, 128)] == [1, 5, 5, 11, 50, 58, 52, 58, 100, 104, 128, 128]
+    assert all(n <= rows_for(n) <= 128 for n in range(1, 129)) and {rows_for(n) for n in range(1, 129)} == set(ROWS)
     assert t11_padded_rows.ranges([9, 3, 4, 5]) == "3-5, 9" and t11_padded_rows.ranges([]) == ""
 
-    # the real thing. wich lengths pass depends on the cpu, but one that passes per op must pass as a whole chunk
+    # the real thing. wich lengths pass depends on the cpu, on a T4 all of them have to
     long = [{"request_id": "x", "prompt_ids": [(7 * i) % 250 for i in range(400)], "output_tokens": 1}]
     res = t11_padded_rows.run(model, long, "cpu")
-    assert res["whole_chunks"]["unequal"] == 0 and set(res["per_op"]) == {*t11_padded_rows.OPS, "lm_head"}
+    assert res["whole_chunks"]["compared"] == 2 * (127 + len(res["graphs"])) and set(res["graphs"]) == set(ROWS)
+    assert set(res["per_op"]) == {*t11_padded_rows.OPS, "lm_head"}
+    assert res["pass"] == (res["whole_chunks"]["unequal"] == 0 and res["ops_differ"] == "")
     assert len(res["all_ops"]) == 128 and res["all_ops"][128] == "128"
 
 

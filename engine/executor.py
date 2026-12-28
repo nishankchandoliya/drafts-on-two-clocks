@@ -11,9 +11,13 @@ of part B of layer i, so nothing is copied between layers. They share one memory
 captured in the order they run. What changes every step (token id, cos, sin, attention output)
 is copied into fixed input buffers before the replay
 
-prefill_graph: a full chunk of 128 tokens the same way, with a second chain of graphs whose parts have
-128 rows (the chunk_graphs switch, off in v1.0). Attention gets the model's own mask and lm_head runs
-on all 128 rows like in the oracle's call. A shorter last chunk has another shape, it goes through prefill
+prefill_graph: a chunk the same way, with a second chain of graphs whose parts have 128 rows (the
+chunk_graphs switch). Attention gets the model's own mask and lm_head runs on all rows like in the
+oracle's call. The last chunk of a prompt has 1 to 128 tokens and there are not 128 chains. The parts work
+row by row, so a shorter chunk can use graphs with more rows and nobody reads the extra ones. But the
+matrix library takes another kernel for some sizes and then the bits change. Audit T11 found up to which
+number of rows every length keeps its bits: ROWS. build_chunks() checks one length of every chain
+again on the gpu it runs on, a chain with other bits is not used and those lengths go through prefill
 
 Without cuda (cpu tests) the same buffers are used in the same order, the parts just run
 eagerly and copy thier results into the buffers
@@ -21,9 +25,15 @@ eagerly and copy thier results into the buffers
 import torch
 from transformers.masking_utils import create_causal_mask
 
-from engine.kvcache import add_kv, block_kv, new_kv
+from engine.kvcache import add_kv, block_kv, copy_kv, cut_kv, new_kv
 from engine.lean import Lean, append_kv, hf_attention, part_a, part_b, rope_table
 from reference.oracle import CHUNK, decode_one, prefill_chunk
+
+# rows of the chunk graphs. a chunk of n tokens takes the first one that is not smaller
+ROWS = (1, 5, 11, 16, 27, 32, 50, 52, 58, 64, 78, 100, 104, 128)
+
+def rows_for(n):
+    return 58 if n == 51 else next(R for R in ROWS if R >= n)  # 52 rows have other bits, only 52 tokens need them
 
 
 def capture(fn, pool, s):
@@ -97,6 +107,21 @@ class EagerExecutor:
     def load(self, cache, kv):
         add_kv(cache, kv)
 
+    def copy(self, cache):
+        return copy_kv(cache, self.new_cache())
+
+    def cut(self, cache, n):
+        cut_kv(cache, n)
+
+    def build_verify(self, k):
+        pass  #nothing to capture here
+
+    @torch.no_grad()
+    def verify(self, cache, tokens):
+        # the last token and some draft tokens in one forward, returns the logits of every row
+        ids = torch.tensor([tokens], dtype=torch.long, device=self.device)
+        return self.model(input_ids=ids, past_key_values=cache, use_cache=True).logits[0]
+
 
 class LeanExecutor(EagerExecutor):
     # the same decode as the graphs run, launched op by op. it shows what the graphs alone give
@@ -114,6 +139,7 @@ class GraphExecutor(EagerExecutor):
         self.graphs = self.device.type == "cuda" if graphs is None else graphs
         self.cos, self.sin = rope_table(model, n)
         self.chunks = {}  # rows -> the chain for a prefill chunk, only made when the chunk_graphs switch is on
+        self.bad = None   # the chains of build_chunks() that failed the check, usually none
         self.batches = {}  # M -> BatchDecode, the same for the batched switch
         self.keep = []  # every graph and every output buffer, later graphs read the buffers of earlier ones
         with torch.no_grad():
@@ -146,9 +172,10 @@ class GraphExecutor(EagerExecutor):
 
     @torch.no_grad()
     def decode(self, cache, token):
+        # token: an int, or a tensor on the device when the cpu doesn't know it yet (engine/pipeline.py)
         c = self.one
         cos, sin = self.rope(cache.get_seq_length())
-        c.ids.fill_(token)
+        c.ids.copy_(token) if torch.is_tensor(token) else c.ids.fill_(token)
         c.cos.copy_(cos)
         c.sin.copy_(sin)
         c.embed()
@@ -162,18 +189,43 @@ class GraphExecutor(EagerExecutor):
         return c.logits[0, -1]
 
 
-    # full prefill chunks as graphs, only with the chunk_graphs switch
+    # prefill chunks as graphs, only with the chunk_graphs switch
     @torch.no_grad()
     def build_chunk(self, rows=CHUNK):
         if rows not in self.chunks:
             self.chunks[rows] = Chain(self, 1, rows)
         return self.chunks[rows]
 
+    def build_chunks(self):
+        #all of ROWS, each one checked once. the shortest length of a chain has the most extra rows
+        if self.bad is None:
+            self.bad = set()
+            for R in ROWS:
+                self.build_chunk(R)
+                n = next(n for n in range(1, R + 1) if rows_for(n) == R)
+                if not self.same_bits(n):
+                    self.bad.add(R)
+        return self.bad
+
     @torch.no_grad()
-    def prefill_graph(self, cache, ids, rows=CHUNK):
-        # the engine only sends full chunks. with fewer tokens than rows the parts compute filler rows that
-        # nobody reads, audit T11 uses that to find out which lengths keep thier bits
-        c, n = self.build_chunk(rows), len(ids)
+    def same_bits(self, n):
+        # a chunk of n tokens after 5 others, once through the model and once through its graphs
+        ids = torch.arange(100, 105 + n, device=self.device) % self.model.config.vocab_size
+        caches, rows = [self.new_cache(), self.new_cache()], []
+        for c, f in zip(caches, (self.prefill, self.prefill_graph)):
+            self.prefill(c, ids[:5])
+            rows.append(f(c, ids[5:]))
+        a, b = ([x for l in c.layers for x in (l.keys, l.values)] for c in caches)
+        return all(torch.equal(x, y) for x, y in zip([rows[0], *a], [rows[1], *b]))
+
+    @torch.no_grad()
+    def prefill_graph(self, cache, ids, rows=None):
+        n = len(ids)
+        if rows is None:
+            rows = rows_for(n)
+            if self.bad and rows in self.bad:
+                return self.prefill(cache, ids)
+        c = self.build_chunk(rows)
         cos, sin = self.rope(cache.get_seq_length(), n)
         c.ids[:, :n].copy_(ids[None])
         c.cos[:, :n].copy_(cos)
@@ -187,6 +239,16 @@ class GraphExecutor(EagerExecutor):
             run_b()
         c.head()
         return c.logits[0, n - 1]  # a view like the one of decode
+
+    def build_verify(self, k):
+        for n in range(2, k + 2):
+            self.build_chunk(n)
+
+    def verify(self, cache, tokens):
+        # draft tokens: one chain per number of rows, the same bits as the model call with that many tokens
+        n = len(tokens)
+        self.prefill_graph(cache, torch.tensor(tokens, dtype=torch.long, device=self.device), rows=n)
+        return self.chunks[n].logits[0]
 
 
     # forwards for several requests (engine/batch.py), class G

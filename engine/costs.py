@@ -88,6 +88,10 @@ class Costs:
         put into the table as "chunk_graphs" """
         return self.point("chunk_graphs", past=past)
 
+    def short_chunk(self, rows):
+        # a shorter last chunk through the graph with that many rows, the "short_costs" part of the same file
+        return self.point("short_chunks", rows=rows)
+
     def decode(self, kv):
         if self.how == "fit":
             a, b = self.fits["decode"][0]

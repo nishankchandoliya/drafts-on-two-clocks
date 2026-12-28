@@ -31,7 +31,9 @@ from bench.driver import run_replay
 from bench.metrics import WORKLOADS, summary, trial_metrics
 from engine import costs as cost_table
 from engine.core import Engine
+from engine.executor import rows_for
 from reference.baseline import BaselineEngine
+from reference.oracle import CHUNK
 
 
 class SimClock:
@@ -130,7 +132,8 @@ class SimExecutor:
         return self.run(cache, len(ids), self.costs.chunk(len(ids), cache.n))
 
     def prefill_graph(self, cache, ids):
-        return self.run(cache, len(ids), self.costs.full_chunk(cache.n))
+        n = len(ids)
+        return self.run(cache, n, self.costs.full_chunk(cache.n) if n == CHUNK else self.costs.short_chunk(rows_for(n)))
 
     def decode(self, cache, token):
         return self.run(cache, 1, self.costs.decode(cache.n))

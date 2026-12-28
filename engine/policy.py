@@ -2,8 +2,8 @@
 
 pick(eng, now) sees the engine (eng.active in admission order, eng.queue) and returns
 (request, reason) or None. The kind of forward follows from the request: a prefill chunk while its
-prompt is not done, else a decode. Reason codes go into the trace: round, ttft, gap, slot (and mixed
-with that switch)
+prompt is not done, else a decode. Reason codes go into the trace: round, ttft, gap, slot (and mixed and
+replay with the class G switches)
 """
 import math
 import statistics
@@ -25,6 +25,9 @@ class BaselineOrderPolicy:
 
 
     def pick(self, eng, now):
+        for r in eng.active:  # only with the guard: a replay goes through to its token
+            if r.replay:
+                return r, "replay"
         while self.plan:
             r, reason = self.plan.pop(0)
             if not r.finished():  #only a guard, a planned request can not finish before its turn
@@ -64,6 +67,11 @@ class TwoClockPolicy:
     The check needs the time of a chunk and of a decode. Both are read from the engine's own trace:
     the slowest of the last 8 forwards of that kind, so a guess errs on the safe side. The first
     guesses are a little above the kaggle T4 numbers
+
+    A chunk in the middle of a prompt gives no token, so nobody waits for it and the trace has only the time the cpu
+    needed to queue it. For eager chunks that is nearly the whole time. As graphs they are queued long before
+    the gpu is done, so with chunk graphs their time comes from the next forward that gives a token: it ends
+    when all of them are done. Until then the gpu is busy with the open chunks and the check counts that
     """
     name = "two-clock"
     first_guess = {"prefill": 0.050, "decode": 0.025}  # seconds, used untill the trace has a forward of that kind
@@ -75,13 +83,24 @@ class TwoClockPolicy:
         self.guess = guess
         self.batched, self.mixed = batched, mixed
         self.seen = 0
+        self.open = []  # starts of the queued chunks the gpu may still work on, only with chunk graphs
         self.last = {"prefill": deque(maxlen=8), "decode": deque(maxlen=8), "mixed": deque(maxlen=8)}
 
     def learn(self, eng):
         rows = eng.trace.rows
         for x in rows[self.seen:]:
-            if x[4] in self.last:  #x[4] is the kind, x[1] and x[2] start and end
-                self.last[x[4]].append(x[2] - x[1])
+            kind, start, end = "decode" if x[4] == "verify" else x[4], x[1], x[2]
+            if kind not in self.last:
+                continue
+            if eng.chunk_graphs and kind == "prefill" and not x[-1]:  #x[-1]: how many tokens it gave
+                self.open.append(start)
+                continue
+            if self.open:
+                n, took = len(self.open), end - self.open[0]
+                self.last["prefill"].append(took / (n + 1) if kind == "prefill" else max(0, took - self.cost(kind)) / n)
+                self.open = []
+            else:
+                self.last[kind].append(end - start)
         self.seen = len(rows)
 
     def cost(self, kind):
@@ -94,6 +113,8 @@ class TwoClockPolicy:
     def safe(self, streams, now, work, first=None):
         # true when every stream still meets last + G after `work` seconds of other work
         # first: a stream that the work itself serves (the slot decode), it is not waiting
+        if self.open:
+            now = max(now, self.open[0] + len(self.open) * self.cost("prefill"))
         t = now + work
         d = self.cost("decode")
         limit = self.G + self.per_stream * len(streams)
@@ -109,8 +130,13 @@ class TwoClockPolicy:
 
     def pick(self, eng, now):
         self.learn(eng)
-        streams = sorted((r for r in eng.active if r.in_decode()), key=lambda r: r.last)
+        streams = sorted((r for r in eng.active if r.in_decode() and not r.replay), key=lambda r: r.last)
         waiting = [r for r in eng.active if r.in_prefill()]
+        for r in eng.active:  # only with the guard. the stream of a replay waits already, so it goes before new prompts
+            if r.replay:
+                if streams and not self.safe(streams, now, self.cost("prefill" if r.in_prefill() else "decode")):
+                    return streams[0], "gap"
+                return r, "replay"
         if self.mixed and waiting and streams:
             return waiting[0], "mixed"  # the streams get their token in the same forward, nobody waits
         if waiting:

@@ -1,16 +1,16 @@
 """T11 padded rows: does a chunk of c tokens keep its bits when the row-wise parts compute more rows?
 
-A captured graph has a fixed number of rows. The last chunk of a prompt has c < 128 tokens, so it could use a
-graph with R >= c rows only if the first c rows are its tokens and nobody reads the rest. Every row is
+A captured graph has a fixed number of rows. The last chunk of a prompt has c < 128 tokens, so it uses a
+graph with R >= c rows where the first c rows are its tokens and nobody reads the rest. Every row is
 computed on its own, so its bits change only when the library takes another kernel for R rows than for c
 
 a) per op: one op of every shape in layer 0 and lm_head, on the inputs of a real 128-token chunk. For every
    c and R the first c rows of op(X[:R]) are compared with op(X[:c]). lm_head only needs its row c - 1
-b) which graphs: the R that covers the most lengths in all ops, then the next one, at most 4 of them
-c) whole chunks: for these R every covered length runs through engine/executor.py with R rows and through
-   model(...), after 0 and after 256 tokens. The logits row and the KV have to be equal
+b) whole chunks: every length from 1 to 127 runs through the graphs with the rows that rows_for() in
+   engine/executor.py gives it and through model(...), after 0 and after 256 tokens. The logits row and
+   the KV of all layers have to be equal
 
-A length that passes could run as a graph (class V, checked again when the engine starts)
+It passes only if every length keeps its bits in both parts
 """
 import copy
 import statistics
@@ -19,11 +19,10 @@ import time
 import torch
 
 from audit.common import INT_OF, add, compare, record_inputs, tally
-from engine.executor import GraphExecutor
+from engine.executor import GraphExecutor, rows_for
 from reference.oracle import CHUNK, new_cache, prefill_chunk
 
 OPS = ["input_layernorm", "self_attn.q_proj", "self_attn.k_proj", "self_attn.o_proj", "mlp.gate_proj", "mlp.down_proj"]
-MOST, LEAST = 4, 8  # number of graph sets and the lengths a set has to cover to be worth it
 
 
 def bits(t):
@@ -53,20 +52,6 @@ def equal_rows(op, x, last_row=False):
             if not differs:
                 good[c].append(R)
     return good
-
-
-def choose(good):
-    # greedy: always the R that covers the most lengths that are still open
-    left, out = set(good) - {CHUNK}, {}
-    while left and len(out) < MOST:
-        R = max(range(1, CHUNK + 1), key=lambda R: (sum(R in good[c] for c in left), R))
-        got = {c for c in left if R in good[c]}
-        if len(got) < LEAST:
-            break
-        out[R] = sorted(got)
-        left -= got
-    return out
-
 
 
 @torch.no_grad()
@@ -109,11 +94,12 @@ def run(model, reqs, device, args=None):
     good = {n: equal_rows(layer.get_submodule(n), x[f"model.layers.0.{n}"]) for n in OPS}
     good["lm_head"] = equal_rows(model.lm_head, x["lm_head"], last_row=True)
     all_ops = {c: [R for R in good["lm_head"][c] if all(R in g[c] for g in good.values())] for c in range(1, CHUNK + 1)}
-    widths = choose(all_ops)
+    widths = {}
+    for c in range(1, CHUNK):
+        widths.setdefault(rows_for(c), []).append(c)
     t, res = whole_chunks(model, ids, device, widths)
-    covered = {c for v in widths.values() for c in v}
-    return {"pass": t["unequal"] == 0 and len(covered) == CHUNK - 1, "per_op": {n: {c: ranges(v) for c, v in g.items()} for n, g in good.items()},
-            "all_ops": {c: ranges(v) for c, v in all_ops.items()}, "graphs": res, "covered": ranges(covered), "whole_chunks": t,
-            "summary": f"lengths that keep their bits: {ranges(covered) or 'none'} ("
-                       + ", ".join(f"{R} rows for {x['lengths']}" for R, x in res.items())
-                       + f"), whole chunks that differ {t['unequal']} of {t['compared']}"}
+    wrong = [c for c in range(1, CHUNK) if rows_for(c) not in all_ops[c]]
+    return {"pass": t["unequal"] == 0 and not wrong, "per_op": {n: {c: ranges(v) for c, v in g.items()} for n, g in good.items()},
+            "all_ops": {c: ranges(v) for c, v in all_ops.items()}, "graphs": res, "ops_differ": ranges(wrong), "whole_chunks": t,
+            "summary": f"{len(res)} chunk graphs for 1 to 127 tokens, lengths where an op differs: {ranges(wrong) or 'none'}, "
+                       f"whole chunks that differ {t['unequal']} of {t['compared']}"}
