@@ -1,0 +1,172 @@
+{
+ "environment": {
+  "place": "colab",
+  "gpu": "Tesla T4",
+  "torch": "2.12.0+cu126",
+  "cuda": "12.6",
+  "transformers": "5.15.1",
+  "model": "Qwen/Qwen2.5-1.5B",
+  "revision": "8faed761d45a263340a0528343f099c05c9a4323",
+  "dtype": "float16",
+  "attn_implementation": "sdpa",
+  "fp16_reduced_precision_reduction": true
+ },
+ "time": "2026-12-28 16:51:46",
+ "git_commit": "0e6c486a6228e47fbd654bad5aaa8f82523b8d7e",
+ "attention_function": "transformers.integrations.sdpa_attention.sdpa_attention_forward",
+ "gpu_start": {
+  "sm_mhz": "585",
+  "mem_mhz": "5000",
+  "temp_c": "48",
+  "power_w": "28.13",
+  "pci_bus": "00000000:00:04.0"
+ },
+ "chunks": {
+  "compared": 207,
+  "unequal": 0,
+  "n_diff": 0,
+  "max_abs": 0.0,
+  "first_unequal": null
+ },
+ "rows": 26496,
+ "after": {
+  "compared": 251,
+  "unequal": 0,
+  "n_diff": 0,
+  "max_abs": 0.0,
+  "first_unequal": null
+ },
+ "kv_cache": {
+  "compared": 2744,
+  "unequal": 0,
+  "n_diff": 0,
+  "max_abs": 0.0,
+  "first_unequal": null
+ },
+ "tokens_differ": 0,
+ "wall_ms": {
+  "0": {
+   "model": {
+    "p50": 49.872,
+    "p90": 63.252,
+    "min": 47.436,
+    "n": 46
+   },
+   "graph": {
+    "p50": 30.068,
+    "p90": 30.56,
+    "min": 29.048,
+    "n": 46
+   }
+  },
+  "128": {
+   "model": {
+    "p50": 41.038,
+    "p90": 61.976,
+    "min": 39.274,
+    "n": 37
+   },
+   "graph": {
+    "p50": 27.853,
+    "p90": 28.945,
+    "min": 27.147,
+    "n": 37
+   }
+  },
+  "256": {
+   "model": {
+    "p50": 41.503,
+    "p90": 51.161,
+    "min": 39.723,
+    "n": 33
+   },
+   "graph": {
+    "p50": 30.014,
+    "p90": 30.47,
+    "min": 28.094,
+    "n": 33
+   }
+  },
+  "384": {
+   "model": {
+    "p50": 41.297,
+    "p90": 50.416,
+    "min": 39.245,
+    "n": 33
+   },
+   "graph": {
+    "p50": 29.238,
+    "p90": 29.83,
+    "min": 27.916,
+    "n": 33
+   }
+  },
+  "512": {
+   "model": {
+    "p50": 41.777,
+    "p90": 52.716,
+    "min": 39.602,
+    "n": 29
+   },
+   "graph": {
+    "p50": 31.102,
+    "p90": 31.49,
+    "min": 28.904,
+    "n": 29
+   }
+  },
+  "640": {
+   "model": {
+    "p50": 40.575,
+    "p90": 51.414,
+    "min": 39.654,
+    "n": 29
+   },
+   "graph": {
+    "p50": 30.425,
+    "p90": 30.782,
+    "min": 29.226,
+    "n": 29
+   }
+  }
+ },
+ "costs": [
+  {
+   "past": 0,
+   "wall_ms": 30.068
+  },
+  {
+   "past": 128,
+   "wall_ms": 27.853
+  },
+  {
+   "past": 256,
+   "wall_ms": 30.014
+  },
+  {
+   "past": 384,
+   "wall_ms": 29.238
+  },
+  {
+   "past": 512,
+   "wall_ms": 31.102
+  },
+  {
+   "past": 640,
+   "wall_ms": 30.425
+  }
+ ],
+ "graphs": true,
+ "build_s": 0.28,
+ "build_mib": 63.37,
+ "diagnosis": null,
+ "gpu_end": {
+  "sm_mhz": "1485",
+  "mem_mhz": "5000",
+  "temp_c": "63",
+  "power_w": "58.08",
+  "pci_bus": "00000000:00:04.0"
+ },
+ "seconds": 34.9,
+ "pass": true
+}

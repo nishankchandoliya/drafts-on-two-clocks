@@ -1,0 +1,265 @@
+{
+ "place": "kaggle",
+ "gpu": "Tesla T4",
+ "torch": "2.12.0+cu126",
+ "git_commit": "7e49886780b46b1869c0c6fd048fc274f2748767",
+ "time_utc": "2026-12-28 13:39:09",
+ "seed": 0,
+ "n": 0,
+ "coverage": {
+  "burst zero": 1,
+  "burst count 24": 2,
+  "more than 8 requests": 3,
+  "content random": 72,
+  "prompt edge": 72,
+  "prompt 768": 72,
+  "output 64": 72,
+  "burst late": 1,
+  "pressure late": 1,
+  "pressure count 24": 1
+ },
+ "rows": [
+  {
+   "name": "worst-zero",
+   "kind": "burst",
+   "release": "zero",
+   "requests": 24,
+   "prompt_tokens": 18432,
+   "output_tokens": 1536,
+   "sha1": "05b5425ada6c",
+   "eos_in_output": 0,
+   "variants": {
+    "optimized": {
+     "problems": [],
+     "wrong": {},
+     "end_ms": 39758.1,
+     "headroom": 2.26,
+     "ttft_p95": 31418.19,
+     "makespan": 39758.01,
+     "peak_mib": 3742.01,
+     "max_step_ms": 45.82,
+     "prefix_hit_tokens": 0,
+     "full_hits": 0,
+     "gpu": [
+      {
+       "sm_mhz": "1590",
+       "mem_mhz": "5000",
+       "temp_c": "67",
+       "power_w": "39.81",
+       "pci_bus": "00000000:00:04.0"
+      },
+      {
+       "sm_mhz": "1350",
+       "mem_mhz": "5000",
+       "temp_c": "75",
+       "power_w": "58.28",
+       "pci_bus": "00000000:00:04.0"
+      }
+     ],
+     "held_mib": 2970.7
+    },
+    "ablation": {
+     "problems": [],
+     "wrong": {},
+     "end_ms": 40765.4,
+     "headroom": 2.21,
+     "ttft_p95": 31679.48,
+     "makespan": 40765.05,
+     "peak_mib": 3182.04,
+     "max_step_ms": 43.48,
+     "prefix_hit_tokens": 0,
+     "full_hits": 0,
+     "gpu": [
+      {
+       "sm_mhz": "1590",
+       "mem_mhz": "5000",
+       "temp_c": "75",
+       "power_w": "43.81",
+       "pci_bus": "00000000:00:04.0"
+      },
+      {
+       "sm_mhz": "1320",
+       "mem_mhz": "5000",
+       "temp_c": "78",
+       "power_w": "62.21",
+       "pci_bus": "00000000:00:04.0"
+      }
+     ],
+     "held_mib": 2970.7
+    }
+   }
+  },
+  {
+   "name": "worst-late",
+   "kind": "burst",
+   "release": "late",
+   "requests": 24,
+   "prompt_tokens": 18432,
+   "output_tokens": 1536,
+   "sha1": "295972ce69ce",
+   "eos_in_output": 0,
+   "variants": {
+    "ablation": {
+     "problems": [],
+     "wrong": {},
+     "end_ms": 45673.3,
+     "headroom": 1.97,
+     "ttft_p95": 31642.51,
+     "makespan": 40673.2,
+     "peak_mib": 3182.04,
+     "max_step_ms": 76.56,
+     "prefix_hit_tokens": 0,
+     "full_hits": 0,
+     "gpu": [
+      {
+       "sm_mhz": "1590",
+       "mem_mhz": "5000",
+       "temp_c": "77",
+       "power_w": "44.49",
+       "pci_bus": "00000000:00:04.0"
+      },
+      {
+       "sm_mhz": "1080",
+       "mem_mhz": "5000",
+       "temp_c": "77",
+       "power_w": "66.23",
+       "pci_bus": "00000000:00:04.0"
+      }
+     ],
+     "held_mib": 2970.7
+    },
+    "optimized": {
+     "problems": [],
+     "wrong": {},
+     "end_ms": 45560.6,
+     "headroom": 1.98,
+     "ttft_p95": 31955.83,
+     "makespan": 40560.47,
+     "peak_mib": 3742.59,
+     "max_step_ms": 59.84,
+     "prefix_hit_tokens": 0,
+     "full_hits": 0,
+     "gpu": [
+      {
+       "sm_mhz": "1590",
+       "mem_mhz": "5000",
+       "temp_c": "76",
+       "power_w": "44.32",
+       "pci_bus": "00000000:00:04.0"
+      },
+      {
+       "sm_mhz": "1335",
+       "mem_mhz": "5000",
+       "temp_c": "77",
+       "power_w": "64.55",
+       "pci_bus": "00000000:00:04.0"
+      }
+     ],
+     "held_mib": 2970.7
+    }
+   }
+  },
+  {
+   "name": "worst-pressure",
+   "kind": "pressure",
+   "release": "late",
+   "requests": 24,
+   "prompt_tokens": 18432,
+   "output_tokens": 1536,
+   "sha1": "3a451f705300",
+   "eos_in_output": 0,
+   "variants": {
+    "optimized": {
+     "problems": [],
+     "wrong": {},
+     "end_ms": 40447.9,
+     "headroom": 2.23,
+     "ttft_p95": 27039.78,
+     "makespan": 40447.78,
+     "peak_mib": 3744.59,
+     "gap_p95": 209.11,
+     "max_step_ms": 47.08,
+     "prefix_hit_tokens": 0,
+     "full_hits": 0,
+     "gpu": [
+      {
+       "sm_mhz": "1590",
+       "mem_mhz": "5000",
+       "temp_c": "76",
+       "power_w": "44.35",
+       "pci_bus": "00000000:00:04.0"
+      },
+      {
+       "sm_mhz": "1170",
+       "mem_mhz": "5000",
+       "temp_c": "77",
+       "power_w": "65.33",
+       "pci_bus": "00000000:00:04.0"
+      }
+     ],
+     "held_mib": 2970.7
+    },
+    "ablation": {
+     "problems": [],
+     "wrong": {},
+     "end_ms": 40576.2,
+     "headroom": 2.22,
+     "ttft_p95": 28638.35,
+     "makespan": 40576.06,
+     "peak_mib": 3182.04,
+     "gap_p95": 205.82,
+     "max_step_ms": 59.64,
+     "prefix_hit_tokens": 0,
+     "full_hits": 0,
+     "gpu": [
+      {
+       "sm_mhz": "1590",
+       "mem_mhz": "5000",
+       "temp_c": "77",
+       "power_w": "44.38",
+       "pci_bus": "00000000:00:04.0"
+      },
+      {
+       "sm_mhz": "1230",
+       "mem_mhz": "5000",
+       "temp_c": "77",
+       "power_w": "65.00",
+       "pci_bus": "00000000:00:04.0"
+      }
+     ],
+     "held_mib": 2970.7
+    }
+   }
+  }
+ ],
+ "summary": {
+  "traces": 3,
+  "requests": 72,
+  "eos_in_output": 0,
+  "optimized": {
+   "traces_with_problems": 0,
+   "wrong_requests": 0,
+   "held_mib": [
+    2970.7,
+    2970.7
+   ],
+   "slowest_ms": 45560.6,
+   "least_headroom": 1.98,
+   "peak_mib": 3744.59
+  },
+  "ablation": {
+   "traces_with_problems": 0,
+   "wrong_requests": 0,
+   "held_mib": [
+    2970.7,
+    2970.7
+   ],
+   "slowest_ms": 45673.3,
+   "least_headroom": 1.97,
+   "peak_mib": 3182.04
+  },
+  "held_mib_spread": 0.0,
+  "ok": true
+ },
+ "run_s": 439.3
+}

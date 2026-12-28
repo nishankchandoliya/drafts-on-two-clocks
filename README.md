@@ -29,21 +29,55 @@ Measured on a free Colab T4 (2 CPUs) with `python bench/run_practice.py`: median
 
 The optimized makespan is 50% of the baseline's on Burst and 56% on Pressure and its Pressure p95 TTFT is 54%, so both guards (at most 125%) pass easily. Peak memory goes from 3088 to 3170 MiB on Burst and from 3102 to 3276 MiB on Pressure because of the stored prefix blocks. Colab is the reported platform: same GPU as Kaggle but a slower CPU, so the eager baseline is slower there. An earlier Colab session gave 9143.5 ms and 459.0 ms for the baseline (`results/runs/baseline_colab.json`)
 
-What each part gives, from one round with the two dev settings on a Kaggle T4 (4 CPUs, `results/runs/switches_kaggle.json`, all exact):
+### The limit G and what each part gives
 
-| | Burst p95 TTFT | Pressure p95 worst gap | Pressure p95 TTFT |
+`python bench/run_ablations.py` on a free Colab T4, 3 rounds, every token of every setting is equal to the oracle (`results/ablations/public_colab.json`, all rounds and 4 more settings in there). The baseline of this session has 9132.4 ms and 424.5 ms, so the ratios are not the same as in the table above:
+
+| | Burst p95 TTFT | Pressure p95 worst gap | Pressure p95 TTFT vs baseline |
 | --- | --- | --- | --- |
-| optimized: scheduler and prefix cache | 3997.1 ms | 204.4 ms | 6340.8 ms |
-| `no-prefix`: scheduler only | 4810.5 ms | 206.2 ms | 6537.4 ms |
-| `no-sched`: prefix cache only | 4137.5 ms | 192.7 ms | 7147.1 ms |
-| ablation: neither | 4858.0 ms | 193.4 ms | 7400.5 ms |
+| G = 170 ms | 4851.1 ms (1.88x) | 169.9 ms (2.50x) | 53% |
+| G = 190 ms | 4520.6 ms (2.02x) | 183.7 ms (2.31x) | 52% |
+| G = 210 ms, `optimized` | 4091.7 ms (2.23x) | 204.4 ms (2.08x) | 54% |
+| G = 230 ms | 3974.7 ms (2.30x) | 229.8 ms (1.85x) | 47% |
+| G = 260 ms | 3858.9 ms (2.37x) | 254.8 ms (1.67x) | 39% |
+| `no-sched`: reference order, prefix cache | 4187.2 ms (2.18x) | 227.0 ms (1.87x) | 55% |
+| `no-prefix`: scheduler, no prefix cache | 5033.7 ms (1.81x) | 208.6 ms (2.03x) | 55% |
+| `ablation`: reference order, no prefix cache | 5053.0 ms (1.81x) | 202.8 ms (2.09x) | 57% |
+| `no-graphs`: scheduler and prefix cache, eager decode | 9601.6 ms (0.95x) | 235.7 ms (1.80x) | 92% |
 
+![G sweep](results/figures/g_sweep_colab.png)
+
+- G moves time from one clock to the other. Only 190 to 210 ms keeps both at 2x
+- Without the graphs the engine is not faster than the baseline on Burst, so the graphs are the base of everything else. The scheduler does not compute anything faster
+- The gap of the reference order is one round: 7 decodes and one chunk. On Colab a chunk normally takes 40 ms but there are phases of a few seconds where every eager forward is slower and in all three rounds the chunk in the worst gap took 57 to 70 ms. The two shared CPUs are the likely reason because the GPU work of a chunk is only 26 to 28 ms
 - Most of the Burst gain comes from the prefix cache. The four Burst prompts that repeat or extend earlier prompts are full hits: they get their first token when they are admitted and the trace needs 22 prefill chunks instead of 30
-- The scheduler cuts the Pressure TTFT but lets every gap grow close to G, so on this trace the reference order gives a slightly lower worst gap. Our gap stays near G on both machines while the baseline gap depends on the CPU. On Kaggle, where the baseline gap is 327.9 ms (`results/runs/ablation_kaggle.json`), the Pressure ratio is only 1.60x. A lower G is definately the next thing to measure
+- Our gap stays near G on every machine while the baseline gap depends on the CPU. On a Kaggle T4 with 4 CPUs the baseline gap is 327.9 ms (`results/runs/ablation_kaggle.json`) and the Pressure ratio of `optimized` is only 1.60x
 - The slowest optimized Burst round on Colab (4814.9 ms) shows a weak point of the scheduler. It guesses the cost of a chunk from the slowest of the last 8 chunks. In that round one chunk took 69 ms while the median chunk took 45 ms. with 7 running streams the guess said that the last stream would wait just over G = 210 ms, so the next chunk was held back. As long as no chunk runs no new time comes in, so the guess stayed at 69 ms and request b7 waited from 1.6 s to 4.5 s for its first chunk (`results/figures/timeline_burst_practice.png`). In the other two rounds it started at 1.3 s
 - On Pressure the worst gap of the optimized variant holds two prefill chunks and 6 decodes, the one of the reference order one chunk and 7 decodes (`results/figures/timeline_pressure_practice.png`). G = 210 ms leaves room for the second chunk, that is why its gap is often the larger one
 - 20 synthetic traces with shared prefixes, near matches, identical prompts and outputs of 1 to 64 tokens are exact for both variants (`results/synthetic/check_kaggle.json`)
 - The graph decode is bit equal to `model(...)` over 2030 decode steps and takes 18.8 ms per step against 36.0 ms (p50 wall, `results/graph_bitwise_kaggle.json`)
+
+### Prefill chunks as graphs
+
+`python audit/lean_bitwise.py --chunks` on a Colab T4: 207 full chunks (26,496 logits rows), the 251 rows after them and 2,744 KV tensors have the same bits both ways (`results/chunk_bitwise_colab.json`). A chunk takes 28 to 31 ms as graphs and 41 to 50 ms through `model(...)` (p50 wall per number of tokens before it). `python bench/run_ablations.py --chunks` then runs both public traces with this switch on, 3 rounds, every token is equal to the oracle (`results/ablations/chunks_colab.json`):
+
+| | Burst p95 TTFT | Pressure p95 worst gap |
+| --- | --- | --- |
+| baseline | 10204.4 ms | 509.5 ms |
+| G = 210 ms, `optimized` | 4137.5 ms (2.47x) | 213.2 ms (2.39x) |
+| `no-sched` | 4307.8 ms (2.37x) | 203.5 ms (2.50x) |
+| `no-sched+chunks` | 4096.8 ms (2.49x) | 199.2 ms (2.56x) |
+| G = 170 ms with chunk graphs | 5033.3 ms (2.03x) | 211.5 ms (2.41x) |
+| G = 190 ms with chunk graphs | 5164.2 ms (1.98x) | 218.6 ms (2.33x) |
+| G = 210 ms with chunk graphs | 3785.2 ms (2.70x) | 267.1 ms (1.91x) |
+| G = 230 ms with chunk graphs | 4016.6 ms (2.54x) | 260.3 ms (1.96x) |
+| G = 260 ms with chunk graphs | 3623.6 ms (2.82x) | 306.8 ms (1.66x) |
+
+![G sweep with chunk graphs](results/figures/g_sweep_colab_chunks.png)
+
+- The reference order with the prefix cache and the chunk graphs is the only setting with chunk graphs that has both clocks near 2.5x
+- The scheduler does not keep its limit any more. A chunk in the middle of a prompt gives no token, so nobody waits for the GPU after it. As graphs it is queued after about 10 ms while the GPU needs about 28 ms for it. The scheduler reads its costs from the trace and sees only the 10 ms, so it starts 3 or 4 chunks in a row and the next decode has to wait untill all of them are done (up to 90 ms). With the eager forward this did not show because there the CPU is the slow side
+- The short last chunk of a prompt still runs eagerly. Audit test T11 asks if it could use graphs that compute some extra rows nobody reads. In all seven kinds of ops of layer 0 every length from 1 to 127 keeps its bits with some number of rows, but not always with 128: 105 to 127 tokens need 105 to 128 rows, 79 to 100 tokens can have at most 100 rows and so on. 162 whole chunks with 50, 78, 100 or 128 rows have the same bits as through `model(...)` and take 25 to 29 ms instead of 48 to 50 ms (`results/audit_colab.json`)
 
 ### Over the whole envelope (simulated)
 
@@ -56,9 +90,48 @@ The two public traces are only two points of what a hidden trace can look like, 
 | `no-sched`: reference order with the prefix cache | 17.83 | 19.01 | 55 of 120 |
 | gap limit 60 ms + 20 ms per stream, median cost guess | 18.13 | 18.67 | 78 of 120 |
 
+The same traces with the measured chunk times of the graphs (`results/robustness/chunks_sim.json`):
+
+| | Burst points | Pressure points | Pressure traces below 2x |
+| --- | --- | --- | --- |
+| G = 210 ms with chunk graphs | 19.00 | 17.46 | 82 of 120 |
+| gap limit 60 ms + 20 ms per stream, median cost guess, chunk graphs | 19.08 | 18.18 | 89 of 120 |
+| `no-sched+chunks`: reference order, prefix cache, chunk graphs | 18.76 | 19.26 | 45 of 120 |
+
+- On the simulated clock a chunk counts with its whole time, so the scheduler guesses right there. The reference order still gets the most points, because on Pressure its gap is already close to the smallest possible one
+
 - A fixed G is too loose on small traces. With 5 or 6 requests the median worst gap is 278 ms for the baseline, 195 ms for `optimized` and 135 ms for the ablation, so a gap that may grow to 210 ms can't be 2x better there. The lowest simulated Pressure ratio of `optimized` is 0.90x
 - Every token of every engine setting was equal to the oracle of the tiny model that runs behind the simulated clock and no rule was broken
-- The slowest valid trace (24 prompts of 768 tokens, 64 outputs each, all released at 5,000 ms) ends after 46.9 s in the simulator, 1.92x inside the 90 s limit
+
+### Over the envelope on a real T4
+
+32 other traces from the same generator and the 3 worst cases on a Kaggle T4 with the real model (`results/robustness/envelope_kaggle.json`, `worst_kaggle.json`). 374 requests, 15 of them have an EOS token inside their output. Every setting has 0 wrong tokens and 0 broken rules and after every replay exactly 2970.7 MiB are still in use, so nothing leaks from one replay to the next. Points per trace, 20 is the maximum:
+
+| | Burst points | Pressure points |
+| --- | --- | --- |
+| optimized (G = 210 ms) | 18.06 | 13.30 |
+| ablation | 14.96 | 16.04 |
+| `no-sched` | 15.88 | 15.41 |
+| gap limit 60 ms + 20 ms per stream, median cost guess | 17.14 | 13.92 |
+
+- On this machine the sum of the two is nearly the same for all four orders (31.0 to 31.4). What the scheduler wins on Burst it loses on Pressure
+- No setting gets 2x on a Pressure trace here because Kaggle's faster CPU helps the eager baseline and not us. On two traces where the baseline gap is under 200 ms `optimized` is even slower than the baseline (0.79x and 0.93x)
+- The simulator with the Kaggle costs gives 30.6 to 31.1 for the same 32 traces, so it is definately good enough to compare settings
+- The slowest valid trace (24 prompts of 768 tokens, 64 outputs each, all released at 5,000 ms) ends after 45.7 s, 1.97x inside the 90 s limit. With all prompts released at 0 it takes 39.8 s
+
+### Batched decode and mixed batches
+
+One forward for all streams or for a chunk plus all streams is much faster, but on the T4 every row gets other bits than alone (drift up to 0.049, `results/partb/bits_colab.json`). 34 traces on a Kaggle T4 show what that does to the tokens (`results/partb/traces_kaggle.json`). A trace with a wrong token gets no points for speed:
+
+| | Traces with a wrong token | Points of 70 | The same if no token was wrong |
+| --- | --- | --- | --- |
+| optimized | 0 of 34 | 61.45 | 61.45 |
+| batched decode, G = 210 ms | 7 | 54.77 | 61.59 |
+| batched decode, G = 120 ms | 6 | 59.75 | 66.89 |
+| mixed batches, 128 prompt tokens | 10 | 55.36 | 67.93 |
+| mixed batches, 256 prompt tokens | 11 | 54.26 | 68.05 |
+
+So both stay off in the submitted setting
 
 ## Setup
 
@@ -206,13 +279,14 @@ G sweep and extra ablations on both public traces (T4), then the figure from the
 python bench/run_ablations.py
 python bench/run_ablations.py --plot results/ablations/public_colab.json
 python bench/run_ablations.py --chunks
+python bench/run_ablations.py --plot results/ablations/chunks_colab.json
 ```
 
 The same two questions on the simulated clock, with the chunk times of the bit test (CPU):
 
 ```bash
 python sim/sweep.py --costs results/costs/colab_costs.json --baseline results/practice.json --traces results/practice_traces.jsonl --traces-costs results/costs/colab_costs.json --chunks results/chunk_bitwise_colab.json
-python sim/envelope_sim.py --settings no-sched,optimized+chunks,no-sched+chunks,optimized+g60+n20+med+chunks --chunks results/chunk_bitwise_colab.json --out results/robustness/chunks_sim.json
+python sim/envelope_sim.py --settings optimized,no-sched,optimized+chunks,no-sched+chunks,optimized+g60+n20+med+chunks,optimized+g45+n20+med+chunks --chunks results/chunk_bitwise_colab.json --out results/robustness/chunks_sim.json
 ```
 
 Timeline of a replay from its trace file, with the forwards inside the worst gap and thier reason codes (no GPU):
@@ -278,4 +352,6 @@ python -m pytest -q tests
 - `results/synthetic/`: the synthetic trace check
 - `results/sim/`: simulator checks and the G sweep
 - `results/robustness/`: the envelope runs
+- `results/ablations/`: the G sweeps and the ablations on the public traces
+- `results/partb/`: batched decode and mixed batches, measured and simulated
 - `tests/`: CPU tests with a tiny random Qwen2 and fake models (includes the kit's adapter canary)
