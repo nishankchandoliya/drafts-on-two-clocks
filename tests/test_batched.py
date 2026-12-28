@@ -34,6 +34,7 @@ def rows(eng):
 def test_settings():
     assert setting("optimized") == V1 and set(CLASS) == set(V1)
     assert not V1["batched"] and not V1["mixed"] and V1["guess"] == "max" and V1["per_stream_ms"] == 0
+    assert not V1["chunk_graphs"] and setting("no-sched+chunks") == {**V1, "scheduler": False, "chunk_graphs": True}
     s = setting("optimized+g75+n20+med")
     assert (s["gap_ms"], s["per_stream_ms"], s["guess"]) == (75, 20, "median")
     assert setting("batched+g120") == {**V1, "batched": "force", "gap_ms": 120}
@@ -51,7 +52,11 @@ def test_build_takes_the_switches(ctx):
     assert not e.batched and not e.mixed and not e.policy.batched and not e.policy.mixed
     with pytest.raises(ValueError):
         submission.build(ctx, batch=True)
-    for bad in (dict(batched="force", scheduler=False), dict(mixed=128, graphs=False), dict(mixed=100)):
+    e = submission.build(ctx, chunk_graphs=True)
+    assert e.chunk_graphs and list(submission.build(ctx, chunk_graphs=True).ex.chunks) == [128]  # captured once
+    assert not submission.make_engine(ctx, "optimized").chunk_graphs
+    for bad in (dict(batched="force", scheduler=False), dict(mixed=128, graphs=False), dict(mixed=100),
+                dict(chunk_graphs=True, graphs=False)):
         with pytest.raises(ValueError):
             submission.build(ctx, **bad)
 

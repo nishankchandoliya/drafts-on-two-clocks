@@ -118,6 +118,7 @@ python audit/run_audit.py
 | T8 | prefill with 16, 32, 64, 256, 512 or 768-token chunks vs 128: first-token logits, KV cache and the next 8 decode rows, plus the time per chunk size |
 | T9 | one forward over k + 1 known tokens (k = 1 to 7) vs k + 1 single decodes |
 | T10 | top1 minus top2 logit margin at every row of the oracle that picks a token |
+| T11 | a chunk of 1 to 127 tokens whose row-wise parts compute extra rows that nobody reads vs the same chunk alone, per op and as a whole chunk |
 
 Single tests can run on their own and are added to the same file, for example `python audit/run_audit.py --tests T6,T7,T8,T9,T10`. T6 and T7 also run their hand written step on one request alone first and it has to match the model bit for bit, else the test is marked as not usable
 
@@ -153,6 +154,12 @@ Graph decode on a T4. `engine/executor.py` replays the lean forward as CUDA grap
 
 ```bash
 python audit/lean_bitwise.py --graphs
+```
+
+A full 128-token prefill chunk can run as graphs in the same way, with 128 rows in every part, the model's own attention mask in between and lm_head on all rows like in the oracle's call. This is the switch `chunk_graphs`, off in the submitted setting. The last chunk of a prompt is often shorter and goes through `model(...)`. The test runs every full chunk of the prompts both ways, compares all 128 logits rows and the whole KV and lets a few graph decodes follow, because both kinds of graphs share one memory pool:
+
+```bash
+python audit/lean_bitwise.py --chunks
 ```
 
 The cost table gets the wall time of the three decode paths (`model(...)`, lean and graph) and a profile of one graph decode, without measuring the rest again:
@@ -193,11 +200,19 @@ python sim/envelope_sim.py
 python bench/run_envelope.py
 ```
 
-G sweep and extra ablations on both public traces (T4), then the figure from the result file (no GPU):
+G sweep and extra ablations on both public traces (T4), then the figure from the result file (no GPU). With `--chunks` it compares the scheduler and the reference order with and without the chunk graphs and sweeps G again:
 
 ```bash
 python bench/run_ablations.py
 python bench/run_ablations.py --plot results/ablations/public_colab.json
+python bench/run_ablations.py --chunks
+```
+
+The same two questions on the simulated clock, with the chunk times of the bit test (CPU):
+
+```bash
+python sim/sweep.py --costs results/costs/colab_costs.json --baseline results/practice.json --traces results/practice_traces.jsonl --traces-costs results/costs/colab_costs.json --chunks results/chunk_bitwise_colab.json
+python sim/envelope_sim.py --settings no-sched,optimized+chunks,no-sched+chunks,optimized+g60+n20+med+chunks --chunks results/chunk_bitwise_colab.json --out results/robustness/chunks_sim.json
 ```
 
 Timeline of a replay from its trace file, with the forwards inside the worst gap and thier reason codes (no GPU):
@@ -206,7 +221,7 @@ Timeline of a replay from its trace file, with the forwards inside the worst gap
 python bench/plot_timeline.py results/practice_traces.jsonl --workload pressure --round 0
 ```
 
-Every switch of the engine is in `engine/config.py`. The submitted `optimized` variant is the list `V1` there: scheduler, prefix cache and graphs on, G = 210 ms, batched decode and mixed batches off. The run scripts also take names with changed values, for example `optimized+g190` is G = 190 ms and `mixed+c256` a mixed chunk of 256 prompt tokens
+Every switch of the engine is in `engine/config.py`. The submitted `optimized` variant is the list `V1` there: scheduler, prefix cache and graphs on, G = 210 ms, chunk graphs, batched decode and mixed batches off. The run scripts also take names with changed values, for example `optimized+g190` is G = 190 ms, `no-sched+chunks` the reference order with the chunk graphs and `mixed+c256` a mixed chunk of 256 prompt tokens
 
 Batched decode and mixed batches compute several requests in one forward. That changes bits (audit T6 and T7), so they are experiments only. This measures their drift, their flips and their cost and then runs them inside the engine (T4). With the measured costs the simulator can compare settings of G and of the chunk size (CPU):
 
@@ -234,13 +249,13 @@ python -m pytest -q tests
 - `reference/baseline.py`: the reference engine from the brief. FIFO admission up to 8, one decode per decoding request in admission order, then one 128-token chunk for the oldest request still in prefill, one request per forward
 - `reference/check_public.py`: runs the oracle and the baseline on all public prompts on a T4 and compares them token by token
 - `notebooks/gpu_runner.ipynb`: runs the repo commands on a Colab or Kaggle T4
-- `audit/`: the numerics audit. `common.py` holds the prompts and the bit compare, `t1_determinism.py` to `t10_margins.py` are the tests, `run_audit.py` runs them with one model load and `plots.py` makes the figures and the flip risk table
+- `audit/`: the numerics audit. `common.py` holds the prompts and the bit compare, `t1_determinism.py` to `t11_padded_rows.py` are the tests, `run_audit.py` runs them with one model load and `plots.py` makes the figures and the flip risk table
 - `bench/profile_costs.py`: the cost table, measured on a T4
 - `engine/costs.py`: reads the cost table, as straight lines between the measured points or as simple fitted formulas
 - `sim/sim.py`: the simulator. A fake model moves a simulated clock by the cost of each forward, the real driver and engine code run on top of it
 - `engine/lean.py`: the lean decode forward (part A, attention and part B for every layer) and the cos/sin table made by the model's own rotary module
-- `audit/lean_bitwise.py`: the lean decode against `model(...)` bit for bit, plus the time per step of both. With `--graphs` it tests the graph executor the same way
-- `engine/executor.py`: runs one forward for one request in the oracle's shape. Prefill chunks go through the normal model forward and decodes through the CUDA graphs (`EagerExecutor` uses plain `model(...)` calls for both)
+- `audit/lean_bitwise.py`: the lean decode against `model(...)` bit for bit, plus the time per step of both. With `--graphs` it tests the graph decode the same way and with `--chunks` the graph prefill
+- `engine/executor.py`: runs one forward for one request in the oracle's shape. Prefill chunks go through the normal model forward and decodes through the CUDA graphs, full chunks too with the `chunk_graphs` switch (`EagerExecutor` uses plain `model(...)` calls for both)
 - `engine/kvcache.py`: every request's own KV in the oracle's layout, why there is no paging and the exact prefix cache (`PrefixCache`)
 - `engine/policy.py`: picks the next forward. `BaselineOrderPolicy` hands out the reference engine's order one forward at a time and `TwoClockPolicy` is the two-clock scheduler
 - `engine/trace.py`: the trace log. One row per forward, admissions, releases, counters and the worst gap of every stream with the longest forward inside it

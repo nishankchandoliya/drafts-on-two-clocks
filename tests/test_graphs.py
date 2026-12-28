@@ -63,11 +63,11 @@ def test_fixed_buffers(model):
     ex = GraphExecutor(model)
     c, tok = prefilled(model, 40)
     r1 = ex.decode(c, tok)
-    ptr = ex.logits.data_ptr()
+    ptr = ex.one.logits.data_ptr()
     r2 = ex.decode(c, pick(r1))
-    assert r2.data_ptr() == ex.logits.data_ptr() == ptr
-    assert len(ex.hs) == model.config.num_hidden_layers + 1
-    assert lean_bitwise.diagnose(model, ex, c, pick(r1)) == []  # every buffer equals an eager redo of the step
+    assert r2.data_ptr() == ex.one.logits.data_ptr() == ptr
+    assert len(ex.one.hs) == model.config.num_hidden_layers + 1
+    assert lean_bitwise.diagnose(model, ex.one, c, [pick(r1)]) == []  # every buffer equals an eager redo of the step
 
 def test_table_grows(model):
     ex = GraphExecutor(model, n=8)
@@ -78,6 +78,29 @@ def test_table_grows(model):
         assert compare(r1, ex.decode(c2, tok))["equal"]
         tok = pick(r1)
     assert ex.cos.shape[1] >= 15
+
+
+
+def test_full_chunk_equals_model(model):
+    # all 128 rows and the whole KV after every chunk. the cache must never point into the graph buffers
+    ex = GraphExecutor(model, n=8)  # the cos/sin table has to grow for the first chunk already
+    chain = ex.build_chunk()
+    g = torch.Generator().manual_seed(5)
+    ids = torch.randint(0, model.config.vocab_size, (768,), generator=g)
+    c1, c2 = new_cache(model), new_cache(model)
+    for s in range(0, 768, CHUNK):
+        want = model(input_ids=ids[None, s:s + CHUNK], past_key_values=c1, use_cache=True, logits_to_keep=0).logits
+        row = ex.prefill_graph(c2, ids[s:s + CHUNK])
+        assert compare(want, chain.logits)["equal"] and compare(row, want[0, -1])["equal"], f"past {s}"
+        assert all(compare(a.keys, b.keys)["equal"] and compare(a.values, b.values)["equal"]
+                   for a, b in zip(c1.layers, c2.layers))
+        for i in (0, 1):  #a decode of another request in between uses its own buffers
+            other, tok = prefilled(model, 9 + i)
+            ex.decode(other, tok)
+    mem = lambda t: t.untyped_storage().data_ptr()
+    buffers = {mem(t) for out in ex.keep for t in out}
+    assert not any(mem(t) in buffers for l in c2.layers for t in (l.keys, l.values))
+    assert lean_bitwise.diagnose(model, chain, c2, ids[640:]) == []
 
 
 def test_audit_with_graphs(model):
@@ -104,14 +127,37 @@ def test_diagnosis_names_the_part(model, monkeypatch):
 
 
 
+def test_audit_with_chunks(model, monkeypatch):
+    reqs = [{"request_id": "a", "prompt_ids": list(range(200)), "output_tokens": 2},
+            {"request_id": "b", "prompt_ids": [5] * 60, "output_tokens": 2}]
+    res = lean_bitwise.run_chunks(model, reqs, "cpu", steps=3, extra=1)
+    assert res["chunks"]["compared"] == 7 and res["rows"] == 7 * 128
+    assert res["after"]["compared"] == 2 + 3 * 3  #two short last chunks and three decodes per prompt
+    assert not any(res[k]["unequal"] for k in ("chunks", "after", "kv_cache")) and res["tokens_differ"] == 0
+    assert [x["past"] for x in res["costs"]] == [0, 128, 256, 384, 512, 640] and res["diagnosis"] is None
+
+    # break one projection for 128 rows only: the audit has to see it and to name the part
+    real = executor.part_a
+
+    def bad(layer, h, cos, sin):
+        q, k, v = real(layer, h, cos, sin)
+        return q, k * 1.01 if h.shape[1] == 128 and layer.self_attn.layer_idx == 1 else k, v
+    monkeypatch.setattr(executor, "part_a", bad)
+    res = lean_bitwise.run_chunks(model, reqs, "cpu", steps=3, extra=0)
+    assert res["chunks"]["unequal"] == 1 and res["kv_cache"]["unequal"] and res["after"]["unequal"]
+    assert res["diagnosis"] == {"where": "a chunk 0", "differs": ["layer 1 part A k", "layer 1 part B", "head"]}
+
+
 @pytest.mark.skipif(not torch.cuda.is_available(), reason="needs cuda")
 def test_real_graphs_on_cuda():
     m = tiny_qwen2().to("cuda", torch.float16)
     ex = GraphExecutor(m)
     assert ex.graphs
-    c1 = new_cache(m)
-    prefill_chunk(m, c1, torch.arange(1, 140, device="cuda")[:128])
-    c2 = copy.deepcopy(c1)
+    ex.build_chunk()
+    c1, c2 = new_cache(m), new_cache(m)
+    for s in (0, 128):
+        ids = torch.arange(s, s + 128, device="cuda") % 256
+        assert compare(prefill_chunk(m, c1, ids), ex.prefill_graph(c2, ids))["equal"]
     tok = 7
     for _ in range(30):
         r1 = decode_one(m, c1, tok, "cuda")

@@ -12,6 +12,8 @@ ratio = measured baseline median / simulated median, the same ratio the score us
 G is picked on the optimized setup (prefix cache on) by the worst seed: the G whose lower worst ratio of
 the two traces is highest, the lower median ratio breaks ties
 
+With --chunks (the result file of audit/lean_bitwise.py --chunks) full chunks cost what they take as graphs
+
 Chunks and the driver costs come from --costs. Decodes take the graph path of --decode-from (default
 --costs). colab has no graph timings yet, so for colab the kaggle graph decode is borrowed: its gpu bound
 and both places have the same gpu, but it stays a guess until a colab run measures it
@@ -62,7 +64,7 @@ def run_point(costs, inputs, make_policy, prefix, noise, seeds):
         vals[w] = []
         for seed in range(seeds):
             trial, _, _ = simulate_engine(costs, inputs[w], w == "pressure", make_policy(), noise=other, seed=seed,
-                                          prefix=PrefixCache() if prefix else None)
+                                          prefix=PrefixCache() if prefix else None, chunk_graphs="chunk_graphs" in costs.rec)
             vals[w].append(trial_metrics(trial, steady)[KEY[w]])
     return vals
 
@@ -84,6 +86,7 @@ def main():
     ap.add_argument("--traces", default=str(ROOT / "results" / "runs" / "ablation_kaggle_traces.jsonl"))
     ap.add_argument("--traces-costs", default=str(ROOT / "results" / "costs" / "kaggle_costs.json"),
                     help="cost table of the place the traces come from")
+    ap.add_argument("--chunks", default=None, help="measured times of full chunks as graphs, they are on then")
     ap.add_argument("--grid", default=",".join(map(str, GRID)), help="G values in ms")
     ap.add_argument("--seeds", type=int, default=15)
     ap.add_argument("--out", default=None)
@@ -91,6 +94,8 @@ def main():
 
     inputs = load_inputs()
     costs, place = load_costs(args.costs, args.decode_from)
+    if args.chunks:
+        costs.rec["chunk_graphs"] = json.loads(Path(args.chunks).read_text())["costs"]
     meas = summary(json.loads(Path(args.baseline).read_text()), inputs)
     base = {w: meas[w]["baseline"][KEY[w]]["median"] for w in WORKLOADS}
     noise = forward_noise(args.traces, load_costs(args.traces_costs)[0])
@@ -113,14 +118,14 @@ def main():
     opt = [p for p in points if p["policy"] == "two-clock" and p["prefix"]]
     best = max(opt, key=lambda p: (min(p[w]["worst_ratio"] for w in WORKLOADS), min(p[w]["ratio"] for w in WORKLOADS)))
     res = {"costs": Path(args.costs).name, "decode_from": Path(args.decode_from or args.costs).name,
-           "decode_path": "graph", "baseline": {"file": Path(args.baseline).name, **base},
+           "decode_path": "graph", "chunk_graphs": args.chunks and Path(args.chunks).name, "baseline": {"file": Path(args.baseline).name, **base},
            "traces": Path(args.traces).name, "seeds": args.seeds,
            "noise": {w: {"forwards": len(x), "p50": round(statistics.median(x), 3), "max": round(max(x), 3)}
                      for w, x in noise.items()},
            "points": points,
            "pick": {"G": best["G"], "rule": "two-clock with the prefix cache, highest lower worst ratio of the two traces",
                     "burst": best["burst"], "pressure": best["pressure"]}}
-    out = Path(args.out) if args.out else ROOT / "results" / "sim" / f"sweep_{place}.json"
+    out = Path(args.out) if args.out else ROOT / "results" / "sim" / f"sweep_{place}{'_chunks' if args.chunks else ''}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(res, indent=1) + "\n", encoding="utf-8")
     print("pick G", best["G"], "burst", best["burst"]["ratio"], "pressure", best["pressure"]["ratio"])

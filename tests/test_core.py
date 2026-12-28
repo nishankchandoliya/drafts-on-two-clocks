@@ -228,6 +228,31 @@ def test_submission_variants():
     assert all(torch.equal(before[k], v) for k, v in m.state_dict().items())  #weights only read
 
 
+def test_chunk_graphs_in_the_engine(model):
+    # full chunks go through the graphs, the shorter last ones through the model. nothing else changes:
+    # same tokens, same forwards in the same order and the same blocks in the prefix cache
+    ctx = SimpleNamespace(target=model, device="cpu", eos_id=0, max_active=8)
+    reqs = make_reqs([(130, 6), (7, 9), (300, 4), (128, 3), (256, 1), (768, 2), (300, 5)])
+    reqs[-1]["prompt_ids"] = reqs[2]["prompt_ids"][:256] + reqs[-1]["prompt_ids"][256:]  #shares two blocks
+    got = {}
+    for on in (False, True):
+        eng = submission.build(ctx, scheduler=False, chunk_graphs=on)
+        calls, ex = [], eng.ex
+        log = lambda name, f: lambda cache, ids: calls.append((name, len(ids))) or f(cache, ids)
+        eng.ex = SimpleNamespace(new_cache=ex.new_cache, decode=ex.decode, block=ex.block, load=ex.load, device=ex.device,
+                                 prefill=log("model", ex.prefill), prefill_graph=log("graph", ex.prefill_graph))
+        toks, _ = run_all(eng, reqs)
+        assert toks == oracle_tokens(model, reqs, "cpu")
+        got[on] = [(x["kind"], x["req"], x["new"]) for x in rows(eng)], calls, eng.prefix.blocks
+    assert got[False][0] == got[True][0] and {n for n, _ in got[False][1]} == {"model"}
+    assert all((name == "graph") == (n == CHUNK) for name, n in got[True][1])
+    assert [n for _, n in got[False][1]] == [n for _, n in got[True][1]]
+    a, b = got[False][2], got[True][2]
+    assert list(a) == list(b) and len(a) >= 10
+    for (kv1, row1), (kv2, row2) in zip(a.values(), b.values()):
+        assert all(torch.equal(p, q) for p, q in zip((*kv1, row1), (*kv2, row2)))
+
+
 def test_practice_run_with_traces():
     m = tiny_qwen2()
     ctx = SimpleNamespace(target=m, device="cpu", eos_id=0, max_active=8)
@@ -265,7 +290,7 @@ def test_optimized_and_switches():
     b.append(dict(request_id="b5", arrival_ms=30, prompt_ids=b[1]["prompt_ids"][:128] + [1, 2, 3],
                   output_tokens=2, steady=False))
     b.append(dict(request_id="b6", arrival_ms=40, prompt_ids=list(b[4]["prompt_ids"]), output_tokens=3, steady=False))
-    names = ["baseline", "optimized", "ablation", *submission.DEV]
+    names = ["baseline", "optimized", "ablation", *submission.DEV, "optimized+chunks", "no-sched+chunks"]
     results, _ = practice_run_all(make_factories(ctx, names), data, rounds=1, vocab=256, log=lambda s: None)
     oracle = oracle_tokens(m, data["burst"] + data["pressure"], "cpu")
     rec = {"environment": {"gpu": "cpu test", "torch": "x", "transformers": "y",

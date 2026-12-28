@@ -1,4 +1,4 @@
-"""Numerics audit T1 to T10, every test compares bits (not tolerances)
+"""Numerics audit T1 to T11, every test compares bits (not tolerances)
 
   python audit/run_audit.py                 # all tests, writes results/audit_<place>.json
   python audit/run_audit.py --tests T2,T5
@@ -23,8 +23,9 @@ from bench.env_check import where
 from bench.run_practice import git_commit
 
 TESTS = {"T1": "t1_determinism", "T2": "t2_lm_head", "T3": "t3_forward_args", "T4": "t4_graphs", "T5": "t5_kv_layout",
-         "T6": "t6_batch_rows", "T7": "t7_mixed_rows", "T8": "t8_chunk_size", "T9": "t9_verify", "T10": "t10_margins"}
-FINDING = {"T2", "T3", "T6", "T7", "T8", "T9"}  # here a difference is a finding to act on, not a bug
+         "T6": "t6_batch_rows", "T7": "t7_mixed_rows", "T8": "t8_chunk_size", "T9": "t9_verify", "T10": "t10_margins",
+         "T11": "t11_padded_rows"}
+FINDING = {"T2", "T3", "T6", "T7", "T8", "T9", "T11"}  # here a difference is a finding to act on, not a bug
 
 
 def main():

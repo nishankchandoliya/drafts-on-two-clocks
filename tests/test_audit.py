@@ -1,4 +1,4 @@
-# audit helpers and T1 to T10 on the tiny qwen2 (cpu, fp32). graph capture needs cuda, so only its split check runs here
+# audit helpers and T1 to T11 on the tiny qwen2 (cpu, fp32). graph capture needs cuda, so only its split check runs here
 import random
 
 import pytest
@@ -6,7 +6,7 @@ import torch
 from tiny_model import FakeRows, tiny_qwen2
 
 from audit import (plots, t1_determinism, t2_lm_head, t3_forward_args, t4_graphs, t5_kv_layout, t6_batch_rows,
-                   t7_mixed_rows, t8_chunk_size, t9_verify, t10_margins)
+                   t7_mixed_rows, t8_chunk_size, t9_verify, t10_margins, t11_padded_rows)
 from audit.common import add, compare, tally, ulp_gap
 
 
@@ -129,6 +129,23 @@ def test_t9_counts(model):
     res = t9_verify.run(model, reqs(), "cpu")
     for k in (1, 7):
         assert res["by_k"][k]["compared"] == 4 * (k + 1)
+
+
+def test_t11_padded_rows(model):
+    # another kernel from 65 rows on: lengths up to 64 fit in 64 rows and the longer ones in 128
+    kernel = lambda x: x * 3 + (1 if x.shape[1] > 64 else 0)
+    x = torch.rand(1, 128, 4)
+    good = t11_padded_rows.equal_rows(kernel, x)
+    assert good[64] == [64] and good[1] == list(range(1, 65)) and good[65] == list(range(65, 129))
+    assert t11_padded_rows.equal_rows(kernel, x, last_row=True) == good
+    assert t11_padded_rows.choose(good) == {64: list(range(1, 65)), 128: list(range(65, 128))}
+    assert t11_padded_rows.ranges([9, 3, 4, 5]) == "3-5, 9" and t11_padded_rows.ranges([]) == ""
+
+    # the real thing. wich lengths pass depends on the cpu, but one that passes per op must pass as a whole chunk
+    long = [{"request_id": "x", "prompt_ids": [(7 * i) % 250 for i in range(400)], "output_tokens": 1}]
+    res = t11_padded_rows.run(model, long, "cpu")
+    assert res["whole_chunks"]["unequal"] == 0 and set(res["per_op"]) == {*t11_padded_rows.OPS, "lm_head"}
+    assert len(res["all_ops"]) == 128 and res["all_ops"][128] == "128"
 
 
 def test_t10_margins(model):

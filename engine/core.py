@@ -81,10 +81,11 @@ class Req:
 
 class Engine:
     def __init__(self, ex, policy, eos_id=None, max_active=8, clock=time.monotonic, prefix=None,
-                 batched=False, mixed=0):
+                 chunk_graphs=False, batched=False, mixed=0):
         self.ex = ex
         self.policy = policy
         self.prefix = prefix  # a PrefixCache or None
+        self.chunk_graphs = chunk_graphs  # full chunks through the graphs, the bits are the same
         self.batched, self.mixed = batched, mixed  # class G, off in the submitted setting. mixed: tokens per mixed chunk
         self.eos_id = eos_id  # kept only for the record, eos does not end a request
         self.max_active = max_active
@@ -154,7 +155,9 @@ class Engine:
             toks = self.shared(r, others)
             kind, new = ("mixed", r.done - s) if r.done > s else ("decode", 1)
         elif r.in_prefill():
-            row = self.ex.prefill(r.cache, r.ids[s:s + CHUNK])
+            ids = r.ids[s:s + CHUNK]
+            graph = self.chunk_graphs and len(ids) == CHUNK  #a shorter last chunk always goes through the model
+            row = self.ex.prefill_graph(r.cache, ids) if graph else self.ex.prefill(r.cache, ids)
             r.done = min(s + CHUNK, r.n_prompt)
             kind, new = "prefill", r.done - s
             toks = [None if r.in_prefill() else torch.argmax(row).item()]  # first token from the last chunk

@@ -129,6 +129,9 @@ class SimExecutor:
     def prefill(self, cache, ids):
         return self.run(cache, len(ids), self.costs.chunk(len(ids), cache.n))
 
+    def prefill_graph(self, cache, ids):
+        return self.run(cache, len(ids), self.costs.full_chunk(cache.n))
+
     def decode(self, cache, token):
         return self.run(cache, 1, self.costs.decode(cache.n))
 
@@ -172,11 +175,12 @@ def simulate(costs, reqs, pressure, make_engine=baseline, noise=None, seed=0):
 
 
 def simulate_engine(costs, reqs, pressure, policy, noise=None, seed=0, max_active=8, prefix=None, hit_ms=1.0,
-                    make_ex=SimExecutor, batched=False, mixed=0):
+                    make_ex=SimExecutor, chunk_graphs=False, batched=False, mixed=0):
     # our engine core with the given policy (and prefix cache), on the simulated clock
     clock = SimClock()
     ex = make_ex(costs, clock, hit_ms=hit_ms)
-    eng = Engine(ex, policy, max_active=max_active, clock=clock, prefix=prefix, batched=batched, mixed=mixed)
+    eng = Engine(ex, policy, max_active=max_active, clock=clock, prefix=prefix, chunk_graphs=chunk_graphs,
+                 batched=batched, mixed=mixed)
     res = run_replay(Timed(eng, costs, clock, ex, noise, seed), reqs, pressure, clock=clock, sleep=clock.sleep)
     trial = {"peak_allocated_mib": 0.0, "token_ids": res["tokens"], "scheduled_arrival_ms": res["sched"],
              "commit_ms": res["commits"]}

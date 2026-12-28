@@ -11,14 +11,19 @@ of part B of layer i, so nothing is copied between layers. They share one memory
 captured in the order they run. What changes every step (token id, cos, sin, attention output)
 is copied into fixed input buffers before the replay
 
+prefill_graph: a full chunk of 128 tokens the same way, with a second chain of graphs whose parts have
+128 rows (the chunk_graphs switch, off in v1.0). Attention gets the model's own mask and lm_head runs
+on all 128 rows like in the oracle's call. A shorter last chunk has another shape, it goes through prefill
+
 Without cuda (cpu tests) the same buffers are used in the same order, the parts just run
 eagerly and copy thier results into the buffers
 """
 import torch
+from transformers.masking_utils import create_causal_mask
 
 from engine.kvcache import add_kv, block_kv, new_kv
 from engine.lean import Lean, append_kv, hf_attention, part_a, part_b, rope_table
-from reference.oracle import decode_one, prefill_chunk
+from reference.oracle import CHUNK, decode_one, prefill_chunk
 
 
 def capture(fn, pool, s):
@@ -34,6 +39,36 @@ def capture(fn, pool, s):
     with torch.cuda.graph(g, pool=pool):
         out = fn()
     return g, out
+
+def chunk_mask(model, cache, h):
+    # the mask model(...) makes for a chunk with the embeddings h. None for a first chunk, there
+    # the attention function sets is_causal itself
+    n, past = h.shape[1], cache.get_seq_length()
+    return create_causal_mask(config=model.config, inputs_embeds=h, attention_mask=None, past_key_values=cache,
+                              position_ids=torch.arange(past, past + n, device=h.device)[None])
+
+
+class Chain:
+    """The graphs of one kind of forward in the order they run: embedding, part A and part B of every
+    layer, head. Made for `batch` sequences with n new tokens each and with its own fixed buffers"""
+
+    def __init__(self, ex, batch, n):
+        m, dev = ex.model.model, ex.device
+        #fixed inputs, outside the pool
+        self.ids = torch.zeros(batch, n, dtype=torch.long, device=dev)
+        self.cos, self.sin = (x.repeat(batch, 1, 1) for x in ex.rope(0, n))  # every sequence has its own positions
+        self.att = torch.zeros(batch, n, ex.model.config.hidden_size, dtype=ex.model.dtype, device=dev)
+
+        self.embed, (h,) = ex.part(lambda: (m.embed_tokens(self.ids),))
+        self.hs = [h]  # hs[i] is the input of layer i, hs[i + 1] its output
+        self.layers = []
+        for layer in m.layers:
+            run_a, qkv = ex.part(lambda layer=layer, h=h: part_a(layer, h, self.cos, self.sin))
+            run_b, (h,) = ex.part(lambda layer=layer, h=h: (part_b(layer, h, self.att),))
+            self.layers.append((layer, run_a, qkv, run_b))
+            self.hs.append(h)
+        self.head, (self.logits,) = ex.part(lambda h=h: (ex.model.lm_head(m.norm(h)),))
+
 
 
 class EagerExecutor:
@@ -78,7 +113,8 @@ class GraphExecutor(EagerExecutor):
         super().__init__(model, device, last_row_only)
         self.graphs = self.device.type == "cuda" if graphs is None else graphs
         self.cos, self.sin = rope_table(model, n)
-        self.batches = {}  # M -> BatchDecode, only made when the batched switch is on
+        self.chunks = {}  # rows -> the chain for a prefill chunk, only made when the chunk_graphs switch is on
+        self.batches = {}  # M -> BatchDecode, the same for the batched switch
         self.keep = []  # every graph and every output buffer, later graphs read the buffers of earlier ones
         with torch.no_grad():
             self.build()
@@ -97,24 +133,9 @@ class GraphExecutor(EagerExecutor):
         return run, out
 
     def build(self):
-        m = self.model.model
         self.pool = torch.cuda.graph_pool_handle() if self.graphs else None
         self.side = torch.cuda.Stream() if self.graphs else None
-        # fixed inputs, outside the pool
-        self.ids = torch.zeros(1, 1, dtype=torch.long, device=self.device)
-        self.cos_in = self.cos[:, :1].clone()
-        self.sin_in = self.sin[:, :1].clone()
-        self.att_in = torch.zeros(1, 1, self.model.config.hidden_size, dtype=self.model.dtype, device=self.device)
-
-        self.embed, (h,) = self.part(lambda: (m.embed_tokens(self.ids),))
-        self.hs = [h]  # hs[i] is the input of layer i, hs[i + 1] its output
-        self.layers = []
-        for layer in m.layers:
-            run_a, qkv = self.part(lambda layer=layer, h=h: part_a(layer, h, self.cos_in, self.sin_in))
-            run_b, (h,) = self.part(lambda layer=layer, h=h: (part_b(layer, h, self.att_in),))
-            self.layers.append((layer, run_a, qkv, run_b))
-            self.hs.append(h)
-        self.head, (self.logits,) = self.part(lambda h=h: (self.model.lm_head(m.norm(h)),))
+        self.one = Chain(self, 1, 1)  #the decode: one request, one token
 
 
     def rope(self, p, n=1):
@@ -125,19 +146,47 @@ class GraphExecutor(EagerExecutor):
 
     @torch.no_grad()
     def decode(self, cache, token):
+        c = self.one
         cos, sin = self.rope(cache.get_seq_length())
-        self.ids.fill_(token)
-        self.cos_in.copy_(cos)
-        self.sin_in.copy_(sin)
-        self.embed()
-        for i, (layer, run_a, (q, k, v), run_b) in enumerate(self.layers):
+        c.ids.fill_(token)
+        c.cos.copy_(cos)
+        c.sin.copy_(sin)
+        c.embed()
+        for i, (layer, run_a, (q, k, v), run_b) in enumerate(c.layers):
             run_a()
             keys, values = append_kv(cache.layers[i], k, v)  # cat copies k and v, the buffers are free again
-            self.att_in.copy_(hf_attention(layer.self_attn, q, keys, values))
+            c.att.copy_(hf_attention(layer.self_attn, q, keys, values))
             run_b()
-        self.head()
+        c.head()
         # a view of the fixed buffer: the next decode overwrites it, so read it right away
-        return self.logits[0, -1]
+        return c.logits[0, -1]
+
+
+    # full prefill chunks as graphs, only with the chunk_graphs switch
+    @torch.no_grad()
+    def build_chunk(self, rows=CHUNK):
+        if rows not in self.chunks:
+            self.chunks[rows] = Chain(self, 1, rows)
+        return self.chunks[rows]
+
+    @torch.no_grad()
+    def prefill_graph(self, cache, ids, rows=CHUNK):
+        # the engine only sends full chunks. with fewer tokens than rows the parts compute filler rows that
+        # nobody reads, audit T11 uses that to find out which lengths keep thier bits
+        c, n = self.build_chunk(rows), len(ids)
+        cos, sin = self.rope(cache.get_seq_length(), n)
+        c.ids[:, :n].copy_(ids[None])
+        c.cos[:, :n].copy_(cos)
+        c.sin[:, :n].copy_(sin)
+        c.embed()
+        mask = chunk_mask(self.model, cache, c.hs[0][:, :n])
+        for i, (layer, run_a, (q, k, v), run_b) in enumerate(c.layers):
+            run_a()
+            keys, values = cache.update(k[:, :, :n], v[:, :, :n], i)  #the model's own call, it also starts an empty cache
+            c.att[:, :n].copy_(hf_attention(layer.self_attn, q[:, :, :n], keys, values, mask))
+            run_b()
+        c.head()
+        return c.logits[0, n - 1]  # a view like the one of decode
 
 
     # forwards for several requests (engine/batch.py), class G

@@ -35,7 +35,7 @@ class Costs:
         # decode_use lets decodes read another column than chunks, for "graph decode only" what-ifs.
         # decode_path takes the decode points from decode_paths instead ("model", "lean" or "graph")
         self.rec, self.use, self.how = rec, use, how
-        self.memo = {}  # shared() reads the same few points again and again
+        self.memo = {}  # point() reads the same few points again and again
         pts = rec["decode_paths"][decode_path] if decode_path else rec["decode"]
         dec = sorted(pts, key=lambda r: r["kv"])
         self.dec_kv = [r["kv"] for r in dec]
@@ -72,10 +72,21 @@ class Costs:
         """A forward for several requests, from the "costs" part of audit/batch_bits.py put into the table as
         "partb". batch: one decode for n streams, kv is their mean KV length. mixed: a chunk of `new` tokens
         with `past` tokens before it that carries n decode rows"""
-        key = (kind, *at.values())
+        return self.point("partb", kind, **at)
+
+    def point(self, *part, **at):
+        key = (*part, *at.values())
         if key not in self.memo:
-            self.memo[key] = between(self.rec["partb"][kind], at)
+            rows = self.rec
+            for k in part:
+                rows = rows[k]
+            self.memo[key] = between(rows, at)
         return self.memo[key]
+
+    def full_chunk(self, past):
+        """A chunk of 128 tokens through the graphs, the "costs" part of audit/lean_bitwise.py --chunks
+        put into the table as "chunk_graphs" """
+        return self.point("chunk_graphs", past=past)
 
     def decode(self, kv):
         if self.how == "fit":

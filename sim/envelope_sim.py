@@ -3,8 +3,10 @@
   python sim/envelope_sim.py                  # 240 traces and the 3 worst cases
   python sim/envelope_sim.py --settings optimized,no-sched,optimized+g180   # names from engine/config.py
   python sim/envelope_sim.py --settings batched,batched+g100,mixed --out results/partb/envelope_sim.json
+  python sim/envelope_sim.py --settings optimized+chunks,no-sched+chunks --out results/robustness/chunks_sim.json
 
-The last one reads the measured cost of batched and mixed forwards from --bits (audit/batch_bits.py)
+The third reads the measured cost of batched and mixed forwards from --bits (audit/batch_bits.py), the last
+one the time of a full chunk through the graphs from --chunks (audit/lean_bitwise.py --chunks)
 
 Two checks per trace:
 - logic: the engine runs a tiny random Qwen2 while the clock moves by the T4 cost table. So the order of
@@ -25,6 +27,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "tests"))  # for tiny_model.py. kaggle has an installed package called tests, it hides ours
 
 import torch
 
@@ -66,6 +69,10 @@ class TinyExecutor(SimExecutor):
         super().prefill(cache, ids)
         return self.real.prefill(cache.kv, ids)
 
+    def prefill_graph(self, cache, ids):
+        super().prefill_graph(cache, ids)
+        return self.real.prefill(cache.kv, ids)
+
     def decode(self, cache, token):
         super().decode(cache, token)
         return self.real.decode(cache.kv, token)
@@ -78,16 +85,18 @@ class TinyExecutor(SimExecutor):
         self.real.load(cache.kv, kv)
 
 
-def setup(names, bits):
+def setup(names, bits, chunks=None):
     # everything a worker process needs, every process loads it only once at the begining
     global NAMES, W
     torch.set_num_threads(1)
-    from tests.tiny_model import tiny_qwen2
+    from tiny_model import tiny_qwen2
     TinyExecutor.model = tiny_qwen2(vocab=VOCAB)
     NAMES = names
     graph, _ = load_costs(COSTS)
     if any(setting(v)["batched"] or setting(v)["mixed"] for v in names):
         graph.rec["partb"] = json.loads(Path(bits).read_text())["costs"]
+    if any(setting(v)["chunk_graphs"] for v in names):
+        graph.rec["chunk_graphs"] = json.loads(Path(chunks).read_text())["costs"]
     eager = Costs(json.loads(COSTS.read_text()))  # the baseline decodes with the plain model call
     inputs = load_inputs()
     meta = json.loads((RUNS / "baseline_colab_meta.json").read_text())
@@ -106,7 +115,7 @@ def engine_args(v):
         policy = TwoClockPolicy(s["gap_ms"], per_stream_ms=s["per_stream_ms"], guess=s["guess"],
                                 batched=bool(s["batched"]), mixed=bool(s["mixed"]))
     return dict(policy=policy, prefix=PrefixCache() if s["prefix"] else None, noise=W["noise"], hit_ms=HIT_MS,
-                batched=bool(s["batched"]), mixed=s["mixed"])
+                chunk_graphs=s["chunk_graphs"], batched=bool(s["batched"]), mixed=s["mixed"])
 
 
 def timed(v, reqs, pressure, seed):
@@ -182,12 +191,14 @@ def main():
     ap.add_argument("--seed", type=int, default=1000, help="not the seed of the T4 set, so these are other traces")
     ap.add_argument("--settings", default=SETTINGS)
     ap.add_argument("--bits", default=str(ROOT / "results" / "partb" / "bits_colab.json"))
+    ap.add_argument("--chunks", default=str(ROOT / "results" / "chunk_bitwise_colab.json"))
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--out", default=str(ROOT / "results" / "robustness" / "envelope_sim.json"))
     args = ap.parse_args()
 
     names = args.settings.split(",")
-    setup(names, args.bits)
+    files = (args.bits, args.chunks)
+    setup(names, *files)
     inputs = load_inputs()
     meas = summary(json.loads((ROOT / "results" / "practice.json").read_text()), inputs)
     public = {}
@@ -201,7 +212,7 @@ def main():
 
     worst = worst_traces(args.seed, VOCAB)
     traces = make_traces(args.n, args.seed, VOCAB, eos=0)
-    with Pool(args.jobs, setup, (names, args.bits)) as pool:
+    with Pool(args.jobs, setup, (names, *files)) as pool:
         rows = pool.map(one, worst + traces, chunksize=1)
 
     bad = [f"{r['name']}: {p}" for r in rows for p in r["problems"]]

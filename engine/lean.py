@@ -40,14 +40,15 @@ def append_kv(lay, k, v):
     return lay.keys, lay.values
 
 
-def hf_attention(att, q, k, v):
+def hf_attention(att, q, k, v, mask=None):
     # the attention function the model picks from its config (sdpa here) with the
-    # arguments Qwen2Attention passes for one token: no mask, dropout 0, its scaling
-    # and sliding window. the model also passes position_ids and use_cache, the sdpa
-    # function never reads those two arguements (tests/test_lean.py checks it)
+    # arguments Qwen2Attention passes: dropout 0, its scaling and sliding window. one token
+    # has no mask, a prefill chunk brings the model's own (chunk_mask in engine/executor.py)
+    # the model also passes position_ids and use_cache, the sdpa function never reads
+    # those two arguements (tests/test_lean.py checks it)
     fn = ALL_ATTENTION_FUNCTIONS.get_interface(att.config._attn_implementation, eager_attention_forward)
-    out, _ = fn(att, q, k, v, None, dropout=0.0, scaling=att.scaling, sliding_window=att.sliding_window)
-    return out.reshape(q.shape[0], q.shape[2], -1).contiguous()  # [1, 1, hidden], what o_proj gets
+    out, _ = fn(att, q, k, v, mask, dropout=0.0, scaling=att.scaling, sliding_window=att.sliding_window)
+    return out.reshape(q.shape[0], q.shape[2], -1).contiguous()  # [1, tokens, hidden], what o_proj gets
 
 def part_b(layer, h, attn):
     h = h + layer.self_attn.o_proj(attn)

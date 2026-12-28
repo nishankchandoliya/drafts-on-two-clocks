@@ -59,16 +59,21 @@ def build(context, **switches):
     s = {**V1, **switches}
     if (s["batched"] or s["mixed"]) and not (s["scheduler"] and s["graphs"]):
         raise ValueError("batched and mixed need the scheduler and the graph executor")
+    if s["chunk_graphs"] and not s["graphs"]:
+        raise ValueError("chunk_graphs needs the graph executor")
     if s["mixed"] % CHUNK:
         raise ValueError("a mixed chunk must be a multiple of 128 tokens, the prefix cache counts in full blocks")
     ex = executor(context, s["graphs"])
+    if s["chunk_graphs"]:
+        ex.build_chunk()  #only the first call captures them
     batched = bool(s["batched"]) and can_batch(ex, s["batched"])
     policy = BaselineOrderPolicy()
     if s["scheduler"]:
         policy = TwoClockPolicy(s["gap_ms"], per_stream_ms=s["per_stream_ms"], guess=s["guess"],
                                 batched=batched, mixed=bool(s["mixed"]))
     return Engine(ex, policy, eos_id=getattr(context, "eos_id", None), max_active=getattr(context, "max_active", 8),
-                  prefix=PrefixCache() if s["prefix"] else None, batched=batched, mixed=s["mixed"])
+                  prefix=PrefixCache() if s["prefix"] else None, chunk_graphs=s["chunk_graphs"], batched=batched,
+                  mixed=s["mixed"])
 
 
 def make_engine(context, variant):
