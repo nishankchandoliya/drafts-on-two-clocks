@@ -140,15 +140,20 @@ def test_t11_padded_rows(model):
     assert good[64] == [64] and good[1] == list(range(1, 65)) and good[65] == list(range(65, 129))
     assert t11_padded_rows.equal_rows(kernel, x, last_row=True) == good
     # the rows of the engine: every length has some, a shorter chunk never gets a graph that is too small
-    assert [rows_for(n) for n in (1, 2, 5, 6, 50, 51, 52, 53, 100, 101, 105, 128)] == [1, 5, 5, 11, 50, 58, 52, 58, 100, 104, 128, 128]
-    assert all(n <= rows_for(n) <= 128 for n in range(1, 129)) and {rows_for(n) for n in range(1, 129)} == set(ROWS)
+    assert [rows_for(n) for n in (17, 28, 50, 51, 52, 53, 100, 101, 105, 128)] == [27, 32, 50, 58, 52, 58, 100, 104, 128, 128]
+    some = [n for n in range(1, 129) if rows_for(n)]
+    assert sorted(set(range(1, 129)) - set(some)) == list(range(1, 17))
+    assert all(n <= rows_for(n) <= 128 for n in some) and {rows_for(n) for n in some} == set(ROWS)
     assert t11_padded_rows.ranges([9, 3, 4, 5]) == "3-5, 9" and t11_padded_rows.ranges([]) == ""
+
+    places = t11_padded_rows.pieces([{"prompt_ids": [1] * 300}, {"prompt_ids": [2] * 100}, {"prompt_ids": [3] * 256}], 3)
+    assert [(p[0], past) for p, past in places] == [(1, 0), (1, 128), (3, 0)]
 
     # the real thing. wich lengths pass depends on the cpu, on a T4 all of them have to
     long = [{"request_id": "x", "prompt_ids": [(7 * i) % 250 for i in range(400)], "output_tokens": 1}]
     res = t11_padded_rows.run(model, long, "cpu")
-    assert res["whole_chunks"]["compared"] == 2 * (127 + len(res["graphs"])) and set(res["graphs"]) == set(ROWS)
-    assert set(res["per_op"]) == {*t11_padded_rows.OPS, "lm_head"}
+    assert res["whole_chunks"]["compared"] == 3 * (127 - 16) and set(res["graphs"]) == set(ROWS)
+    assert set(res["per_op"]) == {*t11_padded_rows.OPS, "mean in the norm", "lm_head"}
     assert res["pass"] == (res["whole_chunks"]["unequal"] == 0 and res["ops_differ"] == "")
     assert len(res["all_ops"]) == 128 and res["all_ops"][128] == "128"
 

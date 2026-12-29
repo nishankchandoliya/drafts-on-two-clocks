@@ -217,7 +217,7 @@ def test_pipeline_reads_the_token_on_the_device(ctx):
     # one stream alone: every decode gets its token as a tensor before the cpu knows it
     eng = submission.build(ctx, **setting("optimized+pipe"))
     seen, real = [], eng.ex
-    eng.ex = SimpleNamespace(new_cache=real.new_cache, prefill_graph=real.prefill_graph, device=real.device, block=real.block,
+    eng.ex = SimpleNamespace(new_cache=real.new_cache, prefill_graph=real.prefill_graph, has_graph=real.has_graph, device=real.device, block=real.block,
                              decode=lambda c, t: seen.append(torch.is_tensor(t)) or real.decode(c, t))
     reqs = make_reqs([(20, 6)])
     toks, per_step = run_all(eng, reqs)

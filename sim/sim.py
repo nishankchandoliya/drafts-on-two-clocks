@@ -133,6 +133,8 @@ class SimExecutor:
 
     def prefill_graph(self, cache, ids):
         n = len(ids)
+        if rows_for(n) is None:  # no graphs for this length
+            return self.prefill(cache, ids)
         return self.run(cache, n, self.costs.full_chunk(cache.n) if n == CHUNK else self.costs.short_chunk(rows_for(n)))
 
     def decode(self, cache, token):

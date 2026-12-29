@@ -6,7 +6,7 @@ An inference engine for Qwen2.5-1.5B (fp16) on one T4 GPU. It serves up to eight
 
 - Every forward has the oracle's shape: a decode is one token of one request and a prefill chunk is up to 128 tokens of one request, at the same positions the oracle uses. The audit (`audit/`) showed that batched decode rows, a chunk and decodes in one matrix multiply, other chunk sizes and multi-token verify all change bits, so the engine does none of them
 - Speed comes only from things that keep the bits. The main one is CUDA graphs. A decode through `model(...)` launches more than a thousand small GPU kernels one by one and the CPU needs longer for that than the GPU for the work. As graphs the same kernels start with 58 calls and only the KV append and attention run eagerly in between
-- Prefill chunks run as graphs too, also the short last chunk of a prompt: its row-wise parts compute a few extra rows that nobody reads and attention gets only the real ones. How many rows a length needs to keep its bits comes from audit test T11. Every chain of graphs is checked against `model(...)` once when it is built and if a bit differs, chunks of that length go through the model
+- Prefill chunks run as graphs too, also the short last chunk of a prompt: its row-wise parts compute a few extra rows that nobody reads and attention gets only the real ones. How many rows a length needs to keep its bits comes from audit test T11. Last chunks of up to 16 tokens go through `model(...)`, because there extra rows change the order of the sums in the RMSNorm. Every chain of graphs is checked against `model(...)` once when it is built and is not used if a bit differs
 - The order of the forwards is the reference engine's: one decode for every running stream, then one chunk for the oldest request still in prefill
 - The prefix cache keys a block by the key of the block before it plus its own 128 token ids, so a hit compares every token up to that point. A prompt made only of stored blocks gets its first token from the stored logits row when it is admitted, without a forward. A partial last chunk is always computed by its own request
 
@@ -197,7 +197,7 @@ python audit/run_audit.py
 | T8 | prefill with 16, 32, 64, 256, 512 or 768-token chunks vs 128: first-token logits, KV cache and the next 8 decode rows, plus the time per chunk size |
 | T9 | one forward over k + 1 known tokens (k = 1 to 7) vs k + 1 single decodes |
 | T10 | top1 minus top2 logit margin at every row of the oracle that picks a token |
-| T11 | a chunk of 1 to 127 tokens whose row-wise parts compute extra rows that nobody reads vs the same chunk alone, per op and as a whole chunk |
+| T11 | a chunk of c tokens whose row-wise parts compute extra rows that nobody reads vs the same chunk alone, per op for 1 to 127 tokens and as whole chunks for every length that has graphs |
 
 Single tests can run on their own and are added to the same file, for example `python audit/run_audit.py --tests T6,T7,T8,T9,T10`. T6 and T7 also run their hand written step on one request alone first and it has to match the model bit for bit, else the test is marked as not usable
 
@@ -235,7 +235,7 @@ Graph decode on a T4. `engine/executor.py` replays the lean forward as CUDA grap
 python audit/lean_bitwise.py --graphs
 ```
 
-Prefill chunks run as graphs in the same way, with the model's own attention mask in between and lm_head on all rows like in the oracle's call. A full chunk has 128 rows in every part. A shorter one takes the next bigger of 14 row counts (`ROWS` in `engine/executor.py`). The test runs every chunk of the prompts both ways, compares its logits rows and the whole KV and lets a few graph decodes follow, because all graphs share one memory pool:
+Prefill chunks run as graphs in the same way, with the model's own attention mask in between and lm_head on all rows like in the oracle's call. A full chunk has 128 rows in every part. A shorter one takes the next bigger of 10 row counts (`ROWS` in `engine/executor.py`) and one of up to 16 tokens goes through the model. The test runs every chunk of the prompts both ways, compares its logits rows and the whole KV and lets a few graph decodes follow, because all graphs share one memory pool:
 
 ```bash
 python audit/lean_bitwise.py --chunks

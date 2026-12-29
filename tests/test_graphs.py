@@ -157,14 +157,13 @@ def test_short_chunks_and_the_check(model, monkeypatch):
     failed = set(ex.build_chunks())  #some cpus have other kernels for some sizes, then it does its job here
     assert set(ex.chunks) == set(executor.ROWS) and ex.build_chunks() == failed
     ids = torch.arange(200) % model.config.vocab_size
-    for n in (1, 3, 40, 51, 100, 127):
+    for n in (1, 3, 6, 12, 16, 17, 40, 51, 100, 127):
         c1, c2 = new_cache(model), new_cache(model)
         for c in (c1, c2):
             prefill_chunk(model, c, ids[:9])
         want, row = prefill_chunk(model, c1, ids[9:9 + n]), ex.prefill_graph(c2, ids[9:9 + n])
-        chain = ex.chunks[executor.rows_for(n)]
-        inside = row.data_ptr() == chain.logits[0, n - 1].data_ptr()
-        assert inside == (executor.rows_for(n) not in failed)
+        inside = row.data_ptr() in {c.logits[0, n - 1].data_ptr() for R, c in ex.chunks.items() if R >= n}
+        assert inside == ex.has_graph(n) == (n > 16 and executor.rows_for(n) not in failed)
         assert torch.allclose(want, row, atol=1e-2) and c2.get_seq_length() == 9 + n
 
     real = executor.part_b

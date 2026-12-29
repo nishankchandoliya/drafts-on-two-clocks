@@ -66,7 +66,8 @@ class PipeEngine(Engine):
 
 
     def by_graph(self, r):
-        return self.chunk_graphs == "all" or self.chunk_graphs and r.n_prompt - r.done >= CHUNK
+        n = min(CHUNK, r.n_prompt - r.done)
+        return self.ex.has_graph(n) if self.chunk_graphs == "all" else self.chunk_graphs and n == CHUNK
 
 
     def launch(self, r, reason):

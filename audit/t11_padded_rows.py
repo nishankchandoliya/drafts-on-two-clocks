@@ -5,12 +5,14 @@ graph with R >= c rows where the first c rows are its tokens and nobody reads th
 computed on its own, so its bits change only when the library takes another kernel for R rows than for c
 
 a) per op: one op of every shape in layer 0 and lm_head, on the inputs of a real 128-token chunk. For every
-   c and R the first c rows of op(X[:R]) are compared with op(X[:c]). lm_head only needs its row c - 1
-b) whole chunks: every length from 1 to 127 runs through the graphs with the rows that rows_for() in
-   engine/executor.py gives it and through model(...), after 0 and after 256 tokens. The logits row and
-   the KV of all layers have to be equal
+   c and R the first c rows of op(X[:R]) are compared with op(X[:c]). lm_head only needs its row c - 1.
+   The mean inside the RMSNorm is compared before the norm rounds to fp16, because a sum in another order
+   changes the last bit of a float and the rounding hides it most of the time
+b) whole chunks: every length that has graphs in the engine runs through them with the rows that rows_for() in
+   engine/executor.py gives it and through model(...), with 20 different pieces of the prompts. The logits
+   row and the KV of all layers have to be equal
 
-It passes only if every length keeps its bits in both parts
+It passes only if every length with graphs keeps its bits in both parts
 """
 import copy
 import statistics
@@ -54,19 +56,27 @@ def equal_rows(op, x, last_row=False):
     return good
 
 
+def pieces(reqs, n):
+    # n places (prompt, tokens before the chunk) with a full chunk after them, spread over all prompts
+    places = [(r["prompt_ids"], past) for r in reqs for past in range(0, len(r["prompt_ids"]) - CHUNK + 1, CHUNK)]
+    step = max(1, len(places) / n)
+    return [places[int(i * step)] for i in range(min(n, len(places)))]
+
+
 @torch.no_grad()
-def whole_chunks(model, ids, device, widths, pasts=(0, 256)):
+def whole_chunks(model, places, device, widths):
     ex = GraphExecutor(model)
     sync = torch.cuda.synchronize if str(device).startswith("cuda") else lambda: None
-    t, res = tally(), {}
-    for R, lengths in widths.items():
+    t, bad = tally(), {R: {} for R in widths}
+    ms = {R: {"model": [], "graph": []} for R in widths}
+    for R in widths:
         ex.build_chunk(R)
-        ms, bad = {"model": [], "graph": []}, set()
-        for past in pasts:
-            start = new_cache(model)
-            for s in range(0, past, CHUNK):
-                prefill_chunk(model, start, ids[s:s + CHUNK])
-            for c in [lengths[-1], *lengths]:  #the first one only warms up
+    for prompt, past in places:
+        ids, start = torch.tensor(prompt, dtype=torch.long, device=device), new_cache(model)
+        for s in range(0, past, CHUNK):
+            prefill_chunk(model, start, ids[s:s + CHUNK])
+        for R, lengths in widths.items():
+            for c in lengths:
                 piece, caches, rows = ids[past:past + c], {}, {}
                 for name, f in (("model", lambda k: prefill_chunk(model, k, piece)), ("graph", lambda k: ex.prefill_graph(k, piece, R))):
                     caches[name] = copy.deepcopy(start)
@@ -74,32 +84,36 @@ def whole_chunks(model, ids, device, widths, pasts=(0, 256)):
                     t0 = time.perf_counter()
                     rows[name] = f(caches[name])
                     sync()
-                    ms[name].append((time.perf_counter() - t0) * 1000)
+                    ms[R][name].append((time.perf_counter() - t0) * 1000)
                 same = compare(rows["model"], rows["graph"])["equal"]
                 for a, b in zip(caches["model"].layers, caches["graph"].layers):
                     same = same and torch.equal(bits(a.keys), bits(b.keys)) and torch.equal(bits(a.values), bits(b.values))
                 add(t, {"equal": same, "n_diff": 0, "max_abs": 0.0}, f"{c} tokens in {R} rows after {past}")
                 if not same:
-                    bad.add(c)
-        res[R] = {"lengths": ranges(lengths), "differ": ranges(bad),
-                  "wall_ms": {k: round(statistics.median(v), 2) for k, v in ms.items()}}
-    return t, res
+                    bad[R][c] = bad[R].get(c, 0) + 1
+    # differ_count: in how many of the pieces every wrong length had other bits
+    return t, {R: {"lengths": ranges(lengths), "differ": ranges(bad[R]), "differ_count": bad[R],
+                   "wall_ms": {k: round(statistics.median(v), 2) for k, v in ms[R].items()}} for R, lengths in widths.items()}
 
 
 @torch.no_grad()
-def run(model, reqs, device, args=None):
-    ids = torch.tensor(max((r["prompt_ids"] for r in reqs), key=len), dtype=torch.long, device=device)  # needs 384 tokens
+def run(model, reqs, device, args=None, samples=20):
+    ids = torch.tensor(max((r["prompt_ids"] for r in reqs), key=len), dtype=torch.long, device=device)
     x = record_inputs(model, lambda: prefill_chunk(model, new_cache(model), ids[:CHUNK]))
     layer = model.model.layers[0]
     good = {n: equal_rows(layer.get_submodule(n), x[f"model.layers.0.{n}"]) for n in OPS}
+    good["mean in the norm"] = equal_rows(lambda h: h.float().pow(2).mean(-1, keepdim=True), x["model.layers.0.input_layernorm"])
     good["lm_head"] = equal_rows(model.lm_head, x["lm_head"], last_row=True)
     all_ops = {c: [R for R in good["lm_head"][c] if all(R in g[c] for g in good.values())] for c in range(1, CHUNK + 1)}
     widths = {}
-    for c in range(1, CHUNK):
+    lengths = [c for c in range(1, CHUNK) if rows_for(c)]
+    for c in lengths:
         widths.setdefault(rows_for(c), []).append(c)
-    t, res = whole_chunks(model, ids, device, widths)
-    wrong = [c for c in range(1, CHUNK) if rows_for(c) not in all_ops[c]]
+    places = pieces(reqs, samples)
+    t, res = whole_chunks(model, places, device, widths)
+    wrong = [c for c in lengths if rows_for(c) not in all_ops[c]]
+    where = ", ".join(f"{g['differ']} tokens in {R} rows" for R, g in res.items() if g["differ"])
     return {"pass": t["unequal"] == 0 and not wrong, "per_op": {n: {c: ranges(v) for c, v in g.items()} for n, g in good.items()},
             "all_ops": {c: ranges(v) for c, v in all_ops.items()}, "graphs": res, "ops_differ": ranges(wrong), "whole_chunks": t,
-            "summary": f"{len(res)} chunk graphs for 1 to 127 tokens, lengths where an op differs: {ranges(wrong) or 'none'}, "
-                       f"whole chunks that differ {t['unequal']} of {t['compared']}"}
+            "summary": f"{len(res)} chunk graphs for {ranges(lengths)} tokens, {len(places)} pieces per length, lengths where an op differs: {ranges(wrong) or 'none'}, "
+                       f"whole chunks that differ {t['unequal']} of {t['compared']}" + (f" ({where})" if where else "")}

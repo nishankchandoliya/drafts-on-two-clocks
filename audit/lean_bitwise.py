@@ -185,7 +185,7 @@ def run_chunks(model, reqs, device, steps=5, extra=20):
             piece = ids[s:s + CHUNK]
             full = len(piece) == CHUNK
             t = (wall.setdefault(s, {"model": [], "graph": []}) if full
-                 else small.setdefault(rows_for(len(piece)), {"model": [], "graph": []}))
+                 else small.setdefault(rows_for(len(piece)) or 0, {"model": [], "graph": []}))
             for name in (("model", "graph") if chunks["compared"] % 2 == 0 else ("graph", "model")):
                 sync(device)
                 t0 = time.perf_counter()
@@ -212,6 +212,7 @@ def run_chunks(model, reqs, device, steps=5, extra=20):
             add(kv, compare(a.keys, b.keys), f"{rid} layer {li} keys")
             add(kv, compare(a.values, b.values), f"{rid} layer {li} values")
     # what the simulator reads for a chunk through the graphs (engine/costs.py)
+    small.pop(0, None)  # the lengths without graphs, both ways are the model there
     p50 = lambda key, d: [{key: k, "wall_ms": ms(t["graph"])["p50"]} for k, t in sorted(d.items())]
     table = lambda d: {k: {a: ms(v) for a, v in t.items()} for k, t in sorted(d.items())}
     return {"chunks": chunks, "short_chunks": short, "rows": chunks["compared"] * CHUNK, "after": after, "kv_cache": kv,

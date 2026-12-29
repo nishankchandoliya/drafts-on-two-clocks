@@ -15,9 +15,11 @@ prefill_graph: a chunk the same way, with a second chain of graphs whose parts h
 chunk_graphs switch). Attention gets the model's own mask and lm_head runs on all rows like in the
 oracle's call. The last chunk of a prompt has 1 to 128 tokens and there are not 128 chains. The parts work
 row by row, so a shorter chunk can use graphs with more rows and nobody reads the extra ones. But the
-matrix library takes another kernel for some sizes and then the bits change. Audit T11 found up to which
-number of rows every length keeps its bits: ROWS. build_chunks() checks one length of every chain
-again on the gpu it runs on, a chain with other bits is not used and those lengths go through prefill
+matrix library takes another kernel for some sizes and then the bits change. Audit T11 found the numbers of
+rows that keep the bits: ROWS. Up to 16 tokens go through prefill: the mean in the RMSNorm shares its threads
+between the rows, so it adds up in another order for 1 to 3, 4 to 7, 8 to 15 and from 16 rows on
+(setReduceConfig in pytorch's Reduce.cuh). build_chunks() checks one length of every chain again on the gpu
+it runs on and a chain with other bits is not used either
 
 Without cuda (cpu tests) the same buffers are used in the same order, the parts just run
 eagerly and copy thier results into the buffers
@@ -30,9 +32,11 @@ from engine.lean import Lean, append_kv, hf_attention, part_a, part_b, rope_tabl
 from reference.oracle import CHUNK, decode_one, prefill_chunk
 
 # rows of the chunk graphs. a chunk of n tokens takes the first one that is not smaller
-ROWS = (1, 5, 11, 16, 27, 32, 50, 52, 58, 64, 78, 100, 104, 128)
+ROWS = (27, 32, 50, 52, 58, 64, 78, 100, 104, 128)
 
 def rows_for(n):
+    if n <= 16:
+        return None  # no graphs, extra rows change the sums in the RMSNorm there
     return 58 if n == 51 else next(R for R in ROWS if R >= n)  # 52 rows have other bits, only 52 tokens need them
 
 
@@ -209,22 +213,28 @@ class GraphExecutor(EagerExecutor):
 
     @torch.no_grad()
     def same_bits(self, n):
-        # a chunk of n tokens after 5 others, once through the model and once through its graphs
-        ids = torch.arange(100, 105 + n, device=self.device) % self.model.config.vocab_size
-        caches, rows = [self.new_cache(), self.new_cache()], []
-        for c, f in zip(caches, (self.prefill, self.prefill_graph)):
+        # 5 tokens and then 3 chunks of n tokens, once through the model and once through the graphs. a wrong
+        # sum changes only a few bits, so one chunk can look right by luck
+        ids = torch.arange(100, 105 + 3 * n, device=self.device) % self.model.config.vocab_size
+        out = []
+        for f in (self.prefill, self.prefill_graph):
+            c = self.new_cache()
             self.prefill(c, ids[:5])
-            rows.append(f(c, ids[5:]))
-        a, b = ([x for l in c.layers for x in (l.keys, l.values)] for c in caches)
-        return all(torch.equal(x, y) for x, y in zip([rows[0], *a], [rows[1], *b]))
+            rows = [f(c, ids[s:s + n]).clone() for s in range(5, 5 + 3 * n, n)]
+            out.append(rows + [x for l in c.layers for x in (l.keys, l.values)])
+        return all(torch.equal(x, y) for x, y in zip(*out))
+
+    def has_graph(self, n):
+        #false: a chunk of n tokens goes through the model
+        return rows_for(n) is not None and rows_for(n) not in (self.bad or ())
 
     @torch.no_grad()
     def prefill_graph(self, cache, ids, rows=None):
         n = len(ids)
         if rows is None:
-            rows = rows_for(n)
-            if self.bad and rows in self.bad:
+            if not self.has_graph(n):
                 return self.prefill(cache, ids)
+            rows = rows_for(n)
         c = self.build_chunk(rows)
         cos, sin = self.rope(cache.get_seq_length(), n)
         c.ids[:, :n].copy_(ids[None])
