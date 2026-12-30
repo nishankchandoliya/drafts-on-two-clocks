@@ -15,8 +15,8 @@ the two traces is highest, the lower median ratio breaks ties
 With --chunks (the result file of audit/lean_bitwise.py --chunks) full chunks cost what they take as graphs
 
 Chunks and the driver costs come from --costs. Decodes take the graph path of --decode-from (default
---costs). colab has no graph timings yet, so for colab the kaggle graph decode is borrowed: its gpu bound
-and both places have the same gpu, but it stays a guess until a colab run measures it
+--costs). A table without graph timings can borrow them from the other place: the graph decode is gpu bound
+and both places have the same gpu, but then it is only a guess
 """
 import argparse
 import json

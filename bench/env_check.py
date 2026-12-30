@@ -194,7 +194,7 @@ def main():
         rec["load_s"] = round(time.perf_counter() - t0, 1)
         rec["model"] = model_info(model, torch)
 
-        # one 128 token forward on the first burst prompt: only a smoke test, the oracle is written seperately
+        # one 128 token forward on the first burst prompt: only a smoke test, the oracle has its own check
         ids = torch.tensor([inputs["burst"][0]["prompt_ids"]], device="cuda")
         with torch.no_grad():
             for _ in range(3):  # warm up

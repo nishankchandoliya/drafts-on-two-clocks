@@ -162,6 +162,13 @@ def test_engine_with_drafts(ctx, name):
         run_all(plain, reqs)
         assert len(got) < len(rows(plain))
 
+@pytest.mark.parametrize("name", ["optimized", "ablation", "optimized+pipe", "optimized+lookup+guard", "optimized+draft+guard", "batched+guard", "mixed+guard"])
+def test_very_short_prompts(ctx, name):
+    #one stream alone starts to draft right after its first token
+    for spec in ([(1, 9)], [(2, 9)], [(1, 12), (3, 7), (2, 1), (1, 20)]):
+        reqs = make_reqs(spec)
+        assert run_all(submission.build(ctx, **setting(name)), reqs)[0] == oracle_tokens(ctx.target, reqs, "cpu")
+
 def test_model_draft_keeps_its_cache_in_step(ctx):
     # a draft model with the target's own weights must be right every time
     drafts = ModelDraft(GraphExecutor(ctx.target), 5)

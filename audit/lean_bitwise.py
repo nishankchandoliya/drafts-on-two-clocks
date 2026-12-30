@@ -31,6 +31,7 @@ all graphs share one memory pool
 import argparse
 import copy
 import json
+import math
 import random
 import statistics
 import sys
@@ -51,7 +52,7 @@ from engine.executor import GraphExecutor, chunk_mask, rows_for
 from engine.lean import Lean, hf_attention, part_a, part_b
 from reference.oracle import CHUNK, decode_one, new_cache, pick, prefill_chunk
 
-MIN_STEPS = 2000  #the done criterion
+MIN_STEPS = 2000  #with fewer steps a pass says too little
 
 
 def sync(device):
@@ -101,7 +102,7 @@ def diagnose(model, chain, cache, ids):
 
 def ms(xs):
     xs = sorted(xs)
-    return {"p50": round(statistics.median(xs), 3), "p90": round(xs[int(0.9 * (len(xs) - 1))], 3),
+    return {"p50": round(statistics.median(xs), 3), "p90": round(xs[math.ceil(0.9 * len(xs)) - 1], 3),
             "min": round(xs[0], 3), "n": len(xs)}
 
 

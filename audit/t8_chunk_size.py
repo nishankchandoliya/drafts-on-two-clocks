@@ -2,7 +2,7 @@
 
 Bits: the first-token logits, the KV cache after the prompt and the logits of 8 decode
 steps that follow (fed with the oracle's tokens, so only the cache is diffrent).
-Time (change C2): how long one chunk and a whole 768-token prompt take for each size,
+Time: how long one chunk and a whole 768-token prompt take for each size,
 body only (logits for the last row) and with lm_head on all rows (a plain call)
 """
 import statistics

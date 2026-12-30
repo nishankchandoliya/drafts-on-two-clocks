@@ -15,8 +15,8 @@ Two checks per trace:
 - timing: the baseline and every setting with the measured noise of the Colab runs, 3 runs each and
   the medians, like the judge does. From that come the ratio, the points and the two guards per trace
 
-These are simulated times. On the two public traces the simulator is within 5% of the Colab medians
-(printed first and saved as public_check), the T4 run of bench/run_envelope.py checks the rest
+These are simulated times. On the two public traces the simulator is within 5% of the Colab medians of
+the first version (printed first and saved as public_check), the T4 run of bench/run_envelope.py checks the rest
 """
 import argparse
 import json
@@ -47,6 +47,8 @@ from sim.sweep import forward_noise, load_costs
 
 COSTS = ROOT / "results" / "costs" / "colab_costs.json"
 RUNS = ROOT / "results" / "runs"
+V1_RUN = ROOT / "results" / "v1"  # practice run of the first version: noise of every forward and the check below
+V1_NAMES = {"baseline": "baseline", "v1": "optimized", "v1-ablation": "ablation"}  #how that file calls them
 HIT_MS = 1.5  # one block copied from the prefix cache, median of the Colab practice traces
 VOCAB = 256
 SETTINGS = "v1,v1-ablation,no-sched,v1+g60+n20+med"
@@ -101,7 +103,7 @@ def setup(names, bits, chunks=None):
     eager = Costs(json.loads(COSTS.read_text()))  # the baseline decodes with the plain model call
     inputs = load_inputs()
     meta = json.loads((RUNS / "baseline_colab_meta.json").read_text())
-    ours = forward_noise(ROOT / "results" / "practice_traces.jsonl", graph)
+    ours = forward_noise(V1_RUN / "practice_traces.jsonl", graph)
     base = {w: step_ratios(eager, inputs[w], w == "pressure", meta, w) for w in WORKLOADS}
     W = {"graph": graph, "eager": eager, "noise": sum(ours.values(), []), "base_noise": sum(base.values(), [])}
 
@@ -201,12 +203,12 @@ def main():
     files = (args.bits, args.chunks)
     setup(names, *files)
     inputs = load_inputs()
-    meas = summary(json.loads((ROOT / "results" / "practice.json").read_text()), inputs)
+    meas = summary(json.loads((V1_RUN / "practice.json").read_text()), inputs)
     public = {}
     for w in WORKLOADS:
         t = times(inputs[w], w == "pressure", rounds=15)
-        public[w] = {v: {k: {"sim": t[v][k], "measured": round(meas[w][v][k]["median"], 1)}
-                         for k in ("ttft_p95", "gap_p95", "makespan") if k in t[v]} for v in ("baseline", *names) if v in meas[w]}
+        public[w] = {v: {k: {"sim": t[v][k], "measured": round(meas[w][V1_NAMES[v]][k]["median"], 1)}
+                         for k in ("ttft_p95", "gap_p95", "makespan") if k in t[v]} for v in ("baseline", *names) if v in V1_NAMES}
         for v, ks in public[w].items():
             print(f"public {w:8s} {v:22s} " + "  ".join(
                 f"{k} {x['sim']:.0f} vs {x['measured']:.0f} ({100 * (x['sim'] / x['measured'] - 1):+.1f}%)" for k, x in ks.items()))

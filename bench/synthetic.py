@@ -3,9 +3,9 @@
   python bench/synthetic.py                  # 20 traces, both variants, writes results/synthetic/check_<place>.json
   python bench/synthetic.py --n 5 --variants optimized,v1,no-prefix,ablation
 
-The traces stay inside the envelope of the brief (a bigger generator with every edge case comes
-later): burst traces with 1 to 16 requests, pressure traces with exactly 4 steady streams and 1 to 12
-others, prompt lengths on the chunk edges (1, 127, 128, 129, 255, 256, ..., 767, 768) or uniform up
+The traces stay inside the envelope of the brief (bench/envelope.py is the bigger generator with
+every edge case): burst traces with 1 to 16 requests, pressure traces with exactly 4 steady streams
+and 1 to 12 others, prompt lengths on the chunk edges (1, 127, 128, 129, 255, 256, ..., 767, 768) or uniform up
 to 768, outputs 1 to 64, releases all at 0, in waves or spread out. Prompts often share blocks with
 earlier ones: identical, aligned and non-aligned prefixes and near matches (one token changed), so
 the prefix cache has real work. Content is random ids or windows of the public prompts

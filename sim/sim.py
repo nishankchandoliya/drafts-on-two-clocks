@@ -1,4 +1,4 @@
-"""Simulator v0: the real driver and the real engine code on a simulated clock
+"""Simulator: the real driver and the real engine code on a simulated clock
 
 The model is swapped for SimModel. A forward does no math: it moves the clock by the cost
 table's time for that forward and returns zero logits. bench/driver.py runs unchanged on that
@@ -110,8 +110,8 @@ class SimExecutor:
 
     def __init__(self, costs, clock, vocab=16, hit_ms=1.0):
         self.costs, self.clock = costs, clock
-        # one block copy (two cats per layer) is not in the cost table yet. 1 ms is a guess on the
-        # high side, the T4 trace measures it (rows of kind hit)
+        # one block copy (two cats per layer) is not in the cost table. 1 ms is only a default, the
+        # T4 traces have the real time (rows of kind hit) and sim/envelope_sim.py uses that
         self.hit_ms = hit_ms
         self.device = torch.device("cpu")
         self.row = torch.zeros(vocab)
@@ -133,9 +133,11 @@ class SimExecutor:
 
     def prefill_graph(self, cache, ids):
         n = len(ids)
-        if rows_for(n) is None:  # no graphs for this length
-            return self.prefill(cache, ids)
-        return self.run(cache, n, self.costs.full_chunk(cache.n) if n == CHUNK else self.costs.short_chunk(rows_for(n)))
+        if rows_for(n) is None:
+            ms = self.costs.chunk(n, cache.n)  # no graphs for this length. self.prefill() here would run the tiny model twice
+        else:
+            ms = self.costs.full_chunk(cache.n) if n == CHUNK else self.costs.short_chunk(rows_for(n))
+        return self.run(cache, n, ms)
 
     def decode(self, cache, token):
         return self.run(cache, 1, self.costs.decode(cache.n))

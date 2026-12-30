@@ -95,7 +95,7 @@ class ModelDraft:
         if d is None:
             d = r.draft = SimpleNamespace(cache=self.ex.new_cache(), n=0, miss=0)
         todo = [*r.prompt, *r.out][d.n:]  # what the draft model has not seen
-        if len(todo) > 3:
+        if len(todo) > 3 or d.n == 0:  # a decode needs some KV, so also a prompt of 1 or 2 tokens starts here
             row = self.ex.prefill(d.cache, torch.tensor(todo, device=self.ex.device))  # in one piece, its bits don't matter
         else:
             for t in todo:

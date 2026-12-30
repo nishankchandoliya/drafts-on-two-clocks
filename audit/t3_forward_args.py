@@ -5,7 +5,7 @@ All variants run side by side with their own caches and always get the same inpu
 token (the default's argmax), so every forward is compared on the same input.
 Every logits row of every forward is compared, not only the last one
 
-Info only (C4): the math SDPA kernel instead of the default one, and
+Info only: the math SDPA kernel instead of the default one, and
 allow_fp16_reduced_precision_reduction turned off. Also lists the CUDA kernels
 that one first chunk, one later chunk and one decode run on the GPU
 """

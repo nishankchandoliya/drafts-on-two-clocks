@@ -2,7 +2,7 @@
 
 - the oracle twice in the same process: every logits row that picks a token is compared
 - the oracle again in a new process (this file run with --hashes): sha256 of every row
-- the new process again with CUBLAS_WORKSPACE_CONFIG=:4096:8 set (C4, info only)
+- the new process again with CUBLAS_WORKSPACE_CONFIG=:4096:8 set (info only)
 
 If this fails nothing else can be exact, so it runs first
 """

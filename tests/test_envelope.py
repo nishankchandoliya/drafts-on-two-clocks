@@ -5,9 +5,11 @@ import json
 from pathlib import Path
 from types import SimpleNamespace
 
+import torch
+
 from tiny_model import tiny_qwen2
 
-from bench import plot_timeline, run_ablations
+from bench import plot_timeline, run_ablations, tables
 from bench.driver import run_replay
 from bench.envelope import COUNTS, EDGES, EOS, RELEASES, coverage, make_traces, worst_traces
 from bench.run_envelope import finish, problems, run_trace, wrong_tokens
@@ -152,6 +154,12 @@ def test_simulated_chunk_graphs(tmp_path):
     row = envelope_sim.one(make_traces(1, 8, envelope_sim.VOCAB, eos=0)[0])
     assert row["problems"] == [] and set(row["score"]) == {"no-sched+chunks"}
 
+    # a chunk without graphs costs a model chunk and the tiny model sees its tokens only once
+    ex = envelope_sim.TinyExecutor(c, SimpleNamespace(ms=0, add=lambda ms: None))
+    cache = ex.new_cache()
+    ex.prefill_graph(cache, torch.tensor(ids[0][:10]))
+    assert cache.n == cache.kv.get_seq_length() == 10 and ex.calls[0][3] == c.chunk(10, 0)
+
 
 def test_ablation_settings():
     assert all(setting(v)["gap_ms"] == g for g, v in run_ablations.SWEEP.items())
@@ -165,6 +173,7 @@ def test_timeline_finds_the_scored_gap():
     trials = json.loads((V1 / "practice.json").read_text())["workloads"]["pressure"]
     steady = plot_timeline.steady_ids("pressure")
     assert len(steady) == 4
+    assert set(envelope_sim.V1_NAMES.values()) == set(trials)  # the names the simulator looks up in the same file
     for v in ("optimized", "ablation"):
         for rnd in range(3):
             fw, summ = plot_timeline.load(V1 / "practice_traces.jsonl", "pressure", v, rnd)
@@ -173,3 +182,14 @@ def test_timeline_finds_the_scored_gap():
             assert abs(g["gap_ms"] - max(b - a for k in steady for a, b in zip(com[k], com[k][1:]))) < 0.5
             assert abs(g["gap_ms"] - max(summ["worst_gap"][k]["gap_ms"] for k in steady)) < 0.01
             assert g["rows"][-1]["req"] == g["req"] and g["rows"][-1]["commit"]
+
+
+def test_tables_from_the_raw_files(tmp_path, monkeypatch):
+    out = tmp_path / "tables.md"
+    monkeypatch.setattr("sys.argv", ["tables.py", "--main", str(V1 / "practice.json"), "--out", str(out)])
+    tables.main()
+    text = out.read_text()
+    assert "| 2.31x | 20.00 |" in text and "| 2.26x | 20.00 |" in text  # the ratios of the first version
+    lines = [l for l in text.splitlines() if l.startswith("|")]
+    assert len(lines) > 40 and not any("None" in l for l in lines)
+    assert "`partb/traces_kaggle.json` | 7e49886 | `mixed` | 34 | 10 |" in text

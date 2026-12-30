@@ -13,10 +13,10 @@ memory. Here at most 8 requests are active and the longest request the brief all
 182 MiB of the 16 GB on a T4. Paging would also need an attention kernel that reads blocks through a
 table. That is not the kernel the oracle runs
 
-Why no preallocation yet: test T5 showed that attention over views of preallocated [1, 2, 832, 128]
+Why no preallocation: test T5 showed that attention over views of preallocated [1, 2, 832, 128]
 buffers gives the same bits, so it is allowed. It would only remove the copy inside cat, which moves
 at most about 45 MiB per decode while every decode reads about 3.1 GB of weights. So it is not
-neccessary for now. The profile of the graph decode in the cost table shows what the cat kernels cost
+neccessary. The profile of the graph decode in the cost table shows what the cat kernels cost
 """
 from collections import OrderedDict
 
