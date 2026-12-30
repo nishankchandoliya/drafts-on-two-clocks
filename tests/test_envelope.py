@@ -100,6 +100,20 @@ def test_run_trace_on_cpu():
     assert not s["ok"] and s["optimized"]["points"]["burst"] < p["burst"] and s["optimized"]["points"]["exact"] < 30
 
 
+def test_drafts_by_content():
+    # the counts per kind of prompt add up to the engine's own counters. under a guard they are left out
+    m = tiny_qwen2()
+    ctx = SimpleNamespace(target=m, device="cpu", eos_id=0, max_active=8)
+    tr = {"kind": "burst", "release": "zero", "name": "t", "requests": [
+        {"request_id": f"r{i}", "arrival_ms": 0, "prompt_ids": [5, 9, 7] * 10, "output_tokens": 20, "content": c}
+        for i, c in enumerate(["text", "text", "random"])]}
+    names = ["optimized+lookup", "optimized+lookup+guard"]
+    a, b = (run_trace(m, tr, make_factories(ctx, names), "cpu", 256, eos=0)["variants"][v] for v in names)
+    sums = [sum(x) for x in zip(*a["drafts"].values())]
+    assert set(a["drafts"]) <= {"text", "random"} and "drafts" not in b
+    assert sums == [a["forwards"]["verify"], a["drafted"], a["accepted"]] and a["drafted"] > 0
+
+
 def test_failed_replay_is_reported():
     m = tiny_qwen2()
     ctx = SimpleNamespace(target=m, device="cpu", eos_id=0, max_active=8)

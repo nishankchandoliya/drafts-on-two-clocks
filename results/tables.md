@@ -61,12 +61,21 @@ p50 wall time in ms (`chunk_bitwise_<place>.json`)
 
 | place | chunk | model | graphs | chunks |
 | --- | --- | --- | --- | --- |
-| colab | 128 tokens, 0 before | 49.9 | 30.1 | 46 |
-| colab | 128 tokens, 128 before | 41.0 | 27.9 | 37 |
-| colab | 128 tokens, 256 before | 41.5 | 30.0 | 33 |
-| colab | 128 tokens, 384 before | 41.3 | 29.2 | 33 |
-| colab | 128 tokens, 512 before | 41.8 | 31.1 | 29 |
-| colab | 128 tokens, 640 before | 40.6 | 30.4 | 29 |
+| colab | 128 tokens, 0 before | 46.2 | 31.1 | 73 |
+| colab | 128 tokens, 128 before | 39.1 | 30.1 | 58 |
+| colab | 128 tokens, 256 before | 38.9 | 32.2 | 51 |
+| colab | 128 tokens, 384 before | 39.0 | 32.3 | 45 |
+| colab | 128 tokens, 512 before | 39.9 | 34.2 | 32 |
+| colab | 128 tokens, 640 before | 38.3 | 33.4 | 29 |
+| colab | short, 27 rows | 39.1 | 26.8 | 4 |
+| colab | short, 32 rows | 53.5 | 25.1 | 2 |
+| colab | short, 50 rows | 46.2 | 26.5 | 8 |
+| colab | short, 58 rows | 44.9 | 26.7 | 3 |
+| colab | short, 64 rows | 47.2 | 26.6 | 5 |
+| colab | short, 78 rows | 43.5 | 29.9 | 4 |
+| colab | short, 100 rows | 39.8 | 29.8 | 9 |
+| colab | short, 104 rows | 38.7 | 28.3 | 1 |
+| colab | short, 128 rows | 49.2 | 31.0 | 4 |
 | kaggle | 128 tokens, 0 before | 48.1 | 31.7 | 73 |
 | kaggle | 128 tokens, 128 before | 39.8 | 30.6 | 58 |
 | kaggle | 128 tokens, 256 before | 40.3 | 33.2 | 51 |
@@ -123,10 +132,61 @@ Means over the traces. A trace with a wrong token gets no points for speed
 | `partb/traces_kaggle.json` | 7e49886 | `batched+g120` | 34 | 6 | 0 | 14.74 | 15.40 | 59.75 |
 | `partb/traces_kaggle.json` | 7e49886 | `mixed` | 34 | 10 | 0 | 14.48 | 11.68 | 55.36 |
 | `partb/traces_kaggle.json` | 7e49886 | `mixed+c256` | 34 | 11 | 0 | 16.10 | 9.02 | 54.26 |
+| `robustness/engine_colab.json` | 9de2da1 | `optimized` | 32 | 0 | 0 | 17.69 | 18.68 | 66.37 |
+| `robustness/engine_colab.json` | 9de2da1 | `ablation` | 32 | 0 | 0 | 11.35 | 9.19 | 50.54 |
+| `robustness/engine_colab.json` | 9de2da1 | `optimized+pipe` | 32 | 0 | 0 | 17.76 | 18.87 | 66.63 |
+| `robustness/engine_colab_seed1.json` | 9de2da1 | `optimized` | 32 | 0 | 0 | 18.42 | 19.36 | 67.78 |
+| `partb/guard_colab.json` | 9de2da1 | `optimized` | 34 | 0 | 0 | 17.93 | 18.85 | 66.78 |
+| `partb/guard_colab.json` | 9de2da1 | `optimized+lookup` | 34 | 4 | 0 | 17.41 | 16.43 | 63.63 |
+| `partb/guard_colab.json` | 9de2da1 | `optimized+lookup+guard` | 34 | 0 | 0 | 18.10 | 15.72 | 63.82 |
+| `partb/guard_colab.json` | 9de2da1 | `optimized+draft+guard` | 34 | 0 | 0 | 15.01 | 12.19 | 57.19 |
+| `partb/guard_colab.json` | 9de2da1 | `batched+g120+guard` | 34 | 0 | 0 | 16.82 | 12.61 | 59.43 |
+| `partb/guard_colab.json` | 9de2da1 | `mixed+guard` | 34 | 1 | 0 | 17.13 | 11.76 | 58.71 |
+
+## The guard and the draft tokens
+
+`partb/guard_colab.json`
+
+| setting | wrong requests | guard events | events per 1,000 tokens | forwards per replay | draft tokens | accepted |
+| --- | --- | --- | --- | --- | --- | --- |
+| `optimized+lookup` | 4 |  |  |  | 10557 | 81% |
+| `optimized+lookup+guard` | 0 | 100 | 8.0 | 9.6 | 10650 | 81% |
+| `optimized+draft+guard` | 0 | 87 | 7.0 | 6.6 | 3210 | 89% |
+| `batched+g120+guard` | 0 | 177 | 14.2 | 7.6 |  |  |
+| `mixed+guard` | 1 | 189 | 15.2 | 7.8 |  |  |
+
+## Draft tokens by the kind of prompt
+
+`partb/drafts_colab.json`, without the guard. A check is one forward over the last token and its draft tokens
+
+| setting | prompt | checks | draft tokens | accepted | tokens per check |
+| --- | --- | --- | --- | --- | --- |
+| `optimized+lookup` | aligned | 134 | 879 | 83% | 6.42 |
+| `optimized+lookup` | eos | 170 | 1093 | 84% | 6.42 |
+| `optimized+lookup` | identical | 172 | 1105 | 87% | 6.59 |
+| `optimized+lookup` | near-early | 71 | 449 | 87% | 6.52 |
+| `optimized+lookup` | near-last | 80 | 515 | 73% | 5.70 |
+| `optimized+lookup` | near-middle | 42 | 268 | 66% | 5.21 |
+| `optimized+lookup` | nonaligned | 125 | 793 | 95% | 7.05 |
+| `optimized+lookup` | public | 80 | 522 | 65% | 5.21 |
+| `optimized+lookup` | random | 149 | 904 | 85% | 6.17 |
+| `optimized+lookup` | special | 107 | 696 | 71% | 5.63 |
+| `optimized+lookup` | text | 514 | 3333 | 80% | 6.20 |
+| `optimized+draft` | aligned | 184 | 254 | 96% | 2.32 |
+| `optimized+draft` | eos | 242 | 350 | 84% | 2.21 |
+| `optimized+draft` | identical | 195 | 263 | 91% | 2.23 |
+| `optimized+draft` | near-early | 67 | 76 | 99% | 2.12 |
+| `optimized+draft` | near-last | 133 | 179 | 88% | 2.19 |
+| `optimized+draft` | near-middle | 44 | 77 | 95% | 2.66 |
+| `optimized+draft` | nonaligned | 175 | 233 | 99% | 2.31 |
+| `optimized+draft` | public | 77 | 126 | 79% | 2.30 |
+| `optimized+draft` | random | 245 | 367 | 86% | 2.29 |
+| `optimized+draft` | special | 44 | 80 | 34% | 1.61 |
+| `optimized+draft` | text | 766 | 1264 | 92% | 2.52 |
 
 ## Numerics audit
 
-Kaggle T4 (`audit_kaggle.json`)
+Colab T4 (`audit_colab.json`)
 
 | test | same bits | result |
 | --- | --- | --- |
@@ -140,3 +200,4 @@ Kaggle T4 (`audit_kaggle.json`)
 | T8 | no | first-token rows differ: 16: 8/8, 32: 8/8, 64: 8/8, 256: 8/8, 512: 8/8, 768: 8/8 |
 | T9 | no | rows differ: k=1: 12/12, k=2: 18/18, k=3: 24/24, k=4: 30/30, k=5: 36/36, k=6: 42/42, k=7: 48/48 |
 | T10 | - | 666 rows, smallest margin 0 (0 fp16 steps), median 4.719; rows within 2 steps: 11 |
+| T11 | yes | 10 chunk graphs for 17-127 tokens, 20 pieces per length, lengths where an op differs: none, whole chunks that differ 0 of 2220 |

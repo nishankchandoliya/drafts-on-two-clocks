@@ -194,7 +194,7 @@ def main():
     ap.add_argument("--seed", type=int, default=1000, help="not the seed of the T4 set, so these are other traces")
     ap.add_argument("--settings", default=SETTINGS)
     ap.add_argument("--bits", default=str(ROOT / "results" / "partb" / "bits_colab.json"))
-    ap.add_argument("--chunks", default=str(ROOT / "results" / "chunk_bitwise_colab.json"))
+    ap.add_argument("--chunks", default=str(ROOT / "results" / "sim" / "chunk_times_colab.json"))
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--out", default=str(ROOT / "results" / "robustness" / "envelope_sim.json"))
     args = ap.parse_args()

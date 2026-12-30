@@ -20,7 +20,7 @@ from bench.plot_timeline import load, steady_ids, worst_gap
 RES = ROOT / "results"
 KEY = {"burst": "ttft_p95", "pressure": "gap_p95"}
 ENVELOPE = ["robustness/envelope_kaggle.json", "partb/traces_kaggle.json", "robustness/engine_colab.json",
-            "robustness/engine_kaggle.json", "partb/guard_kaggle.json"]
+            "robustness/engine_colab_seed1.json", "partb/guard_colab.json"]
 OLD = ENVELOPE[:2]  # made with the first version, optimized and ablation are called v1 and v1-ablation now
 
 
@@ -80,6 +80,32 @@ def envelope(names):
                   "of 70"], rows)
 
 
+def guarded(rec):
+    # how often the guard fires, what a replay costs and how good the draft tokens are
+    rows, tokens = [], sum(r["output_tokens"] for r in rec["rows"])
+    for v, s in rec["summary"].items():
+        if not isinstance(s, dict) or not ("guard_events" in s or "drafted" in s):
+            continue
+        n = s.get("guard_events")
+        rows.append([f"`{v}`", s["wrong_requests"], "" if n is None else n, "" if n is None else f"{1000 * n / tokens:.1f}",
+                     f"{s['replay_forwards'] / n:.1f}" if n else "", s.get("drafted", ""),
+                     f"{s['accepted'] / s['drafted']:.0%}" if s.get("drafted") else ""])
+    return table(["setting", "wrong requests", "guard events", "events per 1,000 tokens", "forwards per replay", "draft tokens",
+                  "accepted"], rows)
+
+
+def drafts(rec):
+    # the same draft tokens by the kind of prompt they were made for
+    rows = []
+    for v in rec["rows"][0]["variants"]:
+        total = {}
+        for r in rec["rows"]:
+            for kind, xs in r["variants"][v].get("drafts", {}).items():
+                total[kind] = [a + b for a, b in zip(total.get(kind, (0, 0, 0)), xs)]
+        rows += [[f"`{v}`", kind, n, k, f"{good / k:.0%}", f"{1 + good / n:.2f}"] for kind, (n, k, good) in sorted(total.items())]
+    return table(["setting", "prompt", "checks", "draft tokens", "accepted", "tokens per check"], rows)
+
+
 def chunks(place):
     # wall time of a full chunk by the tokens before it and of the short ones by their rows
     rec = read(RES / f"chunk_bitwise_{place}.json")
@@ -124,9 +150,15 @@ def main():
                 *table(["place", "KV tokens", "model", "lean", "graphs", "graphs, GPU only"], rows)]
 
     out += ["## Generated traces on a T4", "", "Means over the traces. A trace with a wrong token gets no points for speed", "", *envelope(ENVELOPE)]
-    audit = read(RES / "audit_kaggle.json")
+    rec = read(RES / "partb" / "guard_colab.json")
+    if rec:
+        out += ["## The guard and the draft tokens", "", "`partb/guard_colab.json`", "", *guarded(rec)]
+    rec = read(RES / "partb" / "drafts_colab.json")
+    if rec:
+        out += ["## Draft tokens by the kind of prompt", "", "`partb/drafts_colab.json`, without the guard. A check is one forward over the last token and its draft tokens", "", *drafts(rec)]
+    audit = read(RES / "audit_colab.json")
     if audit:
-        out += ["## Numerics audit", "", "Kaggle T4 (`audit_kaggle.json`)", "",
+        out += ["## Numerics audit", "", "Colab T4 (`audit_colab.json`)", "",
                 *table(["test", "same bits", "result"], [[t, {True: "yes", False: "no"}.get(audit[t]["pass"], "-"), audit[t]["summary"]]
                                                          for t in sorted((k for k in audit if k[0] == "T"), key=lambda k: int(k[1:]))])]
     Path(args.out).write_text("\n".join(out).rstrip() + "\n", encoding="utf-8")

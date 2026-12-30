@@ -38,6 +38,7 @@ from bench.envelope import EOS, coverage, make_traces, worst_traces
 from bench.metrics import latency_points, trial_metrics
 from bench.run_practice import git_commit, make_factories, timed_replay, to_trial
 from engine.config import same_bits, setting
+from engine.trace import KEYS
 from reference.oracle import oracle_tokens
 
 KEY = {"burst": "ttft_p95", "pressure": "gap_p95"}  # the scored metric of each kind
@@ -86,6 +87,18 @@ def changes_bits(v):
     return v != "baseline" and not same_bits(setting(v))
 
 
+def by_content(rows, reqs):
+    # draft tokens per kind of prompt: kind -> [forwards that checked some, draft tokens in them, right ones]
+    kind = {r["request_id"]: r.get("content", "public") for r in reqs}
+    out = {}
+    for x in rows:
+        if x["kind"] == "verify":
+            n = out.setdefault(kind[x["req"]], [0, 0, 0])
+            for i, a in enumerate((1, x["new"] - 1, x["commit"] - 1)):  #one token of the commit is the free one
+                n[i] += a
+    return out
+
+
 def run_trace(model, tr, factories, device, vocab, shift=0, eos=EOS):
     reqs, pressure = tr["requests"], tr["kind"] == "pressure"
     want = oracle_tokens(model, reqs, device)
@@ -115,6 +128,8 @@ def run_trace(model, tr, factories, device, vocab, shift=0, eos=EOS):
             c = res["trace"].counts
             x.update({a: c[a] for a in ("prefix_hit_tokens", "full_hits")})
             x.update({a: c[a] for a in COUNTS if a in c}, forwards=res["trace"].summary()["forwards"])
+            if "drafted" in c and not setting(v)["guard"]:  # a guard cuts commits, then this count is not clean
+                x["drafts"] = by_content([dict(zip(KEYS, a)) for a in res["trace"].rows], reqs)
             if res["trace"].events:
                 x["guard"] = res["trace"].events
         x["gpu"] = [before, after]

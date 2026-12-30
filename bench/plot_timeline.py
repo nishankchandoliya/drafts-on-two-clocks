@@ -20,8 +20,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 INK, INK2, GRID = "#191919", "#666666", "#e3e3e3"
-COLOR = {"prefill": "#f47230", "mixed": "#f47230", "decode": "#257de0", "with": "#257de0", "hit": "#191919"}
-LABEL = {"prefill": "prefill chunk", "decode": "decode", "hit": "copied blocks"}
+COLOR = {"prefill": "#f47230", "mixed": "#f47230", "decode": "#257de0", "verify": "#257de0", "with": "#257de0", "hit": "#191919",
+         "twin": "#008a17"}
+LABEL = {"prefill": "prefill chunk", "decode": "decode", "hit": "copied blocks", "twin": "copied output"}
 
 
 def load(path, workload, variant, rnd):
